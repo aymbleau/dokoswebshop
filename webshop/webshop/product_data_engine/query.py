@@ -272,7 +272,7 @@ class ProductQuery:
 		item.uom = frappe._(item.uom, None, "UOM")
 
 	def get_stock_availability(self, item):
-		from erpnext.templates.pages.wishlist import (
+		from webshop.templates.pages.wishlist import (
 			get_stock_availability as get_stock_availability_from_template,
 		)
 
