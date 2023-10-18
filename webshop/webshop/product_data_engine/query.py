@@ -5,6 +5,7 @@ import frappe
 from frappe.utils import flt
 
 from webshop.webshop.doctype.item_review.item_review import get_customer
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 from webshop.webshop.utils.product import get_non_stock_item_status
 
@@ -21,7 +22,7 @@ class ProductQuery:
 	"""
 
 	def __init__(self):
-		self.settings = frappe.get_doc("Webshop Settings")
+		self.settings = get_shopping_cart_settings()
 		self.page_length = self.settings.products_per_page or 20
 
 		self.or_filters = []
@@ -41,6 +42,9 @@ class ProductQuery:
 			"website_warehouse",
 			"ranking",
 			"on_backorder",
+			"enable_item_booking",
+			"no_add_to_cart",
+			"is_recurring_item",
 		]
 
 	def query(self, attributes=None, fields=None, search_term=None, start=0, item_group=None):
@@ -58,6 +62,7 @@ class ProductQuery:
 		self.filter_with_discount = bool(fields.get("discount"))
 		result, discount_list, website_item_groups, cart_items, count = [], [], [], [], 0
 
+		self.build_multicompany_filters()
 		if fields:
 			self.build_fields_filters(fields)
 		if item_group:
@@ -178,7 +183,7 @@ class ProductQuery:
 
 	def build_item_group_filters(self, item_group):
 		"Add filters for Item group page and include Website Item Groups."
-		from webshop.webshop.doctype.override_doctype.item_group import get_child_groups_for_website
+		from erpnext.setup.doctype.item_group.item_group import get_child_groups_for_website
 
 		item_group_filters = []
 
@@ -192,7 +197,6 @@ class ProductQuery:
 			# on it's web page
 			include_groups = get_child_groups_for_website(item_group, include_self=True)
 			include_groups = [x.name for x in include_groups]
-
 			item_group_filters.append(["Website Item", "item_group", "in", include_groups])
 
 		self.or_filters.extend(item_group_filters)
@@ -220,6 +224,12 @@ class ProductQuery:
 		for field in search_fields:
 			self.or_filters.append([field, "like", search])
 
+	def build_multicompany_filters(self):
+		"""Add filters for multi company."""
+		venue_settings = frappe.get_cached_doc("Venue Settings")
+		if f := venue_settings.multicompany_get_item_filter():
+			self.filters.append(f)
+
 	def add_display_details(self, result, discount_list, cart_items):
 		"""Add price and availability details in result."""
 		for item in result:
@@ -246,7 +256,7 @@ class ProductQuery:
 
 	def get_price_discount_info(self, item, price_object, discount_list):
 		"""Modify item object and add price details."""
-		fields = ["formatted_mrp", "formatted_price", "price_list_rate"]
+		fields = ["formatted_mrp", "formatted_price", "price_list_rate", "uom"]
 		for field in fields:
 			item[field] = price_object.get(field)
 
@@ -259,12 +269,14 @@ class ProductQuery:
 				"formatted_discount_rate"
 			)
 
+		item.uom = frappe._(item.uom, None, "UOM")
+
 	def get_stock_availability(self, item):
-		"""Modify item object and add stock details."""
-		from webshop.templates.pages.wishlist import (
+		from erpnext.templates.pages.wishlist import (
 			get_stock_availability as get_stock_availability_from_template,
 		)
 
+		"""Modify item object and add stock details."""
 		item.in_stock = False
 		warehouse = item.get("website_warehouse")
 		is_stock_item = frappe.get_cached_value("Item", item.item_code, "is_stock_item")
@@ -279,7 +291,6 @@ class ProductQuery:
 			else:
 				item.in_stock = True
 		elif warehouse:
-			# stock item and has warehouse
 			item.in_stock = get_stock_availability_from_template(item.item_code, warehouse)
 
 	def get_cart_items(self):
@@ -292,6 +303,7 @@ class ProductQuery:
 					"party_name": customer,
 					"contact_email": frappe.session.user,
 					"order_type": "Shopping Cart",
+					"company": get_shopping_cart_settings().company,  # Webshop Settings -> overrides eventually (Venue Settings)
 					"docstatus": 0,
 				},
 				order_by="modified desc",

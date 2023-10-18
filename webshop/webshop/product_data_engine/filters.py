@@ -3,18 +3,19 @@
 import frappe
 from frappe.utils import floor
 
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 class ProductFiltersBuilder:
 	def __init__(self, item_group=None):
 		if not item_group:
-			self.doc = frappe.get_doc("Webshop Settings")
+			self.doc = get_shopping_cart_settings()
 		else:
 			self.doc = frappe.get_doc("Item Group", item_group)
 
 		self.item_group = item_group
 
 	def get_field_filters(self):
-		from webshop.webshop.doctype.override_doctype.item_group import get_child_groups_for_website
+		from erpnext.setup.doctype.item_group.item_group import get_child_groups_for_website
 
 		if not self.item_group and not self.doc.enable_field_filters:
 			return
@@ -29,7 +30,7 @@ class ProductFiltersBuilder:
 		]
 
 		for df in fields:
-			item_filters, item_or_filters = {"published": 1}, []
+			item_filters, item_or_filters = [["published", "=", True]], []
 			link_doctype_values = self.get_filtered_link_doctype_records(df)
 
 			if df.fieldtype == "Link":
@@ -53,8 +54,12 @@ class ProductFiltersBuilder:
 						)
 
 				# exclude variants if mentioned in settings
-				if frappe.db.get_single_value("Webshop Settings", "hide_variants"):
-					item_filters["variant_of"] = ["is", "not set"]
+				if get_shopping_cart_settings().hide_variants:
+					item_filters.append(["variant_of", "is", "not set"])
+
+				venue_settings = frappe.get_cached_doc("Venue Settings")
+				if f := venue_settings.multicompany_get_item_filter():
+					item_filters.append(f)
 
 				# Get link field values attached to published items
 				item_values = frappe.get_all(
@@ -62,8 +67,9 @@ class ProductFiltersBuilder:
 					fields=[df.fieldname],
 					filters=item_filters,
 					or_filters=item_or_filters,
-					distinct="True",
+					distinct=True,
 					pluck=df.fieldname,
+					order_by=df.fieldname,
 				)
 
 				values = list(set(item_values) & link_doctype_values)  # intersection of both
