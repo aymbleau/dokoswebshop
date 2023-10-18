@@ -35,6 +35,8 @@
 			</ul>
 		</div>
 		<div class="form-column col-sm-6">
+			{% if enabled_checkout and doc.grand_total and ((doc.doctype=="Sales Order" and (doc.advance_paid < doc.grand_total or doc.per_billed == 0))
+				or (doc.doctype=="Sales Invoice" and doc.outstanding_amount> 0)) %}
 			<div class="page-header-actions-block" data-html-block="header-actions">
 				<p>
 					<a href="/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request?dn={{ doc.name }}&dt={{ doc.doctype }}&submit_doc=1&order_type=Shopping Cart"
@@ -43,15 +45,16 @@
 					</a>
 				</p>
 			</div>
+			{% endif %}
 		</div>
 	</div>
 {% endblock %}
 
 {% block page_content %}
-	<div>
+	<div class="frappe-card">
 		<div class="row transaction-subheading  mt-1">
 			<div class="col-6 text-muted small mt-1">
-				{{ frappe.utils.format_date(doc.transaction_date, 'medium') }}
+				{{ frappe.utils.format_date(doc.transaction_date or doc.posting_date, 'medium') }}
 				{% if doc.valid_till %}
 					<p>
 						{{ _("Valid Till") }}: {{ frappe.utils.format_date(doc.valid_till, 'medium') }}
@@ -95,7 +98,7 @@
 					<span class="d-s-n col-3">
 						{{ _("Quantity") }}
 					</span>
-					<span class="col-2 pl-10">
+					<span class="col-2">
 						{{ _("Rate") }}
 					</span>
 					<span class="col-2 text-right">
@@ -108,10 +111,10 @@
 						{{ item_name_and_description(d) }}
 					</span>
 
-					<span class="d-s-n col-3 pl-10">
+					<span class="d-s-n col-3">
 						{{ d.get_formatted("qty") }}
 					</span>
-					<span class="order-rate pl-4 col-2">
+					<span class="order-rate col-2">
 						{{ d.get_formatted("rate") }}
 					</span>
 					<span class="col-2 text-right">
@@ -125,6 +128,13 @@
 			<div class="">
 				{% include "webshop/templates/includes/order/order_taxes.html" %}
 			</div>
+
+			{% if doc.terms %}
+				<div class="terms-and-condition text-muted small">
+					<hr>
+					<p>{{ doc.terms }}</p>
+				</div>
+			{% endif %}
 		</div>
 	</div>
 
@@ -139,19 +149,19 @@
 							<div class="panel-heading">
 								<div class="row">
 									<div class="form-column col-sm-6 address-title">
-										<strong>Loyalty Points</strong>
+										<strong>{{ _("Loyalty Points") }}</strong>
 									</div>
 								</div>
 							</div>
 
 							<div class="form-group">
-								<div class="h6">Enter Loyalty Points</div>
+								<div class="h6">{{ _("Enter Loyalty Points") }}</div>
 								<div class="control-input-wrapper">
 									<div class="control-input">
 										<input class="form-control" type="number" min="0"
 											max="{{ available_loyalty_points }}" id="loyalty-point-to-redeem">
 									</div>
-									<p class="help-box small text-muted d-none d-sm-block"> Available Points: {{
+									<p class="help-box small text-muted d-none d-sm-block"> {{ _("Available Points:") }} {{
 										available_loyalty_points }} </p>
 								</div>
 							</div>
@@ -180,13 +190,6 @@
 					{% endfor %}
 				</div>
 			</div>
-		</div>
-	{% endif %}
-
-	{% if doc.terms %}
-		<div class="terms-and-condition text-muted small">
-			<hr>
-			<p>{{ doc.terms }}</p>
 		</div>
 	{% endif %}
 {% endblock %}
