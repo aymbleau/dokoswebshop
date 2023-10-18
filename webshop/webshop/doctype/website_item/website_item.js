@@ -5,6 +5,21 @@ frappe.ui.form.on('Website Item', {
 	onload: (frm) => {
 		// should never check Private
 		frm.fields_dict["website_image"].df.is_private = 0;
+
+		frm.set_query("enabled_booking_uom", () => {
+			return {
+				query: "webshop.webshop.doctype.website_item.website_item.get_booking_uoms",
+			};
+		});
+
+		frm.set_query("enabled_recurrence_periods", () => {
+			return {
+				query: "webshop.webshop.doctype.website_item.website_item.get_recurring_uoms",
+				filters: {
+					"item": frm.doc.item_code
+				}
+			}
+		})
 	},
 
 	refresh: (frm) => {

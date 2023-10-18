@@ -3,10 +3,10 @@
 # For license information, please see license.txt
 
 import json
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Union
 
 if TYPE_CHECKING:
-    from erpnext.stock.doctype.item.item import Item
+	from erpnext.stock.doctype.item.item import Item
 
 import frappe
 from frappe import _
@@ -16,21 +16,16 @@ from frappe.website.website_generator import WebsiteGenerator
 
 from webshop.webshop.doctype.item_review.item_review import get_item_reviews
 from webshop.webshop.redisearch_utils import (
-    delete_item_from_index,
-    insert_item_to_index,
-    update_index_for_item,
+	delete_item_from_index,
+	insert_item_to_index,
+	update_index_for_item,
 )
 from webshop.webshop.shopping_cart.cart import _set_price_list
-from webshop.webshop.doctype.override_doctype.item_group import (
-    get_parent_item_groups,
-    invalidate_cache_for,
+from erpnext.setup.doctype.item_group.item_group import (
+	get_parent_item_groups,
+	invalidate_cache_for,
 )
-from erpnext.stock.doctype.item.item import Item
 from erpnext.utilities.product import get_price
-from webshop.webshop.shopping_cart.cart import get_party
-from webshop.webshop.variant_selector.item_variants_cache import (
-    ItemVariantsCacheManager,
-)
 
 
 class WebsiteItem(WebsiteGenerator):
@@ -63,6 +58,9 @@ class WebsiteItem(WebsiteGenerator):
 		self.make_thumbnail()
 		self.publish_unpublish_desk_item(publish=True)
 
+		if self.enable_item_booking:
+			self.validate_enabled_booking_uom()
+
 		if not self.get("__islocal"):
 			wig = frappe.qb.DocType("Website Item Group")
 			query = (
@@ -88,22 +86,20 @@ class WebsiteItem(WebsiteGenerator):
 		self.publish_unpublish_desk_item(publish=False)
 
 	def validate_duplicate_website_item(self):
-		existing_web_item = frappe.db.exists(
-			"Website Item", {"item_code": self.item_code}
-		)
+		existing_web_item = frappe.db.exists("Website Item", {"item_code": self.item_code})
 		if existing_web_item and existing_web_item != self.name:
-			message = _("Website Item already exists against Item {0}").format(
-				frappe.bold(self.item_code)
-			)
+			message = _("Website Item already exists against Item {0}").format(frappe.bold(self.item_code))
 			frappe.throw(message, title=_("Already Published"))
 
 	def publish_unpublish_desk_item(self, publish=True):
-		if (
-			frappe.db.get_value("Item", self.item_code, "published_in_website")
-			and publish
-		):
+		if frappe.db.get_value("Item", self.item_code, "published_in_website") and publish:
 			return  # if already published don't publish again
 		frappe.db.set_value("Item", self.item_code, "published_in_website", publish)
+
+	def validate_enabled_booking_uom(self):
+		sales_uom = frappe.db.get_value("Item", self.item_code, "sales_uom")
+		if sales_uom and sales_uom not in [u.uom for u in self.enabled_booking_uom]:
+			self.append("enabled_booking_uom", {"uom": sales_uom})
 
 	def make_route(self):
 		"""Called from set_route in WebsiteGenerator."""
@@ -111,11 +107,7 @@ class WebsiteItem(WebsiteGenerator):
 			return (
 				cstr(frappe.db.get_value("Item Group", self.item_group, "route"))
 				+ "/"
-				+ self.scrub(
-					(self.item_name if self.item_name else self.item_code)
-					+ "-"
-					+ random_string(5)
-				)
+				+ self.scrub((self.item_name if self.item_name else self.item_code) + "-" + random_string(5))
 			)
 
 	def update_template_item(self):
@@ -192,16 +184,12 @@ class WebsiteItem(WebsiteGenerator):
 				frappe.local.message_log.pop()
 
 			except requests.exceptions.HTTPError:
-				frappe.msgprint(
-					_("Warning: Invalid attachment {0}").format(self.website_image)
-				)
+				frappe.msgprint(_("Warning: Invalid attachment {0}").format(self.website_image))
 				self.website_image = None
 
 			except requests.exceptions.SSLError:
 				frappe.msgprint(
-					_("Warning: Invalid SSL certificate on attachment {0}").format(
-						self.website_image
-					)
+					_("Warning: Invalid SSL certificate on attachment {0}").format(self.website_image)
 				)
 				self.website_image = None
 
@@ -231,9 +219,9 @@ class WebsiteItem(WebsiteGenerator):
 		context.search_link = "/search"
 		context.body_class = "product-page"
 
-		context.parents = get_parent_item_groups(
-			self.item_group, from_item=True
-		)  # breadcumbs
+		context.calendar_date = frappe.form_dict.get("date")
+
+		context.parents = get_parent_item_groups(self.item_group, from_item=True)  # breadcumbs
 		self.attributes = frappe.get_all(
 			"Item Variant Attribute",
 			fields=["attribute", "attribute_value"],
@@ -242,6 +230,18 @@ class WebsiteItem(WebsiteGenerator):
 
 		if self.slideshow:
 			context.update(get_slideshow(self))
+
+		context.booking_enabled = self.enable_item_booking
+		context.skip_cart = (
+			frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart") in frappe.get_roles()
+		)
+		if context.booking_enabled:
+			context.booking_can_cancel = (
+				frappe.db.get_single_value("Venue Settings", "allow_event_cancellation") or 0
+			)
+			context.booking_cancellation_delay = (
+				frappe.db.get_single_value("Venue Settings", "cancellation_delay") or 0
+			)
 
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
@@ -257,8 +257,7 @@ class WebsiteItem(WebsiteGenerator):
 
 		context.wished = False
 		if frappe.db.exists(
-			"Wishlist Item",
-			{"item_code": self.item_code, "parent": frappe.session.user},
+			"Wishlist Item", {"item_code": self.item_code, "parent": frappe.session.user}
 		):
 			context.wished = True
 
@@ -295,12 +294,8 @@ class WebsiteItem(WebsiteGenerator):
 		for attr in attributes:
 			values = context.attribute_values.setdefault(attr.attribute, [])
 
-			if cint(
-				frappe.db.get_value("Item Attribute", attr.attribute, "numeric_values")
-			):
-				for val in sorted(
-					attribute_values_available.get(attr.attribute, []), key=flt
-				):
+			if cint(frappe.db.get_value("Item Attribute", attr.attribute, "numeric_values")):
+				for val in sorted(attribute_values_available.get(attr.attribute, []), key=flt):
 					values.append(val)
 			else:
 				# get list of values defined (for sequence)
@@ -311,9 +306,7 @@ class WebsiteItem(WebsiteGenerator):
 					order_by="idx asc",
 				):
 
-					if attr_value.attribute_value in attribute_values_available.get(
-						attr.attribute, []
-					):
+					if attr_value.attribute_value in attribute_values_available.get(attr.attribute, []):
 						values.append(attr_value.attribute_value)
 
 	def set_metatags(self, context):
@@ -338,21 +331,20 @@ class WebsiteItem(WebsiteGenerator):
 		context.metatags["og:site_name"] = "ERPNext"
 
 	def set_shopping_cart_data(self, context):
-		from webshop.webshop.shopping_cart.product_info import (
-			get_product_info_for_website,
-		)
+		from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 
 		context.shopping_cart = get_product_info_for_website(
-			self.item_code, skip_quotation_creation=True
+			self.item_code,
+			skip_quotation_creation=True,
+			enabled_uoms=[u.uom for u in self.enabled_booking_uom],
 		)
 
+	@frappe.whitelist()
 	def copy_specification_from_item_group(self):
 		self.set("website_specifications", [])
 		if self.item_group:
 			for label, desc in frappe.db.get_values(
-				"Item Website Specification",
-				{"parent": self.item_group},
-				["label", "description"],
+				"Item Website Specification", {"parent": self.item_group}, ["label", "description"]
 			):
 				row = self.append("website_specifications")
 				row.label = label
@@ -371,10 +363,7 @@ class WebsiteItem(WebsiteGenerator):
 		tab_values["tab_1_title"] = "Product Details"
 		tab_values["tab_1_content"] = frappe.render_template(
 			"templates/generators/item/item_specifications.html",
-			{
-				"website_specifications": self.website_specifications,
-				"show_tabs": self.show_tabbed_section,
-			},
+			{"website_specifications": self.website_specifications, "show_tabs": self.show_tabbed_section},
 		)
 
 		for row in self.tabs:
@@ -391,9 +380,7 @@ class WebsiteItem(WebsiteGenerator):
 			frappe.qb.from_(ri)
 			.join(wi)
 			.on(ri.item_code == wi.item_code)
-			.select(
-				ri.item_code, ri.route, ri.website_item_name, ri.website_item_thumbnail
-			)
+			.select(ri.item_code, ri.route, ri.website_item_name, ri.website_item_thumbnail)
 			.where((ri.parent == self.name) & (wi.published == 1))
 			.orderby(ri.idx)
 		)
@@ -407,60 +394,24 @@ class WebsiteItem(WebsiteGenerator):
 				return items
 
 			selling_price_list = _set_price_list(settings, None)
-			party = get_party()
-
 			for item in items:
 				item.price_info = get_price(
-					item.item_code,
-					selling_price_list,
-					settings.default_customer_group,
-					settings.company,
-					party=party,
+					item.item_code, selling_price_list, settings.default_customer_group, settings.company
 				)
 
 		return items
 
 
-def invalidate_item_variants_cache_for_website(doc):
-	"""
-	Rebuild ItemVariantsCacheManager via Item or Website Item
-
-	Args:
-		doc (Item): item of which cache should be cleared
-	"""
-	item_code = None
-	is_web_item = doc.get("published_in_website") or doc.get("published")
-
-	if doc.has_variants and is_web_item:
-		item_code = doc.item_code
-	elif doc.variant_of and frappe.db.get_value(
-		"Item", doc.variant_of, "published_in_website"
-	):
-		item_code = doc.variant_of
-
-	if not item_code:
-		return
-
-	item_cache = ItemVariantsCacheManager(item_code)
-	item_cache.rebuild_cache()
-
-
 def invalidate_cache_for_web_item(doc):
-	"""
-	Invalidate Website Item Group cache and rebuild ItemVariantsCacheManager
-	Args:
-		doc (Item): document against which cache should be cleared
-	"""
+	"""Invalidate Website Item Group cache and rebuild ItemVariantsCacheManager."""
+	from erpnext.stock.doctype.item.item import invalidate_item_variants_cache_for_website
+
 	invalidate_cache_for(doc, doc.item_group)
 
 	website_item_groups = list(
 		set(
 			(doc.get("old_website_item_groups") or [])
-			+ [
-				d.item_group
-				for d in doc.get({"doctype": "Website Item Group"})
-				if d.item_group
-			]
+			+ [d.item_group for d in doc.get({"doctype": "Website Item Group"}) if d.item_group]
 		)
 	)
 
@@ -498,10 +449,9 @@ def check_if_user_is_customer(user=None):
 
 
 @frappe.whitelist()
-def make_website_item(doc, save=True):
-	"""
-	Make Website Item from Item. Used via Form UI or patch.
-	"""
+def make_website_item(doc: "Item", save: bool = True) -> Union["WebsiteItem", List[str]]:
+	"Make Website Item from Item. Used via Form UI or patch."
+
 	if not doc:
 		return
 
@@ -509,9 +459,7 @@ def make_website_item(doc, save=True):
 		doc = json.loads(doc)
 
 	if frappe.db.exists("Website Item", {"item_code": doc.get("item_code")}):
-		message = _("Website Item already exists against {0}").format(
-			frappe.bold(doc.get("item_code"))
-		)
+		message = _("Website Item already exists against {0}").format(frappe.bold(doc.get("item_code")))
 		frappe.throw(message, title=_("Already Published"))
 
 	website_item = frappe.new_doc("Website Item")
@@ -531,9 +479,7 @@ def make_website_item(doc, save=True):
 		website_item.update({field: doc.get(field)})
 
 	# Needed for publishing/mapping via Form UI only
-	if not frappe.flags.in_migrate and (
-		doc.get("image") and not website_item.website_image
-	):
+	if not frappe.flags.in_migrate and (doc.get("image") and not website_item.website_image):
 		website_item.website_image = doc.get("image")
 
 	if not save:
@@ -545,3 +491,29 @@ def make_website_item(doc, save=True):
 	insert_item_to_index(website_item)
 
 	return [website_item.name, website_item.web_item_name]
+
+
+@frappe.whitelist()
+def get_booking_uoms(*args):
+	minute = frappe.db.get_single_value("Venue Settings", "minute_uom")
+	return [
+		[uom]
+		for uom in frappe.get_all("UOM Conversion Factor", filters={"to_uom": minute}, pluck="from_uom")
+	]
+
+
+@frappe.whitelist()
+def get_recurring_uoms(doctype, txt, searchfield, start, page_len, filters):
+	item_recurrence_periods = frappe.qb.DocType("Item Recurrence Periods")
+	parsed_filters = frappe.parse_json(filters)
+
+	if not (item_code := parsed_filters.get("item")):
+		return []
+
+	billing_intervals = (
+		frappe.qb.from_(item_recurrence_periods)
+		.where(item_recurrence_periods.parent == item_code)
+		.select(item_recurrence_periods.recurrence_period)
+	).run(as_list=True)
+
+	return billing_intervals

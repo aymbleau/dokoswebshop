@@ -36,6 +36,7 @@ class WebshopSettings(Document):
 			self.validate_price_list_exchange_rate()
 
 		frappe.clear_document_cache("Webshop Settings", "Webshop Settings")
+		frappe.clear_cache()
 
 		self.is_redisearch_enabled_pre_save = frappe.db.get_single_value(
 			"Webshop Settings", "is_redisearch_enabled"
@@ -77,7 +78,7 @@ class WebshopSettings(Document):
 		self.hide_variants = 0
 
 	def validate_checkout(self):
-		if self.enable_checkout and not self.payment_gateway_account:
+		if self.enable_checkout and not self.no_payment_gateway and not self.payment_gateway_account:
 			self.enable_checkout = 0
 
 	def validate_search_index_fields(self):
@@ -138,15 +139,6 @@ class WebshopSettings(Document):
 		if not frappe.db.get_value("Tax Rule", {"use_for_shopping_cart": 1}, "name"):
 			frappe.throw(frappe._("Set Tax Rule for shopping cart"), ShoppingCartSetupError)
 
-	def get_tax_master(self, billing_territory):
-		tax_master = self.get_name_from_territory(
-			billing_territory, "sales_taxes_and_charges_masters", "sales_taxes_and_charges_master"
-		)
-		return tax_master and tax_master[0] or None
-
-	def get_shipping_rules(self, shipping_territory):
-		return self.get_name_from_territory(shipping_territory, "shipping_rules", "shipping_rule")
-
 	def on_change(self):
 		old_doc = self.get_doc_before_save()
 
@@ -160,11 +152,18 @@ class WebshopSettings(Document):
 
 
 def validate_cart_settings(doc=None, method=None):
-	frappe.get_doc("Webshop Settings", "Webshop Settings").run_method("validate")
+	frappe.get_single("Webshop Settings").run_method("validate")
 
 
-def get_shopping_cart_settings():
-	return frappe.get_cached_doc("Webshop Settings")
+def get_shopping_cart_settings() -> WebshopSettings:
+	webshop_settings = frappe.get_single("Webshop Settings")
+
+	for hook in frappe.get_hooks("override_webshop_settings"):
+		webshop_settings = (
+			frappe.get_attr(hook)(webshop_settings=webshop_settings) or webshop_settings
+		)
+
+	return webshop_settings
 
 
 @frappe.whitelist(allow_guest=True)

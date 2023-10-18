@@ -15,9 +15,8 @@ from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
 )
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
-from webshop.webshop.doctype.override_doctype.item import DataValidationError
+from erpnext.stock.doctype.item.item import DataValidationError
 from erpnext.stock.doctype.item.test_item import make_item
-from webshop.webshop.doctype.override_doctype.item_group import get_parent_item_groups
 
 WEBITEM_DESK_TESTS = ("test_website_item_desk_item_sync", "test_publish_variant_and_template")
 WEBITEM_PRICE_TESTS = (
@@ -43,6 +42,9 @@ class TestWebsiteItem(unittest.TestCase):
 		frappe.db.rollback()
 
 	def setUp(self):
+		if frappe.session.user != "Administrator":
+			frappe.set_user("Administrator")
+
 		if self._testMethodName in WEBITEM_DESK_TESTS:
 			make_item(
 				"Test Web Item",
@@ -164,7 +166,7 @@ class TestWebsiteItem(unittest.TestCase):
 		second_web_item.save()
 
 		with self.assertRaises(DataValidationError):
-			frappe.rename_doc("Item", first_item.name, second_item.name, merge=True)
+			frappe.rename_doc("Item", "Test First Item", "Test Second Item", merge=True)
 
 		# tear down
 		second_web_item.delete()
@@ -175,7 +177,12 @@ class TestWebsiteItem(unittest.TestCase):
 	# Website Item Portal Tests Begin
 
 	def test_website_item_breadcrumbs(self):
-		"Check if breadcrumbs include homepage, product listing navigation page, parent item group(s) and item group."
+		"""
+		Check if breadcrumbs include homepage, product listing navigation page,
+		parent item group(s) and item group
+		"""
+		from erpnext.setup.doctype.item_group.item_group import get_parent_item_groups
+
 		item_code = "Test Breadcrumb Item"
 		item = make_item(
 			item_code,
@@ -214,7 +221,7 @@ class TestWebsiteItem(unittest.TestCase):
 		"Check if price details are fetched correctly while logged in."
 		item_code = "Test Mobile Phone"
 
-		# show price in webshop settings
+		# show price in Webshop Settings
 		setup_webshop_settings({"show_price": 1})
 
 		# price and pricing rule added via setUp
@@ -251,7 +258,7 @@ class TestWebsiteItem(unittest.TestCase):
 		"Check if price details are fetched correctly for guest user."
 		item_code = "Test Mobile Phone"
 
-		# show price for guest user in webshop settings
+		# show price for guest user in Webshop Settings
 		setup_webshop_settings({"show_price": 1, "hide_price_for_guest": 0})
 
 		# price and pricing rule added via setUp
@@ -290,10 +297,6 @@ class TestWebsiteItem(unittest.TestCase):
 		2) Showing stock availability disabled
 		"""
 		item_code = "Test Mobile Phone"
-		user = frappe.session.user
-
-		frappe.set_user("Administrator")
-
 		create_regular_web_item()
 		setup_webshop_settings({"show_stock_availability": 1})
 
@@ -326,7 +329,6 @@ class TestWebsiteItem(unittest.TestCase):
 
 		# tear down
 		frappe.get_cached_doc("Website Item", {"item_code": "Test Mobile Phone"}).delete()
-		frappe.set_user(user)
 
 	def test_website_item_stock_when_in_stock(self):
 		"""
@@ -339,9 +341,6 @@ class TestWebsiteItem(unittest.TestCase):
 		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
 		item_code = "Test Mobile Phone"
-		user = frappe.session.user
-
-		frappe.set_user("Administrator")
 		create_regular_web_item()
 		setup_webshop_settings({"show_stock_availability": 1})
 		frappe.local.shopping_cart_settings = None
@@ -368,7 +367,7 @@ class TestWebsiteItem(unittest.TestCase):
 		# (even though it has stock in some warehouse)
 		data = get_product_info_for_website(item_code, skip_quotation_creation=True)
 		self.assertFalse(bool(data.product_info["in_stock"]))
-		self.assertFalse(bool(data.product_info["stock_qty"]))
+		self.assertFalse(data.product_info["stock_qty"])
 
 		# disable show stock availability
 		setup_webshop_settings({"show_stock_availability": 0})
@@ -383,7 +382,6 @@ class TestWebsiteItem(unittest.TestCase):
 		# tear down
 		stock_entry.cancel()
 		frappe.get_cached_doc("Website Item", {"item_code": "Test Mobile Phone"}).delete()
-		frappe.set_user(user)
 
 	def test_recommended_item(self):
 		"Check if added recommended items are fetched correctly."
