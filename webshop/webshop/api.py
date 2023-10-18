@@ -5,39 +5,37 @@
 import json
 
 import frappe
+from frappe import _
 from frappe.utils import cint
 
 from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
 from webshop.webshop.product_data_engine.query import ProductQuery
 from webshop.webshop.doctype.override_doctype.item_group import get_child_groups_for_website
-
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 @frappe.whitelist(allow_guest=True)
 def get_product_filter_data(query_args=None):
 	"""
 	Returns filtered products and discount filters.
-
-	Args:
-		query_args (dict): contains filters to get products list
+	:param query_args (dict): contains filters to get products list
 
 	Query Args filters:
-		search (str): Search Term.
-		field_filters (dict): Keys include item_group, brand, etc.
-		attribute_filters(dict): Keys include Color, Size, etc.
-		start (int): Offset items by
-		item_group (str): Valid Item Group
-		from_filters (bool): Set as True to jump to page 1
+	search (str): Search Term.
+	field_filters (dict): Keys include item_group, brand, etc.
+	attribute_filters(dict): Keys include Color, Size, etc.
+	start (int): Offset items by
+	item_group (str): Valid Item Group
+	from_filters (bool): Set as True to jump to page 1
 	"""
 	if isinstance(query_args, str):
 		query_args = json.loads(query_args)
 
 	query_args = frappe._dict(query_args)
-
 	if query_args:
 		search = query_args.get("search")
 		field_filters = query_args.get("field_filters", {})
 		attribute_filters = query_args.get("attribute_filters", {})
-		start = cint(query_args.start) if query_args.get("start") else 0
+		start = max(cint(query_args.get("start", 0)), 0)  # clamp to positive number
 		item_group = query_args.get("item_group")
 		from_filters = query_args.get("from_filters")
 	else:
@@ -54,17 +52,12 @@ def get_product_filter_data(query_args=None):
 		sub_categories = get_child_groups_for_website(item_group, immediate=True)
 
 	engine = ProductQuery()
-
 	try:
 		result = engine.query(
-			attribute_filters,
-			field_filters,
-			search_term=search,
-			start=start,
-			item_group=item_group,
+			attribute_filters, field_filters, search_term=search, start=start, item_group=item_group
 		)
 	except Exception:
-		frappe.log_error("Product query with filter failed")
+		frappe.log_error(_("Product query with filter failed"))
 		return {"exc": "Something went wrong!"}
 
 	# discount filter data
@@ -86,4 +79,4 @@ def get_product_filter_data(query_args=None):
 
 @frappe.whitelist(allow_guest=True)
 def get_guest_redirect_on_action():
-	return frappe.db.get_single_value("Webshop Settings", "redirect_on_action")
+	return get_shopping_cart_settings().redirect_on_action
