@@ -2,7 +2,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from erpnext.controllers.item_variant import create_variant
-from webshop.webshop.doctype.e_commerce_settings.test_webshop_settings import (
+from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
 	setup_webshop_settings,
 )
 from webshop.webshop.doctype.website_item.website_item import make_website_item
