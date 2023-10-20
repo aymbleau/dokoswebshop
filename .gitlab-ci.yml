@@ -15,6 +15,7 @@ unittests:
 
   variables:
     BASE_BRANCH: "develop"
+    DOKOS_BRANCH: "develop"
     MARIADB_DATABASE: "test_dodock"
     MARIADB_ROOT_PASSWORD: "test_dodock"
 
@@ -43,7 +44,7 @@ unittests:
   before_script:
     - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch $BASE_BRANCH
     - bench get-app https://gitlab.com/dokos/payments.git --branch develop
-    - bench get-app https://gitlab.com/dokos/dokos.git --branch develop
+    - bench get-app https://gitlab.com/dokos/dokos.git --branch $DOKOS_BRANCH
     - bench get-app /builds/dokos/webshop/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
