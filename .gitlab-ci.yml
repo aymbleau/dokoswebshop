@@ -43,8 +43,8 @@ unittests:
   before_script:
     - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch $BASE_BRANCH
     - bench get-app https://gitlab.com/dokos/payments.git --branch develop
-    - bench get-app https://gitlab.com/dokos/webshop.git --branch develop
-    - bench get-app /builds/dokos/dokos/
+    - bench get-app https://gitlab.com/dokos/dokos.git --branch develop
+    - bench get-app /builds/dokos/webshop/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
@@ -54,9 +54,9 @@ unittests:
     - build_pid=$!
     - bench --site test_site reinstall --yes --mariadb-root-password test_dodock
     - bench --site test_site install-app payments
-    - bench --site test_site install-app webshop
     - bench --site test_site install-app erpnext
+    - bench --site test_site install-app webshop
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app erpnext
+    - bench --site test_site run-parallel-tests --app webshop
