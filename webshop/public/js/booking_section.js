@@ -55,7 +55,7 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	}
 
 	async getEvents(parameters) {
-		const result = await frappe.call("erpnext.templates.pages.cart.get_availabilities_for_cart", {
+		const result = await frappe.call("webshop.templates.pages.cart.get_availabilities_for_cart", {
 			start: this.format_ymd(parameters.start),
 			end: this.format_ymd(parameters.end),
 			item: this.booking_dialog.item,

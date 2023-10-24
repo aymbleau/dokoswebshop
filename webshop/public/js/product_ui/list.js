@@ -1,7 +1,7 @@
 webshop.ProductList = class {
 	/* Options:
 		- items: Items
-		- settings: Webshop Settings
+		- settings: E Commerce Settings
 		- products_section: Products Wrapper
 		- preference: If preference is not list view, render but hide
 	*/
@@ -78,10 +78,10 @@ webshop.ProductList = class {
 		let title_html = `<div style="display: flex; margin-left: -15px;">`;
 		title_html += `
 			<div class="col-8" style="margin-right: -15px;">
-				<a class="" href="/${ item.route || '#' }"
-					style="color: var(--gray-800); font-weight: 500;">
+				<a href="/${ item.route || '#' }">
+				<div class="product-title">
 					${ title }
-				</a>
+				</div>
 			</div>
 		`;
 
@@ -98,7 +98,7 @@ webshop.ProductList = class {
 	get_item_details(item, settings) {
 		let details = `
 			<p class="product-code">
-				${ item.item_group } | Item Code : ${ item.item_code }
+				${ item.item_group } | ${__("Item Code")} : ${ item.item_code }
 			</p>
 			<div class="mt-2" style="color: var(--gray-600) !important; font-size: 13px;">
 				${ item.short_description || '' }
@@ -113,9 +113,13 @@ webshop.ProductList = class {
 					<s>${ item.formatted_mrp ? item.formatted_mrp.replace(/ +/g, "") : "" }</s>
 				</small>
 				<small class="ml-1 product-info-green">
-					${ item.discount } OFF
+					${ item.discount } ${__("OFF")}
 				</small>
 			`;
+		}
+
+		if (item.uom) {
+			details += `<small class=text-muted>/ ${item.uom}</small>`;
 		}
 
 		details += this.get_stock_availability(item, settings);
@@ -165,11 +169,11 @@ webshop.ProductList = class {
 					</div>
 				</a>
 			`;
-		} else if (settings.enabled && (settings.allow_items_not_in_stock || item.in_stock)) {
+		} else if (settings.enabled && (settings.allow_items_not_in_stock || item.in_stock) && !item.no_add_to_cart) {
 			return `
 				<div id="${ item.name }" class="btn
 					btn-sm btn-primary btn-add-to-cart-list mb-0
-					${ item.in_cart ? 'hidden' : '' }"
+					${ item.in_cart || item.enable_item_booking || item.is_recurring_item ? 'hidden' : '' }"
 					data-item-code="${ item.item_code }"
 					style="margin-top: 0px !important; max-height: 30px; float: right;
 						padding: 0.25rem 1rem; min-width: 135px;">
@@ -182,7 +186,7 @@ webshop.ProductList = class {
 				</div>
 
 				<div class="cart-indicator list-indicator ${item.in_cart ? '' : 'hidden'}">
-					1
+					${ frappe.utils.icon('check', 'xs') }
 				</div>
 
 				<a href="/cart">
@@ -193,6 +197,22 @@ webshop.ProductList = class {
 						data-item-code="${ item.item_code }"
 						style="padding: 0.25rem 1rem; min-width: 135px;">
 						${ settings.enable_checkout ? __('Go to Cart') :  __('Go to Quote') }
+					</div>
+				</a>
+
+				<a href="${item.route}" style="float: right;">
+					<div id="${ item.name }" class="btn
+						btn-sm btn-primary
+						ml-4 mb-0 mt-0
+						${ item.in_cart || !item.enable_item_booking || item.is_recurring_item ? 'hidden' : '' }"
+						data-item-code="${ item.item_code }"
+						style="padding: 0.25rem 1rem; min-width: 135px;">
+						<span class="mr-2">
+							<svg class="icon icon-md">
+								<use href="#icon-assets"></use>
+							</svg>
+						</span>
+						${ __('Select a slot') }
 					</div>
 				</a>
 			`;

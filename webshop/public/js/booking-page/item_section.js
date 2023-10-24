@@ -13,7 +13,7 @@ export default class ItemSection {
 
 	async get_data() {
 		const items = await frappe.call({
-			method: "erpnext.templates.pages.book_resources.get_items",
+			method: "webshop.templates.pages.book_resources.get_items",
 			args: {
 				filters: this.parent.filter_values
 			}

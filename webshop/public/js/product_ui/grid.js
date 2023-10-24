@@ -1,7 +1,7 @@
 webshop.ProductGrid = class {
 	/* Options:
 		- items: Items
-		- settings: Webshop Settings
+		- settings: E Commerce Settings
 		- products_section: Products Wrapper
 		- preference: If preference is not grid view, render but hide
 	*/
@@ -116,7 +116,7 @@ webshop.ProductGrid = class {
 	get_cart_indicator(item) {
 		return `
 			<div class="cart-indicator ${item.in_cart ? '' : 'hidden'}" data-item-code="${ item.item_code }">
-				1
+				${ frappe.utils.icon('check', 'xs') }
 			</div>
 		`;
 	}
@@ -136,6 +136,10 @@ webshop.ProductGrid = class {
 					${ item.discount } OFF
 				</small>
 			`;
+		}
+
+		if (item.uom) {
+			price_html += `<small class=text-muted>/ ${item.uom}</small>`;
 		}
 		price_html += `</div>`;
 		return price_html;
@@ -170,11 +174,11 @@ webshop.ProductGrid = class {
 					</div>
 				</a>
 			`;
-		} else if (settings.enabled && (settings.allow_items_not_in_stock || item.in_stock)) {
+		} else if (settings.enabled && (settings.allow_items_not_in_stock || item.in_stock) && !item.no_add_to_cart) {
 			return `
 				<div id="${ item.name }" class="btn
 					btn-sm btn-primary btn-add-to-cart-list
-					w-100 mt-2 ${ item.in_cart ? 'hidden' : '' }"
+					w-100 mt-2 ${ item.in_cart || item.enable_item_booking || item.is_recurring_item ? 'hidden' : '' }"
 					data-item-code="${ item.item_code }">
 					<span class="mr-2">
 						<svg class="icon icon-md">
@@ -191,6 +195,22 @@ webshop.ProductGrid = class {
 						${ item.in_cart ? '' : 'hidden' }"
 						data-item-code="${ item.item_code }">
 						${ settings.enable_checkout ? __('Go to Cart') :  __('Go to Quote') }
+					</div>
+				</a>
+
+				<a href="${item.route}">
+					<div id="${ item.name }" class="btn
+						btn-sm btn-primary
+						mb-0 mt-0 w-100
+						${ item.in_cart || !item.enable_item_booking || item.is_recurring_item ? 'hidden' : '' }"
+						data-item-code="${ item.item_code }"
+						style="padding: 0.25rem 1rem; min-width: 135px;">
+						<span class="mr-2">
+							<svg class="icon icon-md">
+								<use href="#icon-assets"></use>
+							</svg>
+						</span>
+						${ __('Select a slot') }
 					</div>
 				</a>
 			`;

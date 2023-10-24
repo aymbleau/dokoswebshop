@@ -48,7 +48,7 @@ webshop.ProductSearch = class {
 			if (query.length < 3 || !query.length) return;
 
 			frappe.call({
-				method: "webshop.templates.pages.product_search.search",
+				method: "erpnext.templates.pages.product_search.search",
 				args: {
 					query: query
 				},
@@ -93,7 +93,7 @@ webshop.ProductSearch = class {
 	setupProductsContainer() {
 		this.products_container = this.search_dropdown.append(`
 			<div id="product-results mt-2">
-				<div id="product-scroll" style="overflow: scroll; max-height: 300px">
+				<div id="product-scroll" style="max-height: 300px">
 				</div>
 			</div>
 		`).find("#product-scroll");
@@ -164,7 +164,7 @@ webshop.ProductSearch = class {
 		let recents = this.getRecentSearches();
 
 		if (!recents.length) {
-			this.recents_container.html(`<span class=""text-muted">No searches yet.</span>`);
+			this.recents_container.html(`<span class=""text-muted">${__("No searches yet.")}</span>`);
 			return;
 		}
 
@@ -197,7 +197,7 @@ webshop.ProductSearch = class {
 		let html = "";
 
 		product_results.forEach((res) => {
-			let thumbnail = res.thumbnail || '/assets/webshop/images/cart-empty-state.png';
+			let thumbnail = res.thumbnail || '/assets/erpnext/images/ui-states/cart-empty-state.png';
 			html += `
 				<div class="dropdown-item" style="display: flex;">
 					<img class="item-thumb col-2" src=${encodeURI(thumbnail)} />

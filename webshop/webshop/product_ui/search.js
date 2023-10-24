@@ -1,4 +1,4 @@
-erpnext.ProductSearch = class {
+webshop.ProductSearch = class {
 	constructor(opts) {
 		/* Options: search_box_id (for custom search box) */
 		$.extend(this, opts);
@@ -48,7 +48,7 @@ erpnext.ProductSearch = class {
 			if (query.length < 3 || !query.length) return;
 
 			frappe.call({
-				method: "erpnext.templates.pages.product_search.search",
+				method: "webshop.templates.pages.product_search.search",
 				args: {
 					query: query
 				},
