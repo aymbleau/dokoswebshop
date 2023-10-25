@@ -73,3 +73,8 @@ doc_events = {
 }
 
 before_tests = "erpnext.setup.utils.before_tests"
+
+
+override_webshop_settings = [
+	"webshop.webshop.overrides.override_webshop_settings"
+]
