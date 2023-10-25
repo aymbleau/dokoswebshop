@@ -190,7 +190,7 @@ def add_custom_fields():
 		]
 	}
 
-	return create_custom_fields(custom_fields)
+	return create_custom_fields(custom_fields, ignore_validate=True)
 
 def navbar_add_products_link():
 	website_settings = frappe.get_doc("Website Settings")
@@ -210,7 +210,7 @@ def navbar_add_products_link():
 
 
 def say_thanks():
-	click.secho("Thank you for installing Frappe Webshop!", color="green")
+	click.secho("Thank you for installing Dokos Webshop!", color="green")
 
 
 patches = [
