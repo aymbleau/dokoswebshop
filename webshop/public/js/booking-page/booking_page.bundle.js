@@ -86,7 +86,7 @@ class BookingPage {
 		}
 
 		this.item_groups = await frappe.call({
-			method: "erpnext.templates.pages.book_resources.count_item_groups",
+			method: "webshop.templates.pages.book_resources.count_item_groups",
 		}).then(r => r.message)
 
 		const options = this.item_groups.sort((a, b) => a.label.localeCompare(b.label))
@@ -247,7 +247,7 @@ class BookingPageSidebar {
 
 	get_upcoming_bookings() {
 		return frappe.call({
-			method: "erpnext.templates.pages.book_resources.get_upcoming_bookings"
+			method: "webshop.templates.pages.book_resources.get_upcoming_bookings"
 		}).then(r => {
 			this.upcoming_bookings = r.message;
 		})
