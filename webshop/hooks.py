@@ -71,3 +71,5 @@ doc_events = {
         ],
     },
 }
+
+before_tests = "erpnext.setup.utils.before_tests"

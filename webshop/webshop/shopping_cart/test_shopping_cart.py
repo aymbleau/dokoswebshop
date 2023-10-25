@@ -136,7 +136,7 @@ class TestShoppingCart(unittest.TestCase):
 		self.assertEqual(quotation.net_total, 20)
 		self.assertEqual(len(quotation.get("items")), 1)
 
-	@change_settings("E Commerce Settings", {"save_quotations_as_draft": 1})
+	@change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
 	def test_cart_without_checkout_and_draft_quotation(self):
 		"Test impact of 'save_quotations_as_draft' checkbox."
 		frappe.local.shopping_cart_settings = None
@@ -148,7 +148,7 @@ class TestShoppingCart(unittest.TestCase):
 
 		self.assertEqual(quote_doctstatus, 0)
 
-		frappe.db.set_single_value("E Commerce Settings", "save_quotations_as_draft", 0)
+		frappe.db.set_single_value("Webshop Settings", "save_quotations_as_draft", 0)
 		frappe.local.shopping_cart_settings = None
 		update_cart("_Test Item", 1)
 		quote_name = request_for_quotation()  # Request for Quote
@@ -193,7 +193,7 @@ class TestShoppingCart(unittest.TestCase):
 		self.remove_test_quotation(quotation)
 
 	@change_settings(
-		"E Commerce Settings",
+		"Webshop Settings",
 		{
 			"company": "_Test Company",
 			"enabled": 1,
@@ -270,7 +270,7 @@ class TestShoppingCart(unittest.TestCase):
 
 	# helper functions
 	def enable_shopping_cart(self):
-		settings = frappe.get_doc("E Commerce Settings", "E Commerce Settings")
+		settings = frappe.get_single("Webshop Settings")
 
 		settings.update(
 			{
@@ -307,7 +307,7 @@ class TestShoppingCart(unittest.TestCase):
 		frappe.local.shopping_cart_settings = None
 
 	def disable_shopping_cart(self):
-		settings = frappe.get_doc("E Commerce Settings", "E Commerce Settings")
+		settings = frappe.get_single("Webshop Settings")
 		settings.enabled = 0
 		settings.save()
 		frappe.local.shopping_cart_settings = None
