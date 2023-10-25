@@ -15,7 +15,7 @@ from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
 )
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
-from webshop.webshop.doctype.override_doctype.item import DataValidationError
+from erpnext.stock.doctype.item.item import DataValidationError
 from erpnext.stock.doctype.item.test_item import make_item
 
 WEBITEM_DESK_TESTS = ("test_website_item_desk_item_sync", "test_publish_variant_and_template")
@@ -181,7 +181,7 @@ class TestWebsiteItem(unittest.TestCase):
 		Check if breadcrumbs include homepage, product listing navigation page,
 		parent item group(s) and item group
 		"""
-		from webshop.webshop.doctype.override_doctype.item_group import get_parent_item_groups
+		from erpnext.setup.doctype.item_group.item_group import get_parent_item_groups
 
 		item_code = "Test Breadcrumb Item"
 		item = make_item(
