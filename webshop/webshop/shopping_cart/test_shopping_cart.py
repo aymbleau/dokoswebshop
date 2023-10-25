@@ -34,6 +34,8 @@ class TestShoppingCart(unittest.TestCase):
 		if not frappe.db.exists("Website Item", {"item_code": "_Test Item 2"}):
 			make_website_item(frappe.get_cached_doc("Item", "_Test Item 2"))
 
+		frappe.db.set_single_value("Venue Settings", "enable_multi_companies", 0)
+
 	def tearDown(self):
 		frappe.db.rollback()
 		frappe.set_user("Administrator")
