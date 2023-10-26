@@ -11,7 +11,7 @@ from webshop.webshop.shopping_cart.cart import (
 	update_cart,
 )
 
-from webshop.webshop.tests.test_multicompany import (
+from webshop.tests.test_multicompany import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
 )
