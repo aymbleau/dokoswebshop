@@ -11,7 +11,7 @@ from webshop.webshop.shopping_cart.cart import (
 	update_cart,
 )
 
-from webshop.tests.test_multicompany import (
+from webshop.webshop.doctype.override_doctype.venue_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
 )
