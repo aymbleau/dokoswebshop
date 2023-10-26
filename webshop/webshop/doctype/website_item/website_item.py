@@ -516,15 +516,6 @@ def make_website_item(doc: "Item", save: bool = True) -> Union["WebsiteItem", Li
 
 
 @frappe.whitelist()
-def get_booking_uoms(*args):
-	minute = frappe.db.get_single_value("Venue Settings", "minute_uom")
-	return [
-		[uom]
-		for uom in frappe.get_all("UOM Conversion Factor", filters={"to_uom": minute}, pluck="from_uom")
-	]
-
-
-@frappe.whitelist()
 def get_recurring_uoms(doctype, txt, searchfield, start, page_len, filters):
 	item_recurrence_periods = frappe.qb.DocType("Item Recurrence Periods")
 	parsed_filters = frappe.parse_json(filters)
