@@ -4,7 +4,7 @@ from urllib.parse import unquote
 import frappe
 
 from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
-from webshop.webshop.webshop.doctype.override_doctype.setup_custom_fields import (
+from webshop.webshop.doctype.override_doctype.setup_custom_fields import (
 	multicompany_create_custom_fields,
 	multicompany_delete_custom_fields,
 )
