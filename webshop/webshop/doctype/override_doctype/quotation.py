@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 
 from erpnext.selling.doctype.quotation.quotation import Quotation
 
