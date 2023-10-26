@@ -22,6 +22,7 @@ on_session_creation = [
 ]
 update_website_context = [
     "webshop.webshop.shopping_cart.utils.update_website_context",
+    "webshop.webshop.doctype.override_doctype.venue_settings.update_website_context",
 ]
 my_account_context = "webshop.webshop.shopping_cart.utils.update_my_account_context"
 
