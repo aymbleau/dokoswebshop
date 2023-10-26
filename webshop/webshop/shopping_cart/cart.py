@@ -741,6 +741,7 @@ def get_party(user=None):
 		customer.flags.ignore_mandatory = True
 		customer.insert(ignore_permissions=True)
 		if contact:
+			contact.reload() # Avoid timestamp mismatch error
 			contact.update({"email_ids": [{"email_id": user, "is_primary": 1}]})
 			contact.append("links", dict(link_doctype="Customer", link_name=customer.name))
 			contact.flags.ignore_mandatory = True
