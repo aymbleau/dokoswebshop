@@ -2,6 +2,7 @@ from contextlib import contextmanager
 
 import frappe
 from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.auth import CookieManager
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
@@ -15,16 +16,12 @@ from erpnext.venue.doctype.venue_settings.venue_settings import (
 	MULTICOMPANY_FLAG_NAME,
 )
 
-# Utility functions
-
-test_dependencies = ["Company", "Price List", "Customer Group"]
+test_dependencies = ["Company", "Item", "Price List", "User", "Customer Group"]
 
 @contextmanager
 def with_cookies(cookies):
 	"""Context manager to set cookies in the request"""
 	from types import SimpleNamespace
-
-	from frappe.auth import CookieManager
 
 	original_object = frappe.local.cookie_manager if hasattr(frappe.local, "cookie_manager") else None
 	original_request = frappe.request
@@ -130,6 +127,7 @@ class BaseTestVenueCartSettings(FrappeTestCase):
 		frappe.set_user("Administrator")
 		if MULTICOMPANY_FLAG_NAME in frappe.flags:
 			del frappe.flags[MULTICOMPANY_FLAG_NAME]  # reset the flag
+		frappe.local.cookie_manager = CookieManager()
 
 
 class TestVenueCartSettings(BaseTestVenueCartSettings):
