@@ -17,7 +17,7 @@ from erpnext.venue.doctype.venue_settings.venue_settings import (
 
 # Utility functions
 
-test_dependencies = ["Company"]
+test_dependencies = ["Company", "Price List", "Customer Group"]
 
 @contextmanager
 def with_cookies(cookies):
