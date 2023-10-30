@@ -81,3 +81,7 @@ before_tests = "erpnext.setup.utils.before_tests"
 override_webshop_settings = [
 	"webshop.webshop.overrides.override_webshop_settings"
 ]
+
+authorized_modes_of_payment = (
+	"webshop.webshop.doctype.override_doctype.mode_of_payment.get_authorized_modes_of_payment"
+)
