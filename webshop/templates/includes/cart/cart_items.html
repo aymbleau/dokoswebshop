@@ -104,13 +104,13 @@
 			{% else %}
 			{% set disabled = 'disabled' if (d.is_free_item or d.is_recurring_item) else '' %}
 			<div class="input-group number-spinner mt-1 mb-4">
-				<button class="input-group-prepend btn cart-btn" data-dir="dwn" {{ disabled }}>
+				<button class="input-group-prepend btn btn-md cart-btn" data-dir="dwn" {{ disabled }}>
 					{{ '–' if not d.is_free_item else ''}}
 				</button>
 
 				<input class="form-control text-center cart-qty" value="{{ d.get_formatted('qty') }}" {{ dataAttributes }}" style="max-width: 70px;" {{ disabled }}>
 
-				<button class="input-group-append btn cart-btn" data-dir="up" {{ disabled }}>
+				<button class="input-group-append btn btn-md cart-btn" data-dir="up" {{ disabled }}>
 					{{ '+' if not d.is_free_item else ''}}
 				</button>
 			</div>
