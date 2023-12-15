@@ -288,7 +288,7 @@
 				$('.page_content').find('.credit-chip').addClass("hidden")
 			}
 
-			erpnext.booking_section_update.length && erpnext.booking_section_update.trigger("update_calendar", uom)
+			erpnext.booking_section_update && erpnext.booking_section_update.trigger("update_calendar", uom)
 
 		});
 		{% endif %}
