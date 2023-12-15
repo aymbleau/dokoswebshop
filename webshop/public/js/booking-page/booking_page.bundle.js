@@ -256,17 +256,24 @@ class BookingPageSidebar {
 	build() {
 		const booking_items = Object.keys(this.upcoming_bookings).map(booking => {
 			const timetable = this.upcoming_bookings[booking].map(item => {
-				return `<div class="small muted">
-					· ${frappe.datetime.str_to_user(item.starts_on, false, true)}: ${ frappe.datetime.str_to_user(item.starts_on, true, false) }-${ frappe.datetime.str_to_user(item.ends_on, true, false) }
-				</div>`
+				let start_date = frappe.format(item.starts_on, { fieldtype: "Date" })
+
+				let start_time = moment(item.starts_on).format(frappe.defaultTimeFormat)
+				start_time = frappe.format(start_time, { fieldtype: "Time" })
+
+				let end_time = moment(item.ends_on).format(frappe.defaultTimeFormat)
+				end_time = frappe.format(end_time, { fieldtype: "Time" })
+
+				const txt = __("{0}: {1}", [`${start_date}`, `${start_time}-${end_time}`])
+				return `<li class="small muted">${txt}</li>`
 			}).join('')
 
 			return `<tr class="booking-items">
-			<td class="py-2">
-				<div class="label">${ booking }</div>
-				${timetable}
-			</td>
-		</tr>`
+				<td>
+					<strong class="label">${booking}</strong>
+					<ul class="list-unstyled mb-1">${timetable}</ul>
+				</td>
+			</tr>`
 		}).join('')
 
 		const html = `<div id="upcoming-bookings" class="card frappe-card p-4 sticky-top flex-grow-1">
