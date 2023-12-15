@@ -106,14 +106,32 @@ export default class ResourceGrid {
 	}
 
 	is_item_available(item) {
-		return item.availabilities && item.availabilities.length;
+		return Boolean(this.get_next_availability(item))
+	}
+
+	get_next_availability(item) {
+		if (item?._next_availability) {
+			return item._next_availability;
+		}
+		if (item?.availabilities?.length) {
+			for (const availability of item.availabilities) {
+				if (availability.status === "available") {
+					item._next_availability = availability;
+					return availability;
+				}
+			}
+		}
+		return null;
 	}
 
 	get_booking_availability(item) {
 		if (this.is_item_available(item)) {
+			const availability = this.get_next_availability(item);
+			const dt = frappe.format(availability.start || availability.starts_on, { fieldtype: "Datetime" });
 			return `
 					<span class="out-of-stock mb-2 mt-1" style="color: var(--primary-color)">
 						${ __("Available") }
+						${dt}
 					</span>
 				`;
 		} else if (item.availabilities) {

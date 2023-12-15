@@ -3,15 +3,25 @@
 
 import EventEmitterMixin from 'frappe/public/js/frappe/event_emitter';
 
+import "frappe/public/js/frappe/ui/floating_button/back_button";
 import "frappe/public/js/frappe/ui/web_calendar";
 
 frappe.provide("erpnext.booking_section");
 frappe.provide("erpnext.booking_section_update")
 
+frappe.back_button_specs["booking-search"] = {
+	icon: "search",
+	get label() {
+		return __("Back to Search");
+	},
+};
+
 erpnext.booking_section_update = {}
 
 erpnext.booking_section = class BookingDialog {
 	constructor(opts) {
+		const back_button = new frappe.ui.BackButton();
+
 		Object.assign(this, opts);
 		Object.assign(erpnext.booking_section_update, EventEmitterMixin);
 
