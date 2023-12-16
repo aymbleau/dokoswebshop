@@ -20,7 +20,7 @@
 			{% set price_info = product_info.price %}
 			{% if doc.enable_item_booking %}
 			<div class="product-price">
-				<div class="product-price-info">{{ price_info.formatted_price_sales_uom }} / {{ product_info.sales_uom }}</div>
+				<div class="product-price-info">{{ price_info.formatted_price_sales_uom }} / {{ _(product_info.sales_uom) }}</div>
 				<div class="text-muted small">
 					<span class="credit-chip hidden">
 						<svg fill="var(--primary)" height="18px" width="18px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 296.477 296.477" xml:space="preserve">
@@ -288,7 +288,7 @@
 				$('.page_content').find('.credit-chip').addClass("hidden")
 			}
 
-			erpnext.booking_section_update.length && erpnext.booking_section_update.trigger("update_calendar", uom)
+			erpnext.booking_section_update && erpnext.booking_section_update.trigger("update_calendar", uom)
 
 		});
 		{% endif %}
