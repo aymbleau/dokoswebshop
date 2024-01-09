@@ -13,6 +13,16 @@
 	{%- set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, None) if default_recurrence else None -%}
 {%- endif -%}
 
+{% macro show_price_display_suffix() %}
+	{%- if cart_settings.get("price_display_suffix") -%}
+		{%- if cart_settings.price_display_suffix == "Custom" -%}
+			<span class="price-display-suffix">{{ cart_settings.price_display_suffix_custom }}</span>
+		{%- else -%}
+			<span class="price-display-suffix">{{ _(cart_settings.price_display_suffix, context="Price Display Suffix") | e }}</span>
+		{%- endif -%}
+	{%- endif -%}
+{% endmacro %}
+
 <div class="item-cart row mt-2" data-variant-item-code="{{ item_code }}">
 	<div class="col-md-12">
 		<!-- Price and Availability -->
@@ -21,6 +31,7 @@
 			{% if doc.enable_item_booking %}
 			<div class="product-price">
 				<div class="product-price-info">{{ price_info.formatted_price_sales_uom }} / {{ _(product_info.sales_uom) }}</div>
+				{{ show_price_display_suffix() }}
 				<div class="text-muted small">
 					<span class="credit-chip hidden">
 						<svg fill="var(--primary)" height="18px" width="18px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 296.477 296.477" xml:space="preserve">
@@ -44,6 +55,7 @@
 			{% elif recurrence_info %}
 			<div class="product-recurrence-price">
 				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} / {{ _(recurrence_info["uom"]) }}</div>
+				{{ show_price_display_suffix() }}
 			</div>
 			{% else %}
 			<div class="product-price">
@@ -51,6 +63,7 @@
 				<span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
 					<span itemprop="price" content="{{ price_info.price_list_rate }}">{{ price_info.formatted_price_sales_uom }}</span>
 					<span style="display:none;" itemprop="priceCurrency" content="{{ price_info.currency }}">{{ price_info.currency }}</span>
+					{{ show_price_display_suffix() }}
 				</span>
 
 				<!-- Striked Price and Discount  -->
