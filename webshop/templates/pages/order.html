@@ -35,7 +35,7 @@
 			</ul>
 		</div>
 		<div class="form-column col-sm-6">
-			{% if enabled_checkout and doc.grand_total and ((doc.doctype=="Sales Order" and (doc.advance_paid < doc.grand_total or doc.per_billed == 0))
+			{% if enabled_checkout and not no_payment_gateway and doc.grand_total and ((doc.doctype=="Sales Order" and (doc.advance_paid < doc.grand_total or doc.per_billed == 0))
 				or (doc.doctype=="Sales Invoice" and doc.outstanding_amount> 0)) %}
 			<div class="page-header-actions-block" data-html-block="header-actions">
 				<p>
