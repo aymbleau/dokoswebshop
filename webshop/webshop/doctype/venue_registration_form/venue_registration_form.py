@@ -14,7 +14,7 @@ class VenueRegistrationForm(Document):
 		self.create_customer()
 		self.create_contact()
 		self.create_address()
-		self.create_subscription()
+		self.create_sales_order()
 		self.create_user()
 
 	def create_user(self):
@@ -128,10 +128,7 @@ class VenueRegistrationForm(Document):
 
 		self.db_set("customer", mapped_doc.name)
 
-	def create_subscription(self):
-		if self.subscription:
-			return
-
+	def create_sales_order(self):
 		if self.website_item:
 			item = frappe.get_cached_value("Website Item", self.website_item, "item_code")
 			if recurrence := frappe.db.get_value(
@@ -140,25 +137,23 @@ class VenueRegistrationForm(Document):
 				"recurrence_period",
 			):
 				recurrence_doc = frappe.get_cached_doc("Recurrence Period", recurrence)
-				subscription = frappe.get_doc(
-					doctype="Subscription",
-					company=self.get("Company") or frappe.db.get_default("Company"),
-					customer=self.customer,
-					start=recurrence_doc.get_start_date(),
-					recurrence_period=recurrence,
-					plans=[
-						{
-							"item": item,
-							"qty": recurrence_doc.billing_interval_count,
-							"uom": recurrence_doc.billing_interval,
-							"booked_item": frappe.get_cached_value("Item", item, "booked_item"),
-						}
-					],
-				)
-				subscription.insert(ignore_permissions=True)
-				subscription.run_method("process")
+				sales_order = frappe.new_doc("Sales Order")
+				sales_order.customer = self.customer
+				sales_order.delivery_date = recurrence_doc.get_start_date()
+				sales_order.recurrence_period = recurrence_doc.name
+				sales_order.skip_delivery_note = True
+				sales_order.append("items", {
+					"qty": 1,
+					"item_code": item.item_code,
+				})
 
-				self.db_set("subscription", subscription.name)
+				sales_order.run_method("set_missing_values")
+				sales_order.run_method("set_taxes")
+				sales_order.run_method("calculate_taxes_and_totals")
+				sales_order.insert()
+				sales_order.submit()
+
+				self.db_set("sales_order", sales_order.name)
 
 	def set_as_completed_and_submit(self):
 		self.status = "Completed"
