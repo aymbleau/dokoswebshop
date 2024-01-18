@@ -25,7 +25,7 @@
 
 <!-- Additional Info/Reviews, Recommendations -->
 <div class="d-flex additional-product-info">
-	{% if booking_enabled %}
+	{% if booking_enabled and shopping_cart.product_info %}
 		{% include "templates/generators/item/item_booking.html" %}
 	{% endif %}
 
@@ -169,7 +169,7 @@
 		webshop.webshop.wishlist.wishlist_action($btn);
 	});
 
-	{% if booking_enabled %}
+	{% if booking_enabled and shopping_cart.product_info %}
 	frappe.ready(() => {
 		new erpnext.booking_section({
 			parentId: 'booking-calendar',
