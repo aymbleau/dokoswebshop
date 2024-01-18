@@ -13,15 +13,7 @@
 	{%- set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, None) if default_recurrence else None -%}
 {%- endif -%}
 
-{% macro show_price_display_suffix() %}
-	{%- if cart_settings.get("price_display_suffix") -%}
-		{%- if cart_settings.price_display_suffix == "Custom" -%}
-			<span class="price-display-suffix">{{ cart_settings.price_display_suffix_custom }}</span>
-		{%- else -%}
-			<span class="price-display-suffix">{{ _(cart_settings.price_display_suffix, context="Price Display Suffix") | e }}</span>
-		{%- endif -%}
-	{%- endif -%}
-{% endmacro %}
+{% from "webshop/templates/includes/macros.html" import show_price_display_suffix with context %}
 
 <div class="item-cart row mt-2" data-variant-item-code="{{ item_code }}">
 	<div class="col-md-12">
