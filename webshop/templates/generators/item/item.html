@@ -26,17 +26,7 @@
 <!-- Additional Info/Reviews, Recommendations -->
 <div class="d-flex additional-product-info">
 	{% if booking_enabled %}
-		<div class="mt-4 w-100 item-booking-section">
-			<div class="product-container my-4 booking-container">
-				<div class="booking-header p-4">
-					{{ _("Select a slot") }}
-				</div>
-				<div class="w-100 mt-4 mb-2 row">
-					<div class="booking-calendar col-12 col-md-6"></div>
-					<div class="booking-selector col-12 col-md-6"></div>
-				</div>
-			</div>
-		</div>
+		{% include "templates/generators/item/item_booking.html" %}
 	{% endif %}
 
 	{% set show_recommended_items = recommended_items and shopping_cart.cart_settings.enable_recommendations %}
