@@ -30,8 +30,7 @@
 			{% set price_info = product_info.price %}
 			{% if doc.enable_item_booking %}
 			<div class="product-price">
-				<div class="product-price-info">{{ price_info.formatted_price_sales_uom }} / {{ _(product_info.sales_uom) }}</div>
-				{{ show_price_display_suffix() }}
+				<div class="product-price-info">{{ price_info.formatted_price_sales_uom }} {{ show_price_display_suffix() }} / {{ _(product_info.sales_uom) }}</div>
 				<div class="text-muted small">
 					<span class="credit-chip hidden">
 						<svg fill="var(--primary)" height="18px" width="18px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 296.477 296.477" xml:space="preserve">
@@ -54,8 +53,7 @@
 			</div>
 			{% elif recurrence_info %}
 			<div class="product-recurrence-price">
-				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} / {{ _(recurrence_info["uom"]) }}</div>
-				{{ show_price_display_suffix() }}
+				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} {{ show_price_display_suffix() }} / {{ _(recurrence_info["uom"]) }}</div>
 			</div>
 			{% else %}
 			<div class="product-price">
@@ -63,7 +61,6 @@
 				<span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
 					<span itemprop="price" content="{{ price_info.price_list_rate }}">{{ price_info.formatted_price_sales_uom }}</span>
 					<span style="display:none;" itemprop="priceCurrency" content="{{ price_info.currency }}">{{ price_info.currency }}</span>
-					{{ show_price_display_suffix() }}
 				</span>
 
 				<!-- Striked Price and Discount  -->
@@ -78,7 +75,7 @@
 
 				<!-- Price per UOM -->
 				<small class="formatted-price ml-2">
-					({{ price_info.formatted_price }} / {{ product_info.uom }})
+					({{ price_info.formatted_price }} {{ show_price_display_suffix() }} / {{ product_info.uom }})
 				</small>
 			</div>
 			{% endif %}
@@ -285,7 +282,7 @@
 
 			let price_content = __("Price Not Available");
 			if (Object.keys(uom_price).length && uom_price[uom].formatted_price_sales_uom) {
-				price_content = `${uom_price[uom].formatted_price_sales_uom} / ${__(uom)}`
+				price_content = `${uom_price[uom].formatted_price_sales_uom} {{ show_price_display_suffix() }} / ${__(uom)}`
 			}
 
 			$('.page_content').find('.product-price-info').html(price_content)
