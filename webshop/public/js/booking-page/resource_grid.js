@@ -114,6 +114,9 @@ export default class ResourceGrid {
 			return item._next_availability;
 		}
 		if (item?.availabilities?.length) {
+			item.availabilities.sort((a, b) => {
+				return String(a.start || a.starts_on).localeCompare(b.start || b.starts_on);
+			});
 			for (const availability of item.availabilities) {
 				if (availability.status === "available") {
 					item._next_availability = availability;
