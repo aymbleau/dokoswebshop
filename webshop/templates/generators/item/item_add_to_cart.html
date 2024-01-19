@@ -269,10 +269,10 @@
 			});
 			$btn.prop('disabled', true);
 			const uom = $btn.data('uom');
-			const uom_price = {{ product_info.price_per_uom }};
-			const uom_credits = {{ product_info.credits_per_uom }};
+			const uom_price = {{ product_info.price_per_uom | json }};
+			const uom_credits = {{ product_info.credits_per_uom | json }};
 
-			let price_content = __("Price Not Available");
+			let price_content = {{ _("Price Not Available") | json }};
 			if (Object.keys(uom_price).length && uom_price[uom].formatted_price_sales_uom) {
 				price_content = `${uom_price[uom].formatted_price_sales_uom} {{ show_price_display_suffix() }} / ${__(uom)}`
 			}
