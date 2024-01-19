@@ -488,7 +488,11 @@ body.product-page {
 		min-height: 0px;
 	}
 
-	&[loading] {
+	.bookings__with-spinner {
+		transition: opacity 300ms ease;
+	}
+	&[loading] .bookings__with-spinner {
+		transition: opacity 300ms ease 1s;
 		opacity: 0.5;
 		cursor: progress;
 	}
@@ -521,10 +525,12 @@ body.product-page {
 			margin: auto;
 		}
 
-		.fc-h-event {
+		.booking-calendar.fc-h-event {
 			font-weight: bold;
 			text-align: center;
 			border-radius: 99px;
+			font-size: 0.8em;
+			pointer-events: none;
 		}
 
 		.fc-dayGridMonth-view .booking-slot-single {
