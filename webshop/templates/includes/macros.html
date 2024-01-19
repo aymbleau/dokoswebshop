@@ -398,3 +398,14 @@
 	</div>
 </div>
 {%- endmacro -%}
+
+{% macro show_price_display_suffix() %}
+	{%- set suffix = shopping_cart.cart_settings.get("price_display_suffix") -%}
+	{%- if suffix -%}
+		{%- if suffix == "Custom" -%}
+			<span class="price-display-suffix">{{ shopping_cart.cart_settings.price_display_suffix_custom }}</span>
+		{%- else -%}
+			<span class="price-display-suffix">{{ _(suffix, context="Price Display Suffix") | e }}</span>
+		{%- endif -%}
+	{%- endif -%}
+{% endmacro %}
