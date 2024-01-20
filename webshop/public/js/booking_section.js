@@ -80,40 +80,53 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 
 		const date = this.booking_dialog.date
 		if (date && !this.booking_selector) {
-			this._make_booking_selector({ date });
+			await this._make_booking_selector({ date });
 		} else {
-			this.booking_selector?.make();
+			this.booking_selector?.make(); // Refresh the booking selector
 		}
 
 		return events || this.slots;
 	}
 
 	get_header_toolbar() {
-		return {
-			left: 'dayGridMonth,timeGridWeek,listDay',
-			center: 'prev,title,next',
-			right: 'today',
+		if (frappe.is_mobile()) {
+			return {
+				left: "dayGridMonth,timeGridWeek",
+				right: "title,prev,next",
+			}
+		} else {
+			return {
+				left: "dayGridMonth,timeGridWeek,listDay",
+				center: "title",
+				right: "today,prev,next",
+			}
 		}
 	}
 
-	_make_booking_selector(date_info) {
+	get_initial_display_view() {
+		return "timeGridWeek";
+	}
+
+	async _make_booking_selector(date_info) {
 		this.booking_selector = new BookingSelector({
 			booking_calendar: this,
 			booking_dialog: this.booking_dialog,
 			date_info: date_info,
 		});
+		await this.booking_selector.make();
 	}
 
-	onDateClick(info) {
-		this._make_booking_selector(info);
+	async onDateClick(info) {
+		await this._make_booking_selector(info);
+		this.booking_selector?.showMobilePopup();
 	}
 
 	onDatesSet(info) {
 		this.booking_selector?.empty();
 	}
 
-	onEventClick(info) {
-		this._make_booking_selector({ date: info.event.start });
+	async onEventClick(info) {
+		await this._make_booking_selector({ date: info.event.start });
 
 		if (info.event.extendedProps.slot) {
 			this.booking_selector?.select_slot(info.event.extendedProps.slot);
@@ -133,7 +146,6 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 
 	calendar_options() {
 		return Object.assign(super.calendar_options(), {
-			initialView: "dayGridMonth",
 			eventOrder: "start,status",
 			noEventsContent: __("No slot available"),
 			eventClassNames(arg) {
@@ -259,7 +271,6 @@ class BookingSelector {
 		/** @type {BookingCalendar} */ this.booking_calendar = null;
 		Object.assign(this, opts);
 		this.credits = 0.0;
-		this.make()
 	}
 
 	async make() {
@@ -295,7 +306,7 @@ class BookingSelector {
 		return this.slots.find((slot) => slot.id === id);
 	}
 
-	build(slots = this.slots) {
+	build(/** @type {Array?} */ slots = this.slots) {
 		const locale = this.booking_calendar.locale;
 
 		/** @type {Date | null} */
@@ -311,7 +322,8 @@ class BookingSelector {
 			"confirmed": __("Confirmed"),
 		};
 
-		const slots_div = slots.length ? slots.sort((a,b) => new Date(a.start) - new Date(b.start)).map(s => {
+		slots?.sort((a,b) => new Date(a.start) - new Date(b.start));
+		const slots_div = slots?.map(s => {
 			let left = "";
 			let right = "";
 			if (s.status === "confirmed" || s.status === "selected") {
@@ -330,20 +342,33 @@ class BookingSelector {
 					<div class="d-flex justify-content-center position-relative">
 						${left}
 						<div class="mx-auto">
-							${format_date(s.start, 'LT')} - ${format_date(s.end, 'LT')}
+							${format_date(s.start, 'LT')} – ${format_date(s.end, 'LT')}
 						</div>
 						${right}
 					</div>
 				</button>
 			</div>`
-		}): [];
+		});
 
-		this.$content = $(`<div>
-			<h2 class="timeslot-options-title text-muted mb-4">${date ? format_date(date, 'LL') : ""}</h2>
-			${slots_div.join('')}
-		</div>`)
+		const $el = $("<div>");
 
-		this.$content.on("click", ".timeslot-options", this.onSlotClick.bind(this));
+		// Header
+		const $header = $(`<h2 class="timeslot-options-title text-muted mb-4"></h2>`);
+		$header.text(date ? format_date(date, "LL") : "");
+		$el.append($header);
+
+		if (slots_div?.length) {
+			$el.append(slots_div.join(""));
+			$el.on("click", ".timeslot-options", this.onSlotClick.bind(this));
+		} else {
+			$el.append($(`<h2 class="text-muted text-center m-5">${__("No slot available")}</h2>`));
+		}
+
+		const $showCartBtn = $(`<a href="/cart" class="btn btn-primary-light btn-block my-8" style="margin:auto;width:fit-content;">`);
+		$showCartBtn.text(__("Go to Cart"));
+		$el.append($showCartBtn);
+
+		this.$content = $el;
 	}
 
 	empty() {
@@ -351,8 +376,8 @@ class BookingSelector {
 	}
 
 	render() {
-		this.empty()
-		$(".booking-selector").append(this.$content)
+		this.empty();
+		$(".booking-selector").append(this.$content);
 	}
 
 	onSlotClick(domEvent) {
@@ -393,6 +418,12 @@ class BookingSelector {
 			} else {
 				this.book_new_slot({ slot })
 			}
+		}
+	}
+
+	showMobilePopup() {
+		if (this.slots?.length) {
+			$("#booking-sidebar").addClass("booking-sidebar--popup");
 		}
 	}
 
