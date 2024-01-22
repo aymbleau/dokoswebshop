@@ -72,7 +72,7 @@
 			</div>
 			{% endif %}
 		{% else %}
-			<div class="uom-information">{{ _("UOM") }} : {{ product_info.uom }}</div>
+			<div class="uom-information">{{ _("UOM") }} : {{ _(product_info.uom) }}</div>
 		{% endif %}
 
 		{% if cart_settings.show_stock_availability and not doc.enable_item_booking and not doc.is_recurring_item %}
