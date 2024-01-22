@@ -29,6 +29,10 @@ erpnext.booking_section = class BookingDialog {
 		this.read_only = frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
 
+		if (!this.wrapper) {
+			return; // Item booking calendar is not available.
+		}
+
 		/** @type {BookingCalendar?} */ this.booking_calendar = null;
 		this.build_calendar();
 	}
