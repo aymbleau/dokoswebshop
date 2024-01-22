@@ -235,26 +235,7 @@ def place_order():
 	if hasattr(frappe.local, "cookie_manager"):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
 
-	redirect_url = f"/orders/{quote(sales_order.name)}"
-	if (
-		cart_settings.authorized_modes_of_payment
-		and not cart_settings.no_payment_gateway
-		and (flt(sales_order.rounded_total or sales_order.grand_total) - flt(sales_order.advance_paid))
-		> 0.0
-	):
-		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
-
-		pr = make_payment_request(
-			dn=sales_order.name,
-			dt=sales_order.doctype,
-			submit_doc=1,
-			order_type="Shopping Cart",
-			return_doc=1,
-		)
-
-		redirect_url = pr.payment_url
-
-	return redirect_url
+	return sales_order.run_method("get_redirect_url", shopping_cart_settings=cart_settings) or f"/orders/{quote(sales_order.name)}"
 
 
 @frappe.whitelist()
@@ -335,7 +316,7 @@ def update_cart(
 			if uom:
 				quotation_items[0].uom = uom
 
-		if recurrence_period:
+		if recurrence_period and recurrence_period != "None":
 			quotation.recurrence_period = recurrence_period
 
 	apply_cart_settings(quotation=quotation)
