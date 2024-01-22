@@ -192,7 +192,8 @@
 		visibility: hidden;
 	}
 	.booking-container .fc-timegrid-slot {
-		visibility: hidden;
+		// visibility: hidden;
+		opacity: 0.5;
 	}
 	.booking-container colgroup > col:first-child {
 		width: 0px !important;
