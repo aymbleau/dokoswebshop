@@ -35,6 +35,13 @@ erpnext.booking_section = class BookingDialog {
 
 		/** @type {BookingCalendar?} */ this.booking_calendar = null;
 		this.build_calendar();
+
+		// Refresh on visibility change
+		document.addEventListener("visibilitychange", () => {
+			if (!document.hidden) {
+				this.booking_calendar?.refetchEvents();
+			}
+		});
 	}
 
 	get_can_cancel_before() {
