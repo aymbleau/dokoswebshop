@@ -246,6 +246,9 @@ class WebsiteItem(WebsiteGenerator):
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
 
+		if self.hide_calendar_from_guests and frappe.session.user == "Guest":
+			context.hide_booking_calendar = True
+
 		settings = context.shopping_cart.cart_settings
 
 		self.get_product_details_section(context)
