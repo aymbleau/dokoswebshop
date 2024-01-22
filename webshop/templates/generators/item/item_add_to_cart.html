@@ -273,7 +273,7 @@
 			const uom_credits = {{ product_info.credits_per_uom | json }};
 
 			let price_content = {{ _("Price Not Available") | json }};
-			{% if doc.hide_price %}
+			{% if not doc.hide_price %}
 			if (Object.keys(uom_price).length && uom_price[uom].formatted_price_sales_uom) {
 				price_content = `${uom_price[uom].formatted_price_sales_uom} {{ show_price_display_suffix() }} / ${__(uom)}`
 			}
