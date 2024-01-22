@@ -13,6 +13,7 @@ frappe.ready(() => {
 				label: __('Organization Name'),
 				fieldname: 'company_name',
 			},
+			{ fieldtype: "Column Break" },
 			{
 				fieldtype: 'Data',
 				label: __('Email'),
@@ -25,8 +26,9 @@ frappe.ready(() => {
 				label: __('Phone Number'),
 				fieldname: 'phone',
 				options: 'Phone',
-				reqd: 1
+				reqd: 0
 			},
+			{ fieldtype: "Section Break" },
 			{
 				fieldtype: 'Data',
 				label: __('Subject'),
@@ -37,6 +39,7 @@ frappe.ready(() => {
 				fieldtype: 'Text',
 				label: __('Message'),
 				fieldname: 'message',
+				max_height: '100px',
 				reqd: 1
 			},
 			{
