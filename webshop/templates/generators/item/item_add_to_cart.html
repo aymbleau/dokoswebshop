@@ -18,7 +18,7 @@
 <div class="item-cart row mt-2" data-variant-item-code="{{ item_code }}">
 	<div class="col-md-12">
 		<!-- Price and Availability -->
-		{% if cart_settings.show_price and product_info.price %}
+		{% if cart_settings.show_price and product_info.price and not doc.hide_price %}
 			{% set price_info = product_info.price %}
 			{% if doc.enable_item_booking %}
 			<div class="product-price">
@@ -72,7 +72,7 @@
 			</div>
 			{% endif %}
 		{% else %}
-			<div class="uom-information">{{ _("UOM") }} : {{ product_info.uom }}</div>
+			<div class="uom-information">{{ _("UOM") }} : {{ _(product_info.uom) }}</div>
 		{% endif %}
 
 		{% if cart_settings.show_stock_availability and not doc.enable_item_booking and not doc.is_recurring_item %}
@@ -273,9 +273,11 @@
 			const uom_credits = {{ product_info.credits_per_uom | json }};
 
 			let price_content = {{ _("Price Not Available") | json }};
+			{% if doc.hide_price %}
 			if (Object.keys(uom_price).length && uom_price[uom].formatted_price_sales_uom) {
 				price_content = `${uom_price[uom].formatted_price_sales_uom} {{ show_price_display_suffix() }} / ${__(uom)}`
 			}
+			{% endif %}
 
 			$('.page_content').find('.product-price-info').html(price_content)
 			$('.page_content').find('.uom-information').html(`${__("UOM")} : ${uom}`)
