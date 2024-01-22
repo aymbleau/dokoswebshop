@@ -17,4 +17,10 @@ def get_context(context):
 
 @frappe.whitelist(allow_guest=True)
 def get_availabilities_for_cart(item, start, end, uom=None):
+	# Check that the item is bookable and not hidden to Guest
+	website_item = frappe.get_doc("Website Item", {"item_code": item})
+	if not (website_item and website_item.published and website_item.enable_item_booking):
+		raise frappe.PermissionError
+	if frappe.session.user == "Guest" and website_item.hide_calendar_from_guests:
+		return []
 	return get_availabilities(item, start, end, uom)
