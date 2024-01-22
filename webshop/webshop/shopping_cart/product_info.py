@@ -193,7 +193,7 @@ def get_credits_per_item_and_uom(item, uom):
 			.on(bct.name == bctc.parent)
 			.select(bctc.credits)
 			.where(bct.disabled == 0)
-			.where(bct.uom == uom)
+			.where(bctc.uom == uom)
 			.where(bctc.item == item)
 		).run(as_dict=True)
 
