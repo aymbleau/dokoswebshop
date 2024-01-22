@@ -4,9 +4,9 @@
 no_cache = 1
 
 import frappe
+from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
 
 from webshop.webshop.shopping_cart.cart import get_cart_quotation
-from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
 
 
 def get_context(context):
@@ -18,7 +18,12 @@ def get_context(context):
 @frappe.whitelist(allow_guest=True)
 def get_availabilities_for_cart(item, start, end, uom=None):
 	# Check that the item is bookable and not hidden to Guest
-	website_item = frappe.get_doc("Website Item", {"item_code": item})
+	website_item = frappe.db.get_value(
+		"Website Item",
+		{"item_code": item},
+		["published", "enable_item_booking", "hide_calendar_from_guests"],
+		as_dict=1,
+	)
 	if not (website_item and website_item.published and website_item.enable_item_booking):
 		raise frappe.PermissionError
 	if frappe.session.user == "Guest" and website_item.hide_calendar_from_guests:
