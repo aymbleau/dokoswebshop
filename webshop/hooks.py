@@ -33,7 +33,7 @@ override_doctype_class = {
     "Item": "webshop.webshop.doctype.override_doctype.item.WebshopItem",
     "Quotation": "webshop.webshop.doctype.override_doctype.quotation.WebshopQuotation",
     "Venue Settings": "webshop.webshop.doctype.override_doctype.venue_settings.WebshopVenueSettings",
-    "Sales Order": "bookings.controllers.sales_order.WebshopSalesOrder"
+    "Sales Order": "webshop.controllers.sales_order.WebshopSalesOrder"
 }
 
 doctype_js = {
