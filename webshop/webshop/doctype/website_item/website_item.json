@@ -28,6 +28,7 @@
   "brand",
   "item_booking_section",
   "enabled_booking_uom",
+  "hide_calendar_from_guests",
   "recurrence_periods_section",
   "enabled_recurrence_periods",
   "display_section",
