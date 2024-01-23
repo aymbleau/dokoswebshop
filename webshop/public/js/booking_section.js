@@ -420,7 +420,7 @@ class BookingSelector {
 					method: "erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
 					args: { id: slot.id }
 				}).then(() => {
-					this.booking.refetchEvents();
+					this.booking_calendar?.refetchEvents();
 				})
 			});
 		} else {
