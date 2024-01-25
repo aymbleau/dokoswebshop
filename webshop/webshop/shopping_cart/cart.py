@@ -6,16 +6,14 @@ from urllib.parse import quote
 
 import frappe
 import frappe.defaults
+from erpnext.accounts.utils import get_account_name
 from frappe import _, throw
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.contacts.doctype.contact.contact import get_contact_name
 from frappe.utils import cint, cstr, flt, get_fullname
 from frappe.utils.nestedset import get_root_of
 
-from erpnext.accounts.utils import get_account_name
-from webshop.webshop.doctype.webshop_settings.webshop_settings import (
-	get_shopping_cart_settings,
-)
+from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.utils.product import get_web_item_qty_in_stock
 
 
@@ -235,7 +233,10 @@ def place_order():
 	if hasattr(frappe.local, "cookie_manager"):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
 
-	return sales_order.run_method("get_redirect_url", shopping_cart_settings=cart_settings) or f"/orders/{quote(sales_order.name)}"
+	return (
+		sales_order.run_method("get_redirect_url", shopping_cart_settings=cart_settings)
+		or f"/orders/{quote(sales_order.name)}"
+	)
 
 
 @frappe.whitelist()
@@ -670,6 +671,7 @@ def set_taxes(quotation, cart_settings):
 
 	# append taxes
 	quotation.append_taxes_from_master()
+	quotation.append_taxes_from_item_tax_template()
 
 
 def get_party(user=None):
@@ -722,7 +724,7 @@ def get_party(user=None):
 		customer.flags.ignore_mandatory = True
 		customer.insert(ignore_permissions=True)
 		if contact:
-			contact.reload() # Avoid timestamp mismatch error
+			contact.reload()  # Avoid timestamp mismatch error
 			contact.update({"email_ids": [{"email_id": user, "is_primary": 1}]})
 			contact.append("links", dict(link_doctype="Customer", link_name=customer.name))
 			contact.flags.ignore_mandatory = True
