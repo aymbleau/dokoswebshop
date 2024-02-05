@@ -30,7 +30,6 @@ def execute():
 		"quotation_series",
 		"enable_checkout",
 		"payment_success_url",
-		"payment_gateway_account",
 		"save_quotations_as_draft",
 	]
 
