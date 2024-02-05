@@ -43,7 +43,6 @@
   "no_payment_gateway",
   "column_break_27",
   "save_quotations_as_draft",
-  "payment_gateway_account",
   "payment_success_url",
   "modes_of_payment_section",
   "authorized_modes_of_payment",
@@ -262,15 +261,6 @@
    "label": "Save Quotations as Draft"
   },
   {
-   "depends_on": "eval:doc.enable_checkout && !doc.no_payment_gateway",
-   "fieldname": "payment_gateway_account",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Payment Gateway Account",
-   "mandatory_depends_on": "eval:doc.enable_checkout && !doc.no_payment_gateway",
-   "options": "Payment Gateway Account"
-  },
-  {
    "collapsible": 1,
    "depends_on": "enable_field_filters",
    "fieldname": "shop_by_category_section",
@@ -445,7 +435,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-01-09 13:09:55.609310",
+ "modified": "2024-02-05 13:09:55.609310",
  "modified_by": "Administrator",
  "module": "Webshop",
  "name": "Webshop Settings",
