@@ -248,6 +248,7 @@ class WebsiteItem(WebsiteGenerator):
 
 		if self.hide_calendar_from_guests and frappe.session.user == "Guest":
 			context.hide_booking_calendar = True
+			context.hide_booking_calendar_because_guest = True
 
 		settings = context.shopping_cart.cart_settings
 
