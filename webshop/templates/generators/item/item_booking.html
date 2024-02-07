@@ -30,3 +30,14 @@
 	</div>
 </div>
 {% endif %}
+{% if hide_booking_calendar %}
+<p>
+	{% if hide_booking_calendar_because_guest %}
+	{{ _("Please log in to book this item.") }}
+	<a href="/login">{{ _("Login", context="Login Page") }}</a>.
+	{% else %}
+	{{ _("This item cannot be booked on the website.") }}
+	<button class="btn btn-inquiry font-md" data-item-code="{{ item_code }}">{{ _('Contact Us') }}</button>
+	{% endif %}
+</p>
+{% endif %}
