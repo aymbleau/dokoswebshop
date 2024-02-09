@@ -64,16 +64,14 @@
 	</table>
 	{% endif %}
 
-	{% if route == "cart" and doc.base_grand_total %}
-	{% if shipping_rules %}
+	{% if route == "cart" and shipping_rules %}
 	<a class="btn btn-primary btn-checkout btn-md w-100" href="/checkout">
 		{{ _('Proceed to checkout / shipping') }}
 	</a>
-	{% else %}
+	{% elif route == "cart" and doc.base_grand_total %}
 	<a class="btn btn-primary btn-checkout btn-md w-100" href="/checkout">
 		{{ _('Proceed to checkout') }}
 	</a>
-	{% endif %}
 	{% elif cart_settings.enable_checkout %}
 	<button class="btn btn-primary btn-place-order btn-md w-100">
 		<svg class="icon icon-md" style="float: left;">
