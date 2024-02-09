@@ -48,7 +48,7 @@ webshop.ProductSearch = class {
 			if (query.length < 3 || !query.length) return;
 
 			frappe.call({
-				method: "erpnext.templates.pages.product_search.search",
+				method: "webshop.templates.pages.product_search.search",
 				args: {
 					query: query
 				},
