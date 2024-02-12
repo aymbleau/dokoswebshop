@@ -101,7 +101,7 @@
 		<div class="mt-2">
 			{% for uom in doc.enabled_booking_uom %}
 				<button
-					data-uom="{{uom.uom}}"
+					data-uom="{{ uom.uom |e }}"
 					class="btn btn-secondary btn-change-uom mr-2"
 					{% if uom.uom == product_info.sales_uom %}disabled{% endif %}
 				>
@@ -110,7 +110,7 @@
 							<use href="#icon-filter"></use>
 						</svg>
 					</span>
-					{{ _(uom.uom) }}
+					{{ _(uom.uom) |e }}
 				</button>
 			{% endfor %}
 		</div>
