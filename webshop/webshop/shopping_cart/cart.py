@@ -606,6 +606,9 @@ def apply_cart_settings(party=None, quotation=None):
 
 	cart_settings = get_shopping_cart_settings()
 
+	if not cart_settings.enabled:
+		frappe.throw(_("Shopping Cart is disabled. Please enable it in the Webshop settings."))
+
 	set_price_list_and_rate(quotation, cart_settings)
 
 	quotation.run_method("calculate_taxes_and_totals")
