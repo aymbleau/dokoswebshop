@@ -48,18 +48,24 @@ def get_cart_quotation(doc=None):
 		update_cart_address("billing", addresses[0].name, no_render=True)
 
 	route = get_current_route()
+	shipping_rules = get_shipping_rules(doc)
+	decorated_doc = decorate_quotation_doc(doc)
+	cart_settings = get_shopping_cart_settings()
 
-	context = {
+	context = frappe._dict({
 		"route": route,
-		"doc": decorate_quotation_doc(doc),
+		"doc": decorated_doc,
 		"shipping_addresses": get_shipping_addresses(party, doc),
 		"billing_addresses": get_billing_addresses(party, doc),
-		"cart_settings": get_shopping_cart_settings(),
-		"shipping_rules": get_shipping_rules(doc),
+		"cart_settings": cart_settings,
+		"shipping_rules": shipping_rules,
 		"link_title_doctypes": frappe.boot.get_link_title_doctypes(),
 		"shipping_estimates": [],
 		"cart_address_fields": [],
-	}
+		"allow_checkout_with_shipping": route == "cart" and shipping_rules,
+		"allow_checkout_without_shipping": route == "cart" and decorated_doc.base_grand_total,
+		"allow_placing_order": route == "checkout" and cart_settings.enable_checkout,
+	})
 
 	if route == "checkout":
 		add_context_for_checkout(doc, context)
@@ -72,6 +78,9 @@ def get_cart_quotation(doc=None):
 			context["credits_balance"] = get_balance(get_customer())
 
 	add_context_for_custom_blocks(doc, route, context)
+
+	for hook in frappe.get_hooks("override_cart_quotation_context"):
+		frappe.get_attr(hook)(context)
 
 	return context
 
