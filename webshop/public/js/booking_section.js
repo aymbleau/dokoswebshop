@@ -25,8 +25,8 @@ erpnext.booking_section = class BookingDialog {
 		Object.assign(this, opts);
 		Object.assign(erpnext.booking_section_update, EventEmitterMixin);
 
-		this.skip_cart = this.skip_cart == "True";
-		this.read_only = frappe.session.user === "Guest";
+		this.skip_cart = this.skip_cart;
+		this.read_only = this.read_only || frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
 
 		if (!this.wrapper) {
@@ -140,6 +140,7 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 		await this._make_booking_selector({ date: info.event.start });
 
 		if (info.event.extendedProps.slot) {
+			if (this.booking_dialog.read_only) return;
 			this.booking_selector?.select_slot(info.event.extendedProps.slot);
 		}
 	}
@@ -472,26 +473,30 @@ class BookingSelector {
 	book_new_slot({ slot, with_credits }) {
 		// if (with_credits) this.credits = Math.max(0, this.credits - 1); // Simulate credit usage
 
-		frappe.call("erpnext.venue.doctype.item_booking.item_booking.book_new_slot", {
+		if (frappe.freeze_count) return;
+		frappe.freeze();
+
+		frappe.call("webshop.webshop.shopping_cart.booking.book_new_slot", {
 			start: moment.utc(slot.start).format("YYYY-MM-DD HH:mm:SS"),
 			end: moment.utc(slot.end).format("YYYY-MM-DD HH:mm:SS"),
 			item: this.booking_dialog.item,
 			uom: this.booking_dialog.uom,
-			user: frappe.session.user,
-			status: this.booking_dialog.skip_cart ? "Confirmed": null,
+			skip_cart: this.booking_dialog.skip_cart,
+			web_item: this.booking_dialog.web_item,
 			with_credits: with_credits,
-		}).then(r => {
-			if (!this.booking_dialog.skip_cart) {
-				this.update_cart(r.message.name, 1)
-			} else {
-				this.booking_calendar?.refetchEvents();
-			}
-		})
+			add_to_cart: true,
+		}).then(() => {
+			frappe.unfreeze();
+			webshop.webshop.shopping_cart.set_cart_count(true);
+			this.booking_calendar?.refetchEvents();
+		}).catch(() => {
+			frappe.unfreeze();
+		});
 	}
 
 	remove_booked_slot(booking_id) {
 		if (!this.booking_dialog.skip_cart) {
-			this.update_cart(booking_id, 0)
+			this.update_cart(booking_id, 0);
 		} else {
 			frappe.call("erpnext.venue.doctype.item_booking.item_booking.remove_booked_slot", {
 				name: booking_id

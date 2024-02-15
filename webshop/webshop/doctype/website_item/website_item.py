@@ -231,6 +231,7 @@ class WebsiteItem(WebsiteGenerator):
 		if self.slideshow:
 			context.update(get_slideshow(self))
 
+		context.booking_enabled = bool(self.enable_item_booking and self.enabled_booking_uom)
 		context.skip_cart = self.can_skip_cart()
 		if context.booking_enabled:
 			context.booking_can_cancel = (
