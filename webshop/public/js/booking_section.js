@@ -1,13 +1,13 @@
 // Copyright (c) 2023, Dokos SAS and Contributors
 // See license.txt
 
-import EventEmitterMixin from 'frappe/public/js/frappe/event_emitter';
+import EventEmitterMixin from "frappe/public/js/frappe/event_emitter";
 
 import "frappe/public/js/frappe/ui/floating_button/back_button";
 import "frappe/public/js/frappe/ui/web_calendar";
 
 frappe.provide("erpnext.booking_section");
-frappe.provide("erpnext.booking_section_update")
+frappe.provide("erpnext.booking_section_update");
 
 frappe.back_button_specs["booking-search"] = {
 	icon: "search",
@@ -16,7 +16,7 @@ frappe.back_button_specs["booking-search"] = {
 	},
 };
 
-erpnext.booking_section_update = {}
+erpnext.booking_section_update = {};
 
 erpnext.booking_section = class BookingDialog {
 	constructor(opts) {
@@ -25,8 +25,8 @@ erpnext.booking_section = class BookingDialog {
 		Object.assign(this, opts);
 		Object.assign(erpnext.booking_section_update, EventEmitterMixin);
 
-		this.skip_cart = this.skip_cart == "True";
-		this.read_only = frappe.session.user === "Guest";
+		this.skip_cart = this.skip_cart || false;
+		this.read_only = this.read_only || frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
 
 		if (!this.wrapper) {
@@ -47,26 +47,29 @@ erpnext.booking_section = class BookingDialog {
 	get_can_cancel_before() {
 		if (!this.can_cancel) return null;
 		const delay_minutes = this.cancellation_delay / 60;
-		return frappe.datetime.add_minutes(frappe.datetime.nowdate(), delay_minutes);
+		return frappe.datetime.add_minutes(
+			frappe.datetime.nowdate(),
+			delay_minutes
+		);
 	}
 
 	build_calendar() {
 		this.booking_calendar = new BookingCalendar({
 			wrapper: this.wrapper,
 			booking_dialog: this,
-		})
+		});
 
-		erpnext.booking_section_update.on("update_calendar", r => {
+		erpnext.booking_section_update.on("update_calendar", (r) => {
 			this.uom = r;
 			this.booking_calendar.booking_selector?.empty();
 			this.booking_calendar?.refetchEvents();
-		})
+		});
 	}
 
 	destroy_calendar() {
 		this.booking_calendar.destroy();
 	}
-}
+};
 
 class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	init() {
@@ -76,20 +79,23 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	}
 
 	async getEvents(parameters) {
-		const result = await frappe.call("webshop.templates.pages.cart.get_availabilities_for_cart", {
-			start: this.format_ymd(parameters.start),
-			end: this.format_ymd(parameters.end),
-			item: this.booking_dialog.item,
-			uom: this.booking_dialog.uom
-		});
-		const slots = result.message
+		const result = await frappe.call(
+			"webshop.templates.pages.cart.get_availabilities_for_cart",
+			{
+				start: this.format_ymd(parameters.start),
+				end: this.format_ymd(parameters.end),
+				item: this.booking_dialog.item,
+				uom: this.booking_dialog.uom,
+			}
+		);
+		const slots = result.message;
 
 		// Group slots by status
 		const events = this.aggregateSlots(slots);
 
 		this.slots = slots;
 
-		const date = this.booking_dialog.date
+		const date = this.booking_dialog.date;
 		if (date && !this.booking_selector) {
 			await this._make_booking_selector({ date });
 		} else {
@@ -104,13 +110,13 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 			return {
 				left: "dayGridMonth,timeGridWeek",
 				right: "title,prev,next",
-			}
+			};
 		} else {
 			return {
 				left: "dayGridMonth,timeGridWeek,listDay",
 				center: "title",
 				right: "today,prev,next",
-			}
+			};
 		}
 	}
 
@@ -140,18 +146,21 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 		await this._make_booking_selector({ date: info.event.start });
 
 		if (info.event.extendedProps.slot) {
+			if (this.booking_dialog.read_only) return;
 			this.booking_selector?.select_slot(info.event.extendedProps.slot);
 		}
 	}
 
 	get_initial_date() {
-		const queryParamStartDate = new URLSearchParams(window.location.search).get("start_date");
+		const queryParamStartDate = new URLSearchParams(window.location.search).get(
+			"start_date"
+		);
 		if (this.booking_dialog.date) {
 			return this.format_ymd(this.booking_dialog.date);
 		} else if (queryParamStartDate) {
 			return queryParamStartDate;
 		} else {
-			return moment().add(1,'d').format("YYYY-MM-DD");
+			return moment().add(1, "d").format("YYYY-MM-DD");
 		}
 	}
 
@@ -160,7 +169,7 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 			eventOrder: "start,status",
 			noEventsContent: __("No slot available"),
 			eventClassNames(arg) {
-				return ["booking-calendar", arg.event.extendedProps.status || ""]
+				return ["booking-calendar", arg.event.extendedProps.status || ""];
 			},
 			eventDidMount: (info) => {
 				decorateSlot(info);
@@ -181,11 +190,11 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	}
 
 	getSelectAllow(selectInfo) {
-		return moment().diff(selectInfo.start) <= 0
+		return moment().diff(selectInfo.start) <= 0;
 	}
 
 	getValidRange() {
-		return { start: moment().format("YYYY-MM-DD") }
+		return { start: moment().format("YYYY-MM-DD") };
 	}
 
 	aggregateSlots(slots) {
@@ -208,9 +217,9 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 		}
 
 		const mapStatusToColor = {
-			"available": "var(--green-600)",
-			"selected": "var(--orange-500)",
-			"confirmed": "var(--blue-400)",
+			available: "var(--green-600)",
+			selected: "var(--orange-500)",
+			confirmed: "var(--blue-400)",
 		};
 		const getSingleTitle = (slot) => {
 			const s = momentjs(slot.start).format("HH:mm");
@@ -234,10 +243,13 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 				}
 
 				const color = mapStatusToColor[status];
-				const title = [
-					counterStatusPerDay[date].available,
-					counterStatusPerDay[date].selected,
-				].filter(x => x > 0).join(" + ") || "0";
+				const title =
+					[
+						counterStatusPerDay[date].available,
+						counterStatusPerDay[date].selected,
+					]
+						.filter((x) => x > 0)
+						.join(" + ") || "0";
 
 				return [
 					{
@@ -261,7 +273,7 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 						allDay: 1,
 						className: "booking-slot-background",
 					},
-					...slots.map(slot => ({
+					...slots.map((slot) => ({
 						...slot,
 						color: mapStatusToColor[slot.status],
 						display: "block",
@@ -294,11 +306,12 @@ class BookingSelector {
 	async refreshCredits() {
 		try {
 			const res = await frappe.call({
-				method: "erpnext.venue.doctype.booking_credit.booking_credit.get_booking_credits_by_item",
+				method:
+					"erpnext.venue.doctype.booking_credit.booking_credit.get_booking_credits_by_item",
 				args: {
 					item: this.booking_dialog.item,
-					uom: this.booking_dialog.uom
-				}
+					uom: this.booking_dialog.uom,
+				},
 			});
 			if (res.message) {
 				this.credits = res.message;
@@ -310,7 +323,9 @@ class BookingSelector {
 
 	getSelectableSlots() {
 		const date = frappe.datetime.get_date(this.date_info.date);
-		return this.booking_calendar.slots.filter(s => frappe.datetime.get_date(s.start) == date)
+		return this.booking_calendar.slots.filter(
+			(s) => frappe.datetime.get_date(s.start) == date
+		);
 	}
 
 	getSlotById(id) {
@@ -324,23 +339,23 @@ class BookingSelector {
 		const date = this.date_info.date;
 
 		const format_date = (date, fmt = "LT") => {
-			return momentjs(date).locale(locale).format(fmt)
-		}
-
-		const title_map = {
-			"available": __("Available"),
-			"selected": __("In Cart"),
-			"confirmed": __("Confirmed"),
+			return momentjs(date).locale(locale).format(fmt);
 		};
 
-		slots?.sort((a,b) => new Date(a.start) - new Date(b.start));
-		const slots_div = slots?.map(s => {
+		const title_map = {
+			available: __("Available"),
+			selected: __("In Cart"),
+			confirmed: __("Confirmed"),
+		};
+
+		slots?.sort((a, b) => new Date(a.start) - new Date(b.start));
+		const slots_div = slots?.map((s) => {
 			let left = "";
 			let right = "";
 			if (s.status === "confirmed" || s.status === "selected") {
 				const icon_name = s.status === "confirmed" ? "check" : "assets";
 				const icon = frappe.utils.icon(icon_name, "md");
-				left += `<div aria-hidden="true" class="position-absolute" style="left:0;--icon-stroke:white;">${icon}</div>`
+				left += `<div aria-hidden="true" class="position-absolute" style="left:0;--icon-stroke:white;">${icon}</div>`;
 			}
 			if (s.status === "selected" && s.number > 0) {
 				right += `<div aria-hidden="true" style="right:0;height:1.5em;width:1.5em;" class="position-absolute bg-light text-primary rounded-circle shadow-sm">${s.number}</div>`;
@@ -348,23 +363,27 @@ class BookingSelector {
 
 			const title = title_map[s.status] ?? "";
 
-			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${s.id}" title="${title}">
+			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${
+				s.id
+			}" title="${title}">
 				<button class="btn btn-outline-secondary ${s.status}" type="button">
 					<div class="d-flex justify-content-center position-relative">
 						${left}
 						<div class="mx-auto">
-							${format_date(s.start, 'LT')} – ${format_date(s.end, 'LT')}
+							${format_date(s.start, "LT")} – ${format_date(s.end, "LT")}
 						</div>
 						${right}
 					</div>
 				</button>
-			</div>`
+			</div>`;
 		});
 
 		const $el = $("<div>");
 
 		// Header
-		const $header = $(`<h2 class="timeslot-options-title text-muted mb-4"></h2>`);
+		const $header = $(
+			`<h2 class="timeslot-options-title text-muted mb-4"></h2>`
+		);
 		$header.text(date ? format_date(date, "LL") : "");
 		$el.append($header);
 
@@ -372,10 +391,18 @@ class BookingSelector {
 			$el.append(slots_div.join(""));
 			$el.on("click", ".timeslot-options", this.onSlotClick.bind(this));
 		} else {
-			$el.append($(`<h2 class="text-muted text-center m-5">${__("No slot available")}</h2>`));
+			$el.append(
+				$(
+					`<h2 class="text-muted text-center m-5">${__(
+						"No slot available"
+					)}</h2>`
+				)
+			);
 		}
 
-		const $showCartBtn = $(`<a href="/cart" class="btn btn-primary-light btn-block my-8" style="margin:auto;width:fit-content;">`);
+		const $showCartBtn = $(
+			`<a href="/cart" class="btn btn-primary-light btn-block my-8" style="margin:auto;width:fit-content;">`
+		);
 		$showCartBtn.text(__("Go to Cart"));
 		$el.append($showCartBtn);
 
@@ -383,7 +410,7 @@ class BookingSelector {
 	}
 
 	empty() {
-		$(".booking-selector").empty()
+		$(".booking-selector").empty();
 	}
 
 	render() {
@@ -394,19 +421,21 @@ class BookingSelector {
 	onSlotClick(domEvent) {
 		/** @type {HTMLElement} */
 		const element = domEvent.currentTarget;
-		const selected_slot = this.getSlotById(element.getAttribute("data-slot-id"));
-		this.select_slot(selected_slot)
+		const selected_slot = this.getSlotById(
+			element.getAttribute("data-slot-id")
+		);
+		this.select_slot(selected_slot);
 	}
 
 	select_slot(slot) {
 		if (!slot) return;
 
 		if (frappe.session.user == "Guest") {
-			return window.location = `/login?redirect-to=${window.location.pathname}?date=${slot.start}`
+			return (window.location = `/login?redirect-to=${window.location.pathname}?date=${slot.start}`);
 		}
 
 		if (slot.status == "selected") {
-			this.remove_booked_slot(slot.id)
+			this.remove_booked_slot(slot.id);
 		} else if (slot.status == "confirmed") {
 			const max_cancel_date = this.booking_dialog.get_can_cancel_before();
 			const slot_start = frappe.datetime.add_minutes(slot.start, 0);
@@ -416,18 +445,21 @@ class BookingSelector {
 			}
 
 			frappe.confirm(__("Do you want to cancel this booking ?"), () => {
-				frappe.call({
-					method: "erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
-					args: { id: slot.id }
-				}).then(() => {
-					this.booking.refetchEvents();
-				})
+				frappe
+					.call({
+						method:
+							"erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
+						args: { id: slot.id },
+					})
+					.then(() => {
+						this.booking_calendar?.refetchEvents();
+					});
 			});
 		} else {
 			if (this.credits > 0) {
 				this.showUseYourCreditsDialog(slot);
 			} else {
-				this.book_new_slot({ slot })
+				this.book_new_slot({ slot });
 			}
 		}
 	}
@@ -444,9 +476,9 @@ class BookingSelector {
 			size: "large",
 			fields: [
 				{
-					"fieldtype": "HTML",
-					"fieldname": "content",
-				}
+					fieldtype: "HTML",
+					fieldname: "content",
+				},
 			],
 			primary_action_label: __("Use my credits"),
 			primary_action: () => {
@@ -457,9 +489,11 @@ class BookingSelector {
 			secondary_action: () => {
 				this.book_new_slot({ slot });
 				dialog.hide();
-			}
+			},
 		});
-		const credits_str = `${this.credits} ${this.credits > 1 ? __("credits") : __("credit")}`;
+		const credits_str = `${this.credits} ${
+			this.credits > 1 ? __("credits") : __("credit")
+		}`;
 		dialog.fields_dict.content.$wrapper.html(`
 			<div>
 				<h6>${__("You have {0} available for this resource.", [credits_str])}</h6>
@@ -472,45 +506,59 @@ class BookingSelector {
 	book_new_slot({ slot, with_credits }) {
 		// if (with_credits) this.credits = Math.max(0, this.credits - 1); // Simulate credit usage
 
-		frappe.call("erpnext.venue.doctype.item_booking.item_booking.book_new_slot", {
-			start: moment.utc(slot.start).format("YYYY-MM-DD HH:mm:SS"),
-			end: moment.utc(slot.end).format("YYYY-MM-DD HH:mm:SS"),
-			item: this.booking_dialog.item,
-			uom: this.booking_dialog.uom,
-			user: frappe.session.user,
-			status: this.booking_dialog.skip_cart ? "Confirmed": null,
-			with_credits: with_credits,
-		}).then(r => {
-			if (!this.booking_dialog.skip_cart) {
-				this.update_cart(r.message.name, 1)
-			} else {
+		if (frappe.freeze_count) return;
+		frappe.freeze();
+
+		frappe
+			.call("webshop.webshop.shopping_cart.booking.book_new_slot", {
+				start: moment.utc(slot.start).format("YYYY-MM-DD HH:mm:SS"),
+				end: moment.utc(slot.end).format("YYYY-MM-DD HH:mm:SS"),
+				item: this.booking_dialog.item,
+				uom: this.booking_dialog.uom,
+				skip_cart: this.booking_dialog.skip_cart,
+				web_item: this.booking_dialog.web_item,
+				with_credits: with_credits,
+				add_to_cart: true,
+			})
+			.then(() => {
+				frappe.unfreeze();
+				webshop.webshop.shopping_cart.set_cart_count(true);
 				this.booking_calendar?.refetchEvents();
-			}
-		})
+			})
+			.catch(() => {
+				frappe.unfreeze();
+			});
 	}
 
 	remove_booked_slot(booking_id) {
 		if (!this.booking_dialog.skip_cart) {
-			this.update_cart(booking_id, 0)
+			this.update_cart(booking_id, 0);
 		} else {
-			frappe.call("erpnext.venue.doctype.item_booking.item_booking.remove_booked_slot", {
-				name: booking_id
-			}).then(r => {
-				this.booking_calendar?.refetchEvents();
-			})
+			frappe
+				.call(
+					"erpnext.venue.doctype.item_booking.item_booking.remove_booked_slot",
+					{
+						name: booking_id,
+					}
+				)
+				.then((r) => {
+					this.booking_calendar?.refetchEvents();
+				});
 		}
 	}
 
 	update_cart(booking, qty) {
-		webshop.webshop.shopping_cart.shopping_cart_update({
-			item_code: this.booking_dialog.item,
-			qty: qty,
-			uom: this.booking_dialog.uom,
-			booking: booking,
-			cart_dropdown: true,
-		}).then(() => {
-			this.booking_calendar?.refetchEvents();
-		})
+		webshop.webshop.shopping_cart
+			.shopping_cart_update({
+				item_code: this.booking_dialog.item,
+				qty: qty,
+				uom: this.booking_dialog.uom,
+				booking: booking,
+				cart_dropdown: true,
+			})
+			.then(() => {
+				this.booking_calendar?.refetchEvents();
+			});
 	}
 }
 
@@ -536,10 +584,11 @@ function decorateSlot(info) {
 	// Create the icon
 	if (isSingleSlot && visible) {
 		const status = info.event.extendedProps.status;
-		const iconName = {
-			"selected": "assets",
-			"confirmed": "tick",
-		}[status] ?? "";
+		const iconName =
+			{
+				selected: "assets",
+				confirmed: "tick",
+			}[status] ?? "";
 
 		if (iconName) {
 			info.el.querySelector(".booking-slot-icon")?.remove();

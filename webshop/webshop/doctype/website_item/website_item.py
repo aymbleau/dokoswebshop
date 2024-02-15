@@ -231,10 +231,8 @@ class WebsiteItem(WebsiteGenerator):
 		if self.slideshow:
 			context.update(get_slideshow(self))
 
-		context.booking_enabled = self.enable_item_booking
-		context.skip_cart = (
-			frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart") in frappe.get_roles()
-		)
+		context.booking_enabled = bool(self.enable_item_booking and self.enabled_booking_uom)
+		context.skip_cart = self.can_skip_cart()
 		if context.booking_enabled:
 			context.booking_can_cancel = (
 				frappe.db.get_single_value("Venue Settings", "allow_event_cancellation") or 0
@@ -272,6 +270,11 @@ class WebsiteItem(WebsiteGenerator):
 			context.recommended_items = self.get_recommended_items(settings)
 
 		return context
+
+	def can_skip_cart(self) -> bool | None:
+		skip_cart_role = frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart")
+		if skip_cart_role in frappe.get_roles():
+			return True
 
 	def set_selected_attributes(self, variants, context, attribute_values_available):
 		for variant in variants:
