@@ -170,15 +170,21 @@
 	});
 
 	{% if booking_enabled %}
+	{% set default_booking_uom = (
+		(shopping_cart.product_info and (shopping_cart.product_info.sales_uom or shopping_cart.product_info.uom))
+		or (enabled_booking_uom and enabled_booking_uom[0].uom)
+	) %}
 	frappe.ready(() => {
 		new erpnext.booking_section({
 			parentId: 'booking-calendar',
-			item: "{{ item_code }}",
-			uom: "{{ shopping_cart.product_info.sales_uom }}",
+			item: {{ item_code | json }},
+			web_item: {{ doc.name | json }},
+			uom: "{{ default_booking_uom }}",
 			date: "{{ calendar_date or '' }}",
-			skip_cart: "{{ skip_cart }}",
-			can_cancel: {{ booking_can_cancel|e }},
-			cancellation_delay: {{ booking_cancellation_delay|e }},
+			skip_cart: {{ 1 if skip_cart else 0 }},
+			can_cancel: {{ 1 if booking_can_cancel else 0 }},
+			cancellation_delay: {{ booking_cancellation_delay or 0 }},
+			read_only: {{ 0 if shopping_cart.cart_settings.enabled else 1 }},
 		})
 	})
 	{% endif %}
