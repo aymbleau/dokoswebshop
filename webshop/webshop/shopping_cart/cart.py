@@ -628,9 +628,8 @@ def apply_cart_settings(party=None, quotation=None):
 
 	set_price_list_and_rate(quotation, cart_settings)
 
-	quotation.run_method("calculate_taxes_and_totals")
-
 	set_taxes(quotation, cart_settings)
+	quotation.run_method("calculate_taxes_and_totals")
 
 	_apply_shipping_rule(party, quotation, cart_settings)
 
