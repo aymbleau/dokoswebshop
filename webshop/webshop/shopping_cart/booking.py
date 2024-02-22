@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 import frappe
+from frappe.utils import cint
 
 from webshop.webshop.shopping_cart.cart import update_cart
 
@@ -11,25 +12,25 @@ if TYPE_CHECKING:
 @frappe.whitelist()
 def book_new_slot(
 	web_item: str,
-	item: str,
 	start: str,
 	end: str,
 	uom: str,
 	with_credits=False,
 	skip_cart=0,
 	all_day=0,
+	count=1,
 	quantity=1,
 	add_to_cart=False,
 	**kwargs
 ):
+	count = cint(count) or 1
+	quantity = cint(quantity) or 1
+
 	try:
 		website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
 
 		if not website_item.published:
 			frappe.throw(frappe._("Not Published"))
-
-		if item != website_item.item_code:
-			frappe.throw("item code mismatch")
 
 		status = "In cart"
 		if skip_cart:
@@ -57,7 +58,7 @@ def book_new_slot(
 		doc.insert(ignore_permissions=True)
 
 		if add_to_cart:
-			update_cart(item, quantity, uom=uom, booking=doc.name)
+			update_cart(website_item.item_code, count * quantity, uom=uom, booking=doc.name)
 		return doc.name
 	except Exception:
 		if frappe.conf.developer_mode:

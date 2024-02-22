@@ -261,10 +261,6 @@
 		$('.page_content').on('click', '.btn-change-uom', (e) => {
 			// Bind action on add to cart button
 			const $btn = $(e.currentTarget);
-			$('.page_content').find('.btn-change-uom').each(function() {
-				$(this).attr('disabled', false);
-			});
-			$btn.prop('disabled', true);
 			const uom = $btn.data('uom');
 			const uom_price = {{ product_info.price_per_uom | json }};
 			const uom_credits = {{ product_info.credits_per_uom | json }};
@@ -295,8 +291,8 @@
 				$('.page_content').find('.credit-chip').addClass("hidden")
 			}
 
-			erpnext.booking_section_update && erpnext.booking_section_update.trigger("update_calendar", uom)
-
+			const button = $btn.get(0);
+			erpnext.booking_section_update?.trigger("update_calendar", { uom, button });
 		});
 		{% endif %}
 
