@@ -126,14 +126,15 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 				party=party
 			)
 			if recurrence_price is None:
-				frappe.throw(
+				frappe.log_error(
 					frappe._("Price not found for item {0} in price list {1} for {2} {3}").format(
-						item_code,
-						selling_price_list,
-						recurrence_data.billing_interval_count,
-						recurrence_data.billing_interval,
+						repr(item_code),
+						repr(selling_price_list),
+						repr(recurrence_data.billing_interval_count),
+						repr(recurrence_data.billing_interval),
 					)
 				)
+				continue
 
 			recurrence_price["qty"] = recurrence_data.billing_interval_count
 
