@@ -5,6 +5,7 @@ import EventEmitterMixin from "frappe/public/js/frappe/event_emitter";
 
 import "frappe/public/js/frappe/ui/floating_button/back_button";
 import "frappe/public/js/frappe/ui/web_calendar";
+import { BookingLongStay } from "./booking/long_stay";
 
 frappe.provide("erpnext.booking_section");
 frappe.provide("erpnext.booking_section_update");
@@ -90,6 +91,23 @@ erpnext.booking_section = class BookingDialog {
 		$("#booking-container").show();
 	}
 
+	build_long_stay() {
+		if (this.booking_long_stay) {
+			this.booking_long_stay?.destroy();
+		}
+		this.booking_long_stay = new BookingLongStay({
+			wrapper: document.getElementById("booking-long-term-stay"),
+			booking_dialog: this,
+		});
+		$("#booking-long-term-stay").show();
+	}
+
+	destroy_long_stay() {
+		this.booking_long_stay?.destroy();
+		this.booking_long_stay = null;
+		$("#booking-long-term-stay").hide();
+	}
+
 	destroy_calendar() {
 		this.booking_calendar?.destroy();
 		this.booking_calendar = null;
@@ -97,9 +115,11 @@ erpnext.booking_section = class BookingDialog {
 	}
 
 	refresh() {
-		if (this.uom == "Month") {
+		if (this.isLongStay) {
 			this.destroy_calendar();
+			this.build_long_stay();
 		} else {
+			this.destroy_long_stay();
 			this.build_calendar();
 		}
 	}

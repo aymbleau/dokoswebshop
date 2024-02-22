@@ -4,6 +4,7 @@
 		<div class="booking-header p-4">
 			{{ _("Select a slot") }}
 		</div>
+
 		<div class="booking-container" mode="both" id="booking-container">
 			<div class="booking-calendar bookings__with-spinner"></div>
 			<div class="booking-sidebar" id="booking-sidebar">
@@ -23,6 +24,8 @@
 				<div class="booking-sidebar__backdrop" aria-hidden="true" onclick="{{ close_js | e }}"></div>
 			</div>
 		</div>
+
+		<div id="booking-long-term-stay"></div>
 
 		<a href="/cart" class="btn btn-primary-light btn-block my-8" style="margin:auto;width:fit-content;">
 			{{ _("Go to Cart") }}
