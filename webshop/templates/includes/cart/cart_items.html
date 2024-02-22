@@ -62,13 +62,21 @@
 				</div>
 
 				{% if d.item_booking %}
-				{% set item_booking_doc = frappe.db.get_value('Item Booking', d.item_booking, ['starts_on', 'ends_on'], as_dict=True) %}
+				{% set item_booking_doc = frappe.db.get_value('Item Booking', d.item_booking, ['starts_on', 'ends_on', 'all_day'], as_dict=True) %}
 				<span class="item-subtitle mt-2">
-					{{ _("Date") }}: {{ frappe.utils.format_date(item_booking_doc.starts_on) }}
+					{% set start_date = frappe.utils.format_date(item_booking_doc.starts_on) %}
+					{% set end_date = frappe.utils.format_date(item_booking_doc.ends_on) %}
+					{% if start_date != end_date %}
+					{{ _("Date") }}: {{ start_date }} - {{ end_date }}
+					{% else %}
+					{{ _("Date") }}: {{ start_date }}
+					{% endif %}
 				</span>
+				{% if not item_booking_doc.all_day %}
 				<span class="item-subtitle">
 					{{ _("Time", null, "Cart") }}: {{ frappe.utils.format_time(item_booking_doc.starts_on) }} - {{ frappe.utils.format_time(item_booking_doc.ends_on) }}
 				</span>
+				{% endif %}
 				{% endif %}
 
 				{%- set variant_of = frappe.db.get_value('Item', d.item_code, 'variant_of') %}
