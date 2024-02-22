@@ -273,6 +273,16 @@ def update_cart(
 ):
 	quotation = _get_cart_quotation()
 
+	request_args = {
+		"item_code": item_code,
+		"qty": qty,
+		"additional_notes": additional_notes,
+		"with_items": with_items,
+		"uom": uom,
+		"booking": booking,
+		"recurrence_period": recurrence_period,
+	}
+
 	empty_card = False
 	qty = flt(qty)
 
@@ -290,6 +300,9 @@ def update_cart(
 			quotation_items += quotation.get(
 				"items", filters={"item_code": ["=", item_code], "item_booking": ["!=", None]}
 			)
+
+		for hook in frappe.get_hooks("on_cart_item_removal"):
+			frappe.get_attr(hook)(quotation, quotation_items, request_args)
 
 		if quotation_items:
 			quotation.set("items", quotation_items)
@@ -327,6 +340,9 @@ def update_cart(
 			quotation_items[0].warehouse = warehouse
 			if uom:
 				quotation_items[0].uom = uom
+
+		for hook in frappe.get_hooks("on_cart_item_update"):
+			frappe.get_attr(hook)(quotation, quotation_items, request_args)
 
 		if recurrence_period and recurrence_period != "None":
 			quotation.recurrence_period = recurrence_period
