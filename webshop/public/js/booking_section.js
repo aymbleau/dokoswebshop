@@ -5,6 +5,7 @@ import EventEmitterMixin from "frappe/public/js/frappe/event_emitter";
 
 import "frappe/public/js/frappe/ui/floating_button/back_button";
 import "frappe/public/js/frappe/ui/web_calendar";
+import { BookingLongStay } from "./booking/long_stay";
 
 frappe.provide("erpnext.booking_section");
 frappe.provide("erpnext.booking_section_update");
@@ -25,6 +26,11 @@ erpnext.booking_section = class BookingDialog {
 		Object.assign(this, opts);
 		Object.assign(erpnext.booking_section_update, EventEmitterMixin);
 
+		this.uom = this.uom || "";
+		this.count = this.count || 1;
+		this.quantity = this.quantity || 1;
+		this.web_item = this.web_item || "";
+		this.isLongStay = this.isLongStay || false;
 		this.skip_cart = this.skip_cart || false;
 		this.read_only = this.read_only || frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
@@ -34,7 +40,15 @@ erpnext.booking_section = class BookingDialog {
 		}
 
 		/** @type {BookingCalendar?} */ this.booking_calendar = null;
-		this.build_calendar();
+		this.refresh();
+
+		erpnext.booking_section_update.on("update_calendar", ({ uom, button }) => {
+			this.uom = uom;
+			this.count = cint(button?.dataset.count) || 1;
+			this.quantity = cint(button?.dataset.quantity) || 1;
+			this.isLongStay = cint(button?.dataset.isLongStay) || false;
+			this.refresh();
+		});
 
 		// Refresh on visibility change
 		document.addEventListener("visibilitychange", () => {
@@ -53,21 +67,61 @@ erpnext.booking_section = class BookingDialog {
 		);
 	}
 
+	get_booking_params() {
+		return {
+			web_item: this.web_item,
+			uom: this.uom,
+			count: this.count,
+			quantity: this.quantity,
+			skip_cart: this.skip_cart,
+			add_to_cart: true,
+		};
+	}
+
 	build_calendar() {
-		this.booking_calendar = new BookingCalendar({
-			wrapper: this.wrapper,
+		if (this.booking_calendar) {
+			this.booking_calendar?.booking_selector?.empty();
+			this.booking_calendar?.refetchEvents();
+		} else {
+			this.booking_calendar = new BookingCalendar({
+				wrapper: this.wrapper,
+				booking_dialog: this,
+			});
+		}
+		$("#booking-container").show();
+	}
+
+	build_long_stay() {
+		if (this.booking_long_stay) {
+			this.booking_long_stay?.destroy();
+		}
+		this.booking_long_stay = new BookingLongStay({
+			wrapper: document.getElementById("booking-long-term-stay"),
 			booking_dialog: this,
 		});
+		$("#booking-long-term-stay").show();
+	}
 
-		erpnext.booking_section_update.on("update_calendar", (r) => {
-			this.uom = r;
-			this.booking_calendar.booking_selector?.empty();
-			this.booking_calendar?.refetchEvents();
-		});
+	destroy_long_stay() {
+		this.booking_long_stay?.destroy();
+		this.booking_long_stay = null;
+		$("#booking-long-term-stay").hide();
 	}
 
 	destroy_calendar() {
-		this.booking_calendar.destroy();
+		this.booking_calendar?.destroy();
+		this.booking_calendar = null;
+		$("#booking-container").hide();
+	}
+
+	refresh() {
+		if (this.isLongStay) {
+			this.destroy_calendar();
+			this.build_long_stay();
+		} else {
+			this.destroy_long_stay();
+			this.build_calendar();
+		}
 	}
 };
 
@@ -76,6 +130,11 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 		this.slots = [];
 		/** @type {erpnext.booking_section?} */
 		this.booking_dialog = this.options.booking_dialog;
+	}
+
+	destroy() {
+		this.booking_selector?.empty();
+		super.destroy();
 	}
 
 	async getEvents(parameters) {
@@ -274,10 +333,10 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 						className: "booking-slot-background",
 					},
 					...slots.map((slot) => ({
+						allDay: false,
 						...slot,
 						color: mapStatusToColor[slot.status],
 						display: "block",
-						allDay: false,
 						className: "booking-slot-single",
 						extendedProps: { slot },
 						title: getSingleTitle(slot),
@@ -513,12 +572,8 @@ class BookingSelector {
 			.call("webshop.webshop.shopping_cart.booking.book_new_slot", {
 				start: moment.utc(slot.start).format("YYYY-MM-DD HH:mm:SS"),
 				end: moment.utc(slot.end).format("YYYY-MM-DD HH:mm:SS"),
-				item: this.booking_dialog.item,
-				uom: this.booking_dialog.uom,
-				skip_cart: this.booking_dialog.skip_cart,
-				web_item: this.booking_dialog.web_item,
+				...this.booking_dialog.get_booking_params(),
 				with_credits: with_credits,
-				add_to_cart: true,
 			})
 			.then(() => {
 				frappe.unfreeze();
@@ -603,7 +658,8 @@ function decorateSlot(info) {
 				dot.style.display = "none";
 				dot.after(icon);
 			} else {
-				icon.innerHTML = frappe.utils.icon(iconName, "lg");
+				const size = info.event.allDay ? "sm" : "lg";
+				icon.innerHTML = frappe.utils.icon(iconName, size);
 				const titleEl = info.el.querySelector(".fc-event-title");
 				titleEl.innerHTML = "";
 				info.el.append(icon);
