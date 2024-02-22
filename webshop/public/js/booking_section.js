@@ -313,10 +313,10 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 						className: "booking-slot-background",
 					},
 					...slots.map((slot) => ({
+						allDay: false,
 						...slot,
 						color: mapStatusToColor[slot.status],
 						display: "block",
-						allDay: false,
 						className: "booking-slot-single",
 						extendedProps: { slot },
 						title: getSingleTitle(slot),
