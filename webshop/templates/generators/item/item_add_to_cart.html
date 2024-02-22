@@ -99,18 +99,14 @@
 
 		{% if doc.enable_item_booking and doc.enabled_booking_uom %}
 		<div class="mt-2">
-			{% for uom in doc.enabled_booking_uom %}
-				<button
-					data-uom="{{ uom.uom |e }}"
-					class="btn btn-secondary btn-change-uom mr-2"
-					{% if uom.uom == product_info.sales_uom %}disabled{% endif %}
-				>
+			{% for uom in ((doc.enabled_booking_uom or []) | map(attribute="uom") | unique) %}
+				<button data-uom="{{ uom |e }}" class="btn btn-secondary btn-change-uom mr-2">
 					<span class="mr-2">
 						<svg class="icon icon-xs">
 							<use href="#icon-filter"></use>
 						</svg>
 					</span>
-					{{ _(uom.uom) |e }}
+					{{ _(uom) |e }}
 				</button>
 			{% endfor %}
 		</div>
