@@ -407,6 +407,12 @@ class BookingSelector {
 			confirmed: __("Confirmed"),
 		};
 
+		const cta_map = {
+			available: __("Book slot", null, "Booking"),
+			selected: __("Remove from cart", null, "Booking"),
+			confirmed: __("Cancel booking", null, "Booking"),
+		};
+
 		slots?.sort((a, b) => new Date(a.start) - new Date(b.start));
 		const slots_div = slots?.map((s) => {
 			let left = "";
@@ -421,18 +427,23 @@ class BookingSelector {
 			}
 
 			const title = title_map[s.status] ?? "";
+			const cta = cta_map[s.status] ?? "";
+			const slotStart = format_date(s.start, "LT");
+			const slotStartDate = format_date(s.start, "LL");
+			const slotEnd = format_date(s.end, "LT");
+			const fullTitle = `${cta} ${slotStart} – ${slotEnd} (${slotStartDate}, ${title})`;
 
-			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${
-				s.id
-			}" title="${title}">
-				<button class="btn btn-outline-secondary ${s.status}" type="button">
+			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${s.id}" title="${fullTitle}">
+				<button role="submit" class="btn btn-outline-secondary ${s.status}" type="button">
+					<span class="sr-only">${cta}</span>
 					<div class="d-flex justify-content-center position-relative">
 						${left}
 						<div class="mx-auto">
-							${format_date(s.start, "LT")} – ${format_date(s.end, "LT")}
+							${slotStart} – ${slotEnd}
 						</div>
 						${right}
 					</div>
+					<span class="sr-only">(${title})</span>
 				</button>
 			</div>`;
 		});
@@ -441,9 +452,18 @@ class BookingSelector {
 
 		// Header
 		const $header = $(
-			`<h2 class="timeslot-options-title text-muted mb-4"></h2>`
+			'<h3 class="timeslot-options-title text-muted mb-4"></h3>'
 		);
-		$header.text(date ? format_date(date, "LL") : "");
+		if (date) {
+			const label = format_date(date, "LL");
+			const fullTitle = __("Selected date is") + " " + label;
+			$header.text(label);
+			$header.attr("title", fullTitle);
+			$header.attr("aria-label", fullTitle);
+		} else {
+			$header.text(__("No date selected"));
+			$header.removeAttr("aria-label");
+		}
 		$el.append($header);
 
 		if (slots_div?.length) {
@@ -451,10 +471,8 @@ class BookingSelector {
 			$el.on("click", ".timeslot-options", this.onSlotClick.bind(this));
 		} else {
 			$el.append(
-				$(
-					`<h2 class="text-muted text-center m-5">${__(
-						"No slot available"
-					)}</h2>`
+				$(`<h3 class="text-muted text-center m-5"></h3>`).text(
+					__("No slot available")
 				)
 			);
 		}
