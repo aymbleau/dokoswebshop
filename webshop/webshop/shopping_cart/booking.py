@@ -38,6 +38,7 @@ def book_new_slot(
 			if website_item.can_skip_cart():
 				# ...and is allowed to.
 				status = "Confirmed"
+				add_to_cart = False
 
 		params = {
 			"doctype": "Item Booking",
