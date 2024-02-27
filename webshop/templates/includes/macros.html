@@ -12,7 +12,7 @@
 		{% if website_image %}
 			<img itemprop="image" class="website-image h-100 w-100" alt="{{ alt }}" src="{{ frappe.utils.quoted(website_image) | abs_url }}">
 		{% else %}
-			<div class="card-img-top no-image-item">
+			<div class="card-img-top no-image-item" aria-hidden="true">
 				{{ frappe.utils.get_abbr(alt) or "NA" }}
 			</div>
 		{% endif %}

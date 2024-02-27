@@ -1,9 +1,9 @@
 {% if not hide_booking_calendar %}
-<div class="mt-4 w-100 item-booking-section">
-	<div class="product-container my-4 booking-container">
-		<div class="booking-header p-4">
+<section class="mt-4 w-100 item-booking-section">
+	<div class="product-container p-4 my-4 booking-container">
+		<h2 class="booking-header m-0 mb-2">
 			{{ _("Select a slot") }}
-		</div>
+		</h2>
 
 		<div class="booking-container" mode="both" id="booking-container">
 			<div class="booking-calendar bookings__with-spinner"></div>
@@ -31,7 +31,7 @@
 			{{ _("Go to Cart") }}
 		</a>
 	</div>
-</div>
+</section>
 {% endif %}
 {% if hide_booking_calendar %}
 <p>
