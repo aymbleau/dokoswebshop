@@ -1,106 +1,106 @@
 // Item Booking
 .item-booking-section {
-  padding-right: 0;
+	padding-right: 0;
 
-  .booking-header {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--gray-800);
-    display: flex;
-    align-items: center;
-    padding: 0;
-  }
+	.booking-header {
+		font-size: 20px;
+		font-weight: 600;
+		color: var(--gray-800);
+		display: flex;
+		align-items: center;
+		padding: 0;
+	}
 
-  .booking-container {
-    padding: 0.5rem;
-    min-height: 0px;
-  }
+	.booking-container {
+		padding: 0.5rem;
+		min-height: 0px;
+	}
 
-  .bookings__with-spinner {
-    transition: opacity 300ms ease;
-  }
-  &[loading] .bookings__with-spinner {
-    transition: opacity 300ms ease 1s;
-    opacity: 0.5;
-    cursor: progress;
-  }
+	.bookings__with-spinner {
+		transition: opacity 300ms ease;
+	}
+	&[loading] .bookings__with-spinner {
+		transition: opacity 300ms ease 1s;
+		opacity: 0.5;
+		cursor: progress;
+	}
 
-  // .fc-scrollgrid-section-header th,
-  // .fc-theme-standard td,
-  // .fc-theme-standard th {
-  // 	border: None;
-  // }
+	// .fc-scrollgrid-section-header th,
+	// .fc-theme-standard td,
+	// .fc-theme-standard th {
+	// 	border: None;
+	// }
 
-  .fc {
-    // --fc-border-color: transparent;
+	.fc {
+		// --fc-border-color: transparent;
 
-    .fc-daygrid-day {
-      background-color: transparent;
-      cursor: pointer;
-    }
+		.fc-daygrid-day {
+			background-color: transparent;
+			cursor: pointer;
+		}
 
-    // .fc-day-disabled {
-    // 	background-color: transparent;
-    // 	font-size: 0px;
-    // }
+		// .fc-day-disabled {
+		// 	background-color: transparent;
+		// 	font-size: 0px;
+		// }
 
-    .fc-daygrid-body-natural .fc-daygrid-day-events {
-      margin-bottom: 4px !important;
-      min-height: 0 !important;
-    }
+		.fc-daygrid-body-natural .fc-daygrid-day-events {
+			margin-bottom: 4px !important;
+			min-height: 0 !important;
+		}
 
-    .fc-daygrid-day-number {
-      margin: auto;
-    }
+		.fc-daygrid-day-number {
+			margin: auto;
+		}
 
-    .booking-calendar.fc-h-event {
-      font-weight: bold;
-      text-align: center;
-      border-radius: 99px;
-      font-size: 0.8em;
-      pointer-events: none;
-    }
+		.booking-calendar.fc-h-event {
+			font-weight: bold;
+			text-align: center;
+			border-radius: 99px;
+			font-size: 0.8em;
+			pointer-events: none;
+		}
 
-    .fc-dayGridMonth-view .booking-slot-single {
-      display: none !important;
-    }
-    .fc-timeGridWeek-view,
-    .fc-listDay-view {
-      .booking-slot-background,
-      .booking-slot-badge {
-        display: none !important;
-      }
-    }
+		.fc-dayGridMonth-view .booking-slot-single {
+			display: none !important;
+		}
+		.fc-timeGridWeek-view,
+		.fc-listDay-view {
+			.booking-slot-background,
+			.booking-slot-badge {
+				display: none !important;
+			}
+		}
 
-    .fc-daygrid-event-harness {
-      margin-top: 0px !important;
-      margin-bottom: 0px !important;
-    }
+		.fc-daygrid-event-harness {
+			margin-top: 0px !important;
+			margin-bottom: 0px !important;
+		}
 
-    .booking-slot-icon .icon {
-      background: white;
-      // --icon-stroke: var(--success);
-      --icon-stroke: black;
-      border-radius: 99px;
-      padding: 3px;
-    }
-    .fc-event > .booking-slot-icon {
-      position: absolute;
-      top: 0;
-      right: 0;
-      left: 0;
-      bottom: 0;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-    }
-    .fc-list-event-graphic .booking-slot-icon {
-      margin-left: -5px !important;
-      margin-right: -5px !important;
-    }
-  }
+		.booking-slot-icon .icon {
+			background: white;
+			// --icon-stroke: var(--success);
+			--icon-stroke: black;
+			border-radius: 99px;
+			padding: 3px;
+		}
+		.fc-event > .booking-slot-icon {
+			position: absolute;
+			top: 0;
+			right: 0;
+			left: 0;
+			bottom: 0;
+			z-index: 1;
+			display: grid;
+			place-items: center;
+		}
+		.fc-list-event-graphic .booking-slot-icon {
+			margin-left: -5px !important;
+			margin-right: -5px !important;
+		}
+	}
 
-  /*
+	/*
 	.fc {
 		.fc-daygrid-bg-harness {
 			background-color: transparent;
@@ -132,127 +132,127 @@
 	}
 	*/
 
-  .booking-selector {
-    h2.timeslot-options-title {
-      text-align: center;
-      margin-top: 0;
-    }
+	.booking-selector {
+		.timeslot-options-title {
+			text-align: center;
+			margin-top: 0;
+		}
 
-    .timeslot-options {
-      .btn {
-        width: 100%;
-        font-size: 1.2rem;
-        font-weight: 500;
+		.timeslot-options {
+			.btn {
+				width: 100%;
+				font-size: 1.2rem;
+				font-weight: 500;
 
-        &.selected {
-          background-color: var(--primary);
-          color: white;
-          border: none;
-        }
+				&.selected {
+					background-color: var(--primary);
+					color: white;
+					border: none;
+				}
 
-        &.confirmed {
-          background-color: var(--success);
-          color: white;
-          border: none;
-        }
-      }
-    }
-  }
+				&.confirmed {
+					background-color: var(--success);
+					color: white;
+					border: none;
+				}
+			}
+		}
+	}
 }
 
 // Item Booking Calendar
 .booking-container {
-  position: relative;
+	position: relative;
 }
 .booking-container[mode="both"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
 }
 .booking-container[mode="both"] > .booking-calendar {
-  flex: 3 1 500px;
+	flex: 3 1 500px;
 }
 .booking-container[mode="both"] > .booking-sidebar {
-  flex: 1 0 250px;
+	flex: 1 0 250px;
 }
 
 .booking-sidebar .booking-selector:empty,
 .booking-sidebar .booking-selector-instructions {
-  display: none;
+	display: none;
 }
 .booking-sidebar .booking-selector:empty + .booking-selector-instructions {
-  display: block;
+	display: block;
 }
 
 .booking-container .fc-toolbar-title {
-  padding: 0px 8px !important;
-  min-width: 0px !important;
+	padding: 0px 8px !important;
+	min-width: 0px !important;
 }
 
 @media (max-width: 900px) {
-  .booking-container .fc-timegrid-axis {
-    visibility: hidden;
-  }
-  .booking-container .fc-timegrid-slot {
-    // visibility: hidden;
-    opacity: 0.5;
-  }
-  .booking-container colgroup > col:first-child {
-    width: 0px !important;
-  }
-  .booking-container > .booking-calendar {
-    margin: 0px -12px;
-  }
+	.booking-container .fc-timegrid-axis {
+		visibility: hidden;
+	}
+	.booking-container .fc-timegrid-slot {
+		// visibility: hidden;
+		opacity: 0.5;
+	}
+	.booking-container colgroup > col:first-child {
+		width: 0px !important;
+	}
+	.booking-container > .booking-calendar {
+		margin: 0px -12px;
+	}
 }
 
 @media (max-width: 900px) {
-  .booking-sidebar {
-    top: 0px;
-    left: 0px;
-    right: 0px;
-    bottom: 0px;
-    position: fixed;
-    z-index: 100;
-    overflow: hidden;
-    overscroll-behavior: contain;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+	.booking-sidebar {
+		top: 0px;
+		left: 0px;
+		right: 0px;
+		bottom: 0px;
+		position: fixed;
+		z-index: 100;
+		overflow: hidden;
+		overscroll-behavior: contain;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
 
-  .booking-sidebar:not(.booking-sidebar--popup) {
-    display: none;
-  }
+	.booking-sidebar:not(.booking-sidebar--popup) {
+		display: none;
+	}
 
-  .booking-sidebar__close {
-    display: block !important;
-  }
+	.booking-sidebar__close {
+		display: block !important;
+	}
 
-  .booking-sidebar__backdrop {
-    top: 0px;
-    left: 0px;
-    right: 0px;
-    bottom: 0px;
-    content: "";
-    position: absolute;
-    z-index: 1;
-    background-color: rgba(0, 0, 0, 0.5);
-  }
+	.booking-sidebar__backdrop {
+		top: 0px;
+		left: 0px;
+		right: 0px;
+		bottom: 0px;
+		content: "";
+		position: absolute;
+		z-index: 1;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
 
-  .booking-sidebar .booking-sidebar__modal {
-    z-index: 2;
-    // position: absolute;
-    margin: 16px;
-    padding: 16px;
-    left: 0px;
-    right: 0px;
-    overflow: auto;
-    overscroll-behavior: contain;
-    background-color: var(--card-bg);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-xl);
-    overflow: auto;
-    max-height: 90vh;
-    width: 40ch;
-  }
+	.booking-sidebar .booking-sidebar__modal {
+		z-index: 2;
+		// position: absolute;
+		margin: 16px;
+		padding: 16px;
+		left: 0px;
+		right: 0px;
+		overflow: auto;
+		overscroll-behavior: contain;
+		background-color: var(--card-bg);
+		border-radius: var(--border-radius);
+		box-shadow: var(--shadow-xl);
+		overflow: auto;
+		max-height: 90vh;
+		width: 40ch;
+	}
 }
