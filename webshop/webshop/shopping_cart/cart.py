@@ -198,8 +198,12 @@ def get_billing_addresses(party=None, doc=None):
 
 
 @frappe.whitelist()
-def place_order():
-	quotation = _get_cart_quotation()
+def place_order(quotation_name=None):
+	if quotation_name:
+		quotation = frappe.get_doc("Quotation", quotation_name)
+	else:
+		quotation = _get_cart_quotation()
+
 	cart_settings = get_shopping_cart_settings()  # ["company", "allow_items_not_in_stock"]
 
 	quotation.company = cart_settings.company
