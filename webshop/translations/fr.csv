@@ -1,5 +1,5 @@
-Book Now,Réserver,Booking Stay
-Book {0} {1},Réserver {0} {1},Booking Stay
+Book Now,Réserver,Booking
+Book {0},Réserver {0},Booking
 Custom Price Display Suffix,Suffixe personnalisé,
 Excl. Tax,HT,
 Hide Price,Masquer le prix,
@@ -17,3 +17,4 @@ Book slot,Réserver,Booking
 Remove from cart,Retirer du panier,Booking
 Cancel booking,Annuler la réservation,Booking
 Shopping Cart is disabled. Please enable it in the Webshop settings.,Le panier est désactivé. Veuillez l'activer dans les paramètres de la boutique en ligne.,
+Remove the booking ({0}) from your cart?,Retirer la réservation ({0}) de votre panier?,

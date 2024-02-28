@@ -256,3 +256,21 @@
 		width: 40ch;
 	}
 }
+
+/* Long Booking of type Week */
+.booking-picker--week:not(.-focus) {
+	box-shadow: 0 0 0 2px var(--primary);
+	color: var(--date-active-text);
+	background: var(--date-active-bg);
+}
+.booking-picker--start-of-week {
+	border-top-right-radius: 0px !important;
+	border-bottom-right-radius: 0px !important;
+}
+.booking-picker--end-of-week {
+	border-top-left-radius: 0px !important;
+	border-bottom-left-radius: 0px !important;
+}
+.booking-picker--inside-of-week {
+	border-radius: 0px !important;
+}
