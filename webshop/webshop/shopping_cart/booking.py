@@ -36,7 +36,7 @@ def book_new_slot(
 		status = "In cart"
 		if skip_cart:
 			# Frontend wants to skip cart
-			if website_item.can_skip_cart():
+			if website_item.can_skip_cart(uom=uom):
 				# ...and is allowed to.
 				status = "Confirmed"
 				add_to_cart = False
