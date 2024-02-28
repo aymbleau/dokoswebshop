@@ -45,13 +45,22 @@
 					</a>
 				</p>
 			</div>
+			{% elif enabled_checkout and doc.grand_total and doc.doctype=="Quotation" and doc.status == "Open" %}
+			<div class="page-header-actions-block" data-html-block="header-actions">
+				<p>
+					<button type="button" onclick="place_order('{{ doc.name }}');"
+						class="btn btn-primary btn-sm" id="order-quotation">
+						{{ _("Order this quotation") }}
+				</button>
+				</p>
+			</div>
 			{% endif %}
 		</div>
 	</div>
 {% endblock %}
 
 {% block page_content %}
-	<div class="frappe-card">
+	<div class="frappe-card mt-3">
 		<div class="row transaction-subheading  mt-1">
 			<div class="col-6 text-muted small mt-1">
 				{{ frappe.utils.format_date(doc.transaction_date or doc.posting_date, 'medium') }}
@@ -198,11 +207,30 @@
 	<script> {% include "templates/pages/order.js" %}</script>
 	<script>
 		window.doc_info = {
-			customer: '{{doc.customer}}',
+			customer: '{{ doc.customer or doc.party_name }}',
 			doctype: '{{ doc.doctype }}',
 			doctype_name: '{{ doc.name }}',
 			grand_total: '{{ doc.grand_total }}',
 			currency: '{{ doc.currency }}'
+		}
+
+
+		const place_order = (quotation) => {
+			frappe.confirm(__("Do you accept the terms and conditions of this quotation ?"), () => {
+				return frappe.call({
+					type: "POST",
+					method: "webshop.webshop.shopping_cart.cart.place_order",
+					args: {
+						quotation_name: quotation
+					},
+					freeze: true,
+					always(r) {
+						if (!r.exc) {
+							window.location.href = r.message;
+						}
+					},
+				});
+			})
 		}
 	</script>
 {% endblock %}
