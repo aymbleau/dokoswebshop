@@ -1,11 +1,14 @@
-from typing import TYPE_CHECKING
+from datetime import timedelta
+from typing import TYPE_CHECKING, Literal
 
 import frappe
-from frappe.utils import add_to_date, cint, getdate
+from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate
 
 from webshop.webshop.shopping_cart.cart import update_cart
 
 if TYPE_CHECKING:
+	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
 
@@ -18,12 +21,10 @@ def book_new_slot(
 	with_credits=False,
 	skip_cart=0,
 	all_day=0,
-	count=1,
 	quantity=1,
 	add_to_cart=False,
-	**kwargs
+	**kwargs,
 ):
-	count = cint(count) or 1
 	quantity = cint(quantity) or 1
 
 	try:
@@ -59,7 +60,7 @@ def book_new_slot(
 		doc.insert(ignore_permissions=True)
 
 		if add_to_cart:
-			update_cart(website_item.item_code, count * quantity, uom=uom, booking=doc.name)
+			update_cart(website_item.item_code, quantity or 1, uom=uom, booking=doc.name)
 		return doc.name
 	except Exception:
 		if frappe.conf.developer_mode:
@@ -98,20 +99,33 @@ def book_long_slot(
 	quantity: int = 1,
 	add_to_cart=False,
 ):
+	# Clean-up parameters
 	count = cint(count) or 1
 	quantity = cint(quantity) or 1
 
-	if uom != frappe.db.get_single_value("Venue Settings", "month_uom"):
-		frappe.throw(frappe._("Invalid UOM"))
-
-	# Ensure start of period
 	start = getdate(start_date)
 	if not start:
-		frappe.throw(frappe._("Invalid Start Date"))
+		return frappe.throw(frappe._("Invalid Start Date"))
 
-	start = start.replace(day=1)
-	end = add_to_date(start, months=count)
-	end = add_to_date(end, days=-1)
+	# Validate chosen UOM
+	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
+	conversion = None
+	for x in venue_settings.venue_long_uoms:
+		if x.from_uom == uom:
+			conversion = x
+			break
+	if not conversion:
+		# The UOM was not found
+		return frappe.throw(f"Invalid UOM: {uom!r}")
+
+	# Ensure count is multiple of conversion factor
+	if (count % conversion.value) != 0:
+		return frappe.throw(
+			f"Invalid Count: got {count!r} expected multiple of {conversion.value!r} [error code: {conversion.name}]"
+		)
+	final_quantity = quantity * (count // conversion.value)
+
+	start, end = get_period_for_date(start, conversion.target_type, count)
 
 	return book_new_slot(
 		web_item=web_item,
@@ -119,7 +133,45 @@ def book_long_slot(
 		end=end.isoformat(),
 		uom=uom,
 		count=count,
-		quantity=quantity,
+		quantity=final_quantity,
 		add_to_cart=add_to_cart,
 		all_day=1,
 	)
+
+
+def get_period_for_date(date, period: Literal["Day", "Week", "Month", "Year"], count: int):
+	"""
+	Returns a period start and end date for a given date.
+	The given date is included in the period.
+	"""
+	period_start = getdate(date)
+
+	if not period_start:
+		raise ValueError("Invalid date")
+
+	if count < 1:
+		raise ValueError("Invalid count")
+
+	period_end = period_start
+
+	# Ensure start of period is correct
+	if period == "Day":
+		# do nothing to start date
+		period_end = add_to_date(period_start, days=count)
+	elif period == "Week":
+		# monday - monday
+		sow = get_start_of_week_index() - 1
+		days_after_monday = period_start.weekday()
+		days_till_start = (14 + days_after_monday - sow) % 7
+		period_start = add_to_date(period_start, days=-days_till_start)  # Ensure day is start of week
+		period_end = add_to_date(period_start, days=7 * count) + timedelta(days=-1)
+	elif period == "Month":
+		period_start = period_start.replace(day=1)
+		period_end = add_to_date(period_end, months=count).replace(day=1) + timedelta(days=-1)
+	elif period == "Year":
+		period_start = period_start.replace(month=1, day=1)
+		period_end = add_to_date(period_end, years=count).replace(month=1, day=1) + timedelta(days=-1)
+	else:
+		raise ValueError("Invalid period")
+
+	return period_start, period_end
