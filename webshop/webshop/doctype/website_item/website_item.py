@@ -271,7 +271,7 @@ class WebsiteItem(WebsiteGenerator):
 
 		return context
 
-	def can_skip_cart(self) -> bool | None:
+	def can_skip_cart(self, uom=None, **kwargs) -> bool | None:
 		skip_cart_role = frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart")
 		if skip_cart_role in frappe.get_roles():
 			return True
