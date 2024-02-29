@@ -13,7 +13,6 @@ from frappe.utils import cint, cstr, flt, get_fullname
 from frappe.utils.nestedset import get_root_of
 
 from erpnext.accounts.utils import get_account_name
-from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import get_terms_and_conditions as _get_terms_and_conditions
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.utils.product import get_web_item_qty_in_stock
@@ -354,7 +353,6 @@ def update_cart(
 	quotation.flags.ignore_permissions = True
 	quotation.payment_schedule = []
 	if not empty_card:
-		add_terms_and_conditions(quotation)
 		quotation.save()
 	else:
 		quotation.delete()
@@ -585,14 +583,6 @@ def _get_cart_quotation(party=None):
 		apply_cart_settings(party, qdoc)
 
 	return qdoc
-
-
-def add_terms_and_conditions(qdoc):
-	"""
-	Terms and conditions can be dynamic templates and should rewritten everytime
-	"""
-	if qdoc.tc_name:
-		qdoc.terms = _get_terms_and_conditions(qdoc.tc_name, qdoc.as_dict())
 
 
 def update_party(fullname, company_name=None, mobile_no=None, phone=None):
