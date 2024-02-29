@@ -17,63 +17,62 @@ web_include_js = "web.bundle.js"
 after_install = "webshop.setup.install.after_install"
 on_logout = "webshop.webshop.shopping_cart.utils.clear_cart_count"
 on_session_creation = [
-    "webshop.webshop.utils.portal.update_debtors_account",
     "webshop.webshop.shopping_cart.utils.set_cart_count",
 ]
 update_website_context = [
-    "webshop.webshop.shopping_cart.utils.update_website_context",
-    "webshop.webshop.doctype.override_doctype.venue_settings.update_website_context",
+	"webshop.webshop.shopping_cart.utils.update_website_context",
+	"webshop.webshop.doctype.override_doctype.venue_settings.update_website_context",
 ]
 my_account_context = "webshop.webshop.shopping_cart.utils.update_my_account_context"
 
 website_generators = ["Website Item", "Item Group"]
 
 override_doctype_class = {
-    "Item Group": "webshop.webshop.doctype.override_doctype.item_group.WebshopItemGroup",
-    "Item": "webshop.webshop.doctype.override_doctype.item.WebshopItem",
-    "Quotation": "webshop.webshop.doctype.override_doctype.quotation.WebshopQuotation",
-    "Venue Settings": "webshop.webshop.doctype.override_doctype.venue_settings.WebshopVenueSettings",
-    "Sales Order": "webshop.controllers.sales_order.WebshopSalesOrder"
+	"Item Group": "webshop.webshop.doctype.override_doctype.item_group.WebshopItemGroup",
+	"Item": "webshop.webshop.doctype.override_doctype.item.WebshopItem",
+	"Quotation": "webshop.webshop.doctype.override_doctype.quotation.WebshopQuotation",
+	"Venue Settings": "webshop.webshop.doctype.override_doctype.venue_settings.WebshopVenueSettings",
+	"Sales Order": "webshop.controllers.sales_order.WebshopSalesOrder"
 }
 
 doctype_js = {
-    "Item": "public/js/override/item.js",
-    "Homepage": "public/js/override/homepage.js",
+	"Item": "public/js/override/item.js",
+	"Homepage": "public/js/override/homepage.js",
 }
 
 doc_events = {
-    "Item": {
-        "on_update": [
-            "webshop.webshop.crud_events.item.update_website_item.execute",
-            "webshop.webshop.crud_events.item.invalidate_item_variants_cache.execute",
-        ],
-        "before_rename": [
-            "webshop.webshop.crud_events.item.validate_duplicate_website_item.execute",
-        ],
-        "after_rename": [
-            "webshop.webshop.crud_events.item.invalidate_item_variants_cache.execute",
-        ],
-    },
-    "Sales Taxes and Charges Template": {
-        "on_update": [
-            "webshop.webshop.doctype.webshop_settings.webshop_settings.validate_cart_settings",
-        ],
-    },
-    "Quotation": {
-        "validate": [
-            "webshop.webshop.crud_events.quotation.validate_shopping_cart_items.execute",
-        ],
-    },
-    "Price List": {
-        "validate": [
-            "webshop.webshop.crud_events.price_list.check_impact_on_cart.execute"
-        ],
-    },
-    "Tax Rule": {
-        "validate": [
-            "webshop.webshop.crud_events.tax_rule.validate_use_for_cart.execute",
-        ],
-    },
+	"Item": {
+		"on_update": [
+			"webshop.webshop.crud_events.item.update_website_item.execute",
+			"webshop.webshop.crud_events.item.invalidate_item_variants_cache.execute",
+		],
+		"before_rename": [
+			"webshop.webshop.crud_events.item.validate_duplicate_website_item.execute",
+		],
+		"after_rename": [
+			"webshop.webshop.crud_events.item.invalidate_item_variants_cache.execute",
+		],
+	},
+	"Sales Taxes and Charges Template": {
+		"on_update": [
+			"webshop.webshop.doctype.webshop_settings.webshop_settings.validate_cart_settings",
+		],
+	},
+	"Quotation": {
+		"validate": [
+			"webshop.webshop.crud_events.quotation.validate_shopping_cart_items.execute",
+		],
+	},
+	"Price List": {
+		"validate": [
+			"webshop.webshop.crud_events.price_list.check_impact_on_cart.execute"
+		],
+	},
+	"Tax Rule": {
+		"validate": [
+			"webshop.webshop.crud_events.tax_rule.validate_use_for_cart.execute",
+		],
+	},
 }
 
 before_tests = "erpnext.setup.utils.before_tests"
