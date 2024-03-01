@@ -1,8 +1,9 @@
+
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
 import frappe
-from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate
+from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sbool
 
 from webshop.webshop.shopping_cart.cart import update_cart
 
@@ -22,10 +23,13 @@ def book_new_slot(
 	skip_cart=0,
 	all_day=0,
 	quantity=1,
-	add_to_cart=False,
 	**kwargs,
 ):
 	quantity = cint(quantity) or 1
+	add_to_cart = True
+	skip_cart = sbool(skip_cart)
+	with_credits = sbool(with_credits)
+	all_day = sbool(all_day)
 
 	try:
 		website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
@@ -97,7 +101,6 @@ def book_long_slot(
 	uom: str,
 	count: int = 1,
 	quantity: int = 1,
-	add_to_cart=False,
 ):
 	# Clean-up parameters
 	count = cint(count) or 1
@@ -134,7 +137,6 @@ def book_long_slot(
 		uom=uom,
 		count=count,
 		quantity=final_quantity,
-		add_to_cart=add_to_cart,
 		all_day=1,
 	)
 
