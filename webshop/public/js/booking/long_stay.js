@@ -1,17 +1,28 @@
+const MIN_VIEW_MAPPING = {
+	Month: "months",
+	Week: "days",
+	Day: "days",
+};
+
 export class BookingLongStay {
 	/**
 	 * @param {Object} opts
 	 * @param {HTMLElement} opts.wrapper
 	 * @param {BookingDialog} opts.booking_dialog
+	 * @param {object} opts.params
+	 * @param {number} opts.params.count
+	 * @param {string} opts.params.type
 	 */
 	constructor(opts) {
 		this.wrapper = opts.wrapper;
 		this.booking_dialog = opts.booking_dialog;
+		this.params = opts.params;
 		Object.assign(this, opts);
 		this.build();
 	}
 
 	build() {
+		const initial_date = new URLSearchParams(location.search).get("date");
 		const layout = new frappe.ui.Dialog({
 			parent: this.wrapper,
 			title: __("Long Stay"),
@@ -43,19 +54,30 @@ export class BookingLongStay {
 				{
 					fieldtype: "Button",
 					fieldname: "book_btn",
-					label: __("Book Now", null, "Booking Stay"),
+					label: __("Book Now", null, "Booking"),
 					click: async () => {
 						button.disabled = true;
 
 						const start_date = layout.get_value("start_date");
+						if (!start_date) {
+							return frappe.throw(__("Please select a start date"));
+						}
+
+						if (frappe.session.user == "Guest") {
+							window.location = `/login?redirect-to=${window.location.pathname}?date=${start_date}`;
+							return;
+						}
+
 						try {
-							await frappe.call({
-								method: "webshop.webshop.shopping_cart.booking.book_long_slot",
-								args: {
+							await frappe.xcall(
+								"webshop.webshop.shopping_cart.booking.book_long_slot",
+								{
 									...this.booking_dialog.get_booking_params(),
+									count: this.params.count || 1,
 									start_date: start_date,
-								},
-							});
+								}
+							);
+							window.location.href = "/cart";
 						} catch (e) {
 							frappe.msgprint({
 								title: __("Error"),
@@ -65,7 +87,6 @@ export class BookingLongStay {
 						} finally {
 							this.refresh();
 							button.disabled = false;
-							window.location.href = "/cart";
 						}
 					},
 				},
@@ -73,14 +94,22 @@ export class BookingLongStay {
 		});
 		this.layout = layout;
 
-		const count = this.booking_dialog.count || 1;
+		const uom = this.booking_dialog.uom;
+		const count = this.params.count || 1;
+
+		// map: Month -> months, Week -> weeks
+		const type = this.params.type || "Month";
+		if (type === "error") {
+			frappe.throw(__("Error") + "<br>Invalid type");
+		}
+		const view = MIN_VIEW_MAPPING[type];
 
 		/** @type {HTMLElement} */
 		const intro = layout.fields_dict.intro_html.wrapper;
 		const introText = __(
-			"Book {0} {1}",
-			[String(count), (__(this.booking_dialog.uom) || "").toLocaleLowerCase()],
-			"Booking Stay"
+			"Book {0}",
+			[__(uom || "").toLocaleLowerCase()],
+			"Booking"
 		);
 		intro.classList.add("font-weight-bold", "font-size-lg", "mb-3");
 		intro.textContent = introText;
@@ -97,33 +126,102 @@ export class BookingLongStay {
 			display: "grid",
 			"place-items": "center",
 		});
-		$wrapper.datepicker({
-			language: frappe.boot.lang,
-			autoClose: true,
-			todayButton: true,
-			dateFormat: "yyyy-mm-dd",
 
-			altField: outField,
-			altFieldDateFormat: "yyyy-mm-dd",
-
-			minDate: new Date(),
-			firstDay: frappe.datetime.get_first_day_of_the_week_index(),
-
-			view: "months",
-			minView: "months",
-
-			onSelect: (date) => {
-				button.disabled = false;
-
-				let last_day = frappe.datetime.add_months(date, count);
-				last_day = frappe.datetime.add_days(last_day, -1);
-
-				layout.set_value("start_date", date);
-				layout.set_value("end_date", last_day);
+		moment.updateLocale("en", {
+			week: {
+				dow: frappe.datetime.get_first_day_of_the_week_index(),
 			},
 		});
-		this.datepicker = $wrapper.data("datepicker");
 
+		function getRangeInfo(inDate, type = "week", count = 1) {
+			const mo = moment(inDate).locale("en");
+			const date = mo.format("YYYY-MM-DD");
+			const start = mo.startOf(type).format("YYYY-MM-DD");
+			let end = mo;
+			end = end.endOf(type);
+			for (let i = 0; i < count - 1; i++) {
+				end = end.add(1, type).endOf(type);
+			}
+			end = end.format("YYYY-MM-DD");
+			return { date, start, end };
+		}
+
+		function rangeContains({ start, end }, date) {
+			const ymd = moment(date).format("YYYY-MM-DD");
+			if (ymd >= start && ymd <= end) {
+				if (ymd == start) {
+					return "start";
+				} else if (ymd == end) {
+					return "end";
+				}
+				return "inside";
+			}
+		}
+
+		this.datepicker = $wrapper
+			.datepicker({
+				language: frappe.boot.lang,
+				autoClose: true,
+				todayButton: true,
+				dateFormat: "yyyy-mm-dd",
+
+				selectOtherMonths: true,
+				selectOtherYears: true,
+				showOtherMonths: true,
+				showOtherYears: true,
+
+				altField: outField,
+				altFieldDateFormat: "yyyy-mm-dd",
+
+				minDate: new Date(),
+				firstDay: frappe.datetime.get_first_day_of_the_week_index(),
+
+				view: view,
+				minView: view,
+
+				onSelect: (date) => {
+					button.disabled = false;
+
+					if (!date) {
+						layout.set_value("start_date", "");
+						layout.set_value("end_date", "");
+						return;
+					}
+
+					let first_day = date;
+					let last_day = date;
+
+					if (type === "Month" || type === "Week") {
+						const week = getRangeInfo(date, type.toLowerCase(), count);
+						first_day = week.start;
+						last_day = week.end;
+					} else {
+						last_day = frappe.datetime.add_days(date, count - 1);
+					}
+
+					layout.set_value("start_date", first_day);
+					layout.set_value("end_date", last_day);
+				},
+
+				onRenderCell: (date, cellType) => {
+					if (type === "Week" && cellType === "day") {
+						// Highlight selected week
+						let selected = this.datepicker?.selectedDates?.[0];
+						if (!selected) return;
+						const week = getRangeInfo(selected, "week", count);
+						const res = rangeContains(week, date);
+						if (res) {
+							const classes = `booking-picker--week booking-picker--${res}-of-week`;
+							return { classes };
+						}
+					}
+				},
+			})
+			.data("datepicker");
+
+		if (initial_date) {
+			this.datepicker.selectDate(moment(initial_date).toDate());
+		}
 		// layout.make();
 		layout.refresh();
 	}

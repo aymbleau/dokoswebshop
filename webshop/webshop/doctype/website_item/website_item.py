@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
@@ -7,25 +6,27 @@ from typing import TYPE_CHECKING, List, Union
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
+	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
 
 import frappe
+from erpnext.utilities.product import get_price
 from frappe import _
 from frappe.utils import cint, cstr, flt, random_string
 from frappe.website.doctype.website_slideshow.website_slideshow import get_slideshow
 from frappe.website.website_generator import WebsiteGenerator
 
 from webshop.webshop.doctype.item_review.item_review import get_item_reviews
+from webshop.webshop.doctype.override_doctype.item_group import (
+	get_parent_item_groups,
+	invalidate_cache_for,
+)
 from webshop.webshop.redisearch_utils import (
 	delete_item_from_index,
 	insert_item_to_index,
 	update_index_for_item,
 )
 from webshop.webshop.shopping_cart.cart import _set_price_list
-from webshop.webshop.doctype.override_doctype.item_group import get_parent_item_groups, invalidate_cache_for
-from erpnext.utilities.product import get_price
-from webshop.webshop.variant_selector.item_variants_cache import (
-	ItemVariantsCacheManager,
-)
+from webshop.webshop.variant_selector.item_variants_cache import ItemVariantsCacheManager
 
 
 class WebsiteItem(WebsiteGenerator):
@@ -45,10 +46,10 @@ class WebsiteItem(WebsiteGenerator):
 			self.name = make_autoname(naming_series, doc=self)
 
 	def onload(self):
-		super(WebsiteItem, self).onload()
+		super().onload()
 
 	def validate(self):
-		super(WebsiteItem, self).validate()
+		super().validate()
 
 		if not self.item_code:
 			frappe.throw(_("Item Code is required"), title=_("Mandatory"))
@@ -81,7 +82,7 @@ class WebsiteItem(WebsiteGenerator):
 		self.update_template_item()
 
 	def on_trash(self):
-		super(WebsiteItem, self).on_trash()
+		super().on_trash()
 		delete_item_from_index(self)
 		self.publish_unpublish_desk_item(publish=False)
 
@@ -205,7 +206,7 @@ class WebsiteItem(WebsiteGenerator):
 						}
 					).save()
 
-				except IOError:
+				except OSError:
 					self.website_image = None
 
 			if file_doc:
@@ -234,12 +235,10 @@ class WebsiteItem(WebsiteGenerator):
 		context.booking_enabled = bool(self.enable_item_booking and self.enabled_booking_uom)
 		context.skip_cart = self.can_skip_cart()
 		if context.booking_enabled:
-			context.booking_can_cancel = (
-				frappe.db.get_single_value("Venue Settings", "allow_event_cancellation") or 0
-			)
-			context.booking_cancellation_delay = (
-				frappe.db.get_single_value("Venue Settings", "cancellation_delay") or 0
-			)
+			venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
+			context.booking_can_cancel = venue_settings.allow_event_cancellation or 0
+			context.booking_cancellation_delay = venue_settings.cancellation_delay or 0
+			context.long_uom_mapping = {uom.from_uom: uom for uom in venue_settings.venue_long_uoms}
 
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
@@ -271,7 +270,7 @@ class WebsiteItem(WebsiteGenerator):
 
 		return context
 
-	def can_skip_cart(self) -> bool | None:
+	def can_skip_cart(self, uom=None, **kwargs) -> bool | None:
 		skip_cart_role = frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart")
 		if skip_cart_role in frappe.get_roles():
 			return True
@@ -414,16 +413,14 @@ def invalidate_item_variants_cache_for_website(doc):
 	Rebuild ItemVariantsCacheManager via Item or Website Item
 
 	Args:
-		doc (Item): item of which cache should be cleared
+	        doc (Item): item of which cache should be cleared
 	"""
 	item_code = None
 	is_web_item = doc.get("published_in_website") or doc.get("published")
 
 	if doc.has_variants and is_web_item:
 		item_code = doc.item_code
-	elif doc.variant_of and frappe.db.get_value(
-		"Item", doc.variant_of, "published_in_website"
-	):
+	elif doc.variant_of and frappe.db.get_value("Item", doc.variant_of, "published_in_website"):
 		item_code = doc.variant_of
 
 	if not item_code:
@@ -478,7 +475,7 @@ def check_if_user_is_customer(user=None):
 
 
 @frappe.whitelist()
-def make_website_item(doc: "Item", save: bool = True) -> Union["WebsiteItem", List[str]]:
+def make_website_item(doc: "Item", save: bool = True) -> Union["WebsiteItem", list[str]]:
 	"Make Website Item from Item. Used via Form UI or patch."
 
 	if not doc:

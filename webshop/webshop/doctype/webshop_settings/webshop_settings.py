@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
@@ -156,14 +155,12 @@ def validate_cart_settings(doc=None, method=None):
 
 
 def get_shopping_cart_settings() -> WebshopSettings:
-	webshop_settings = frappe.get_single("Webshop Settings")
+	webshop_settings = frappe.get_cached_doc("Webshop Settings")
 
 	for hook in frappe.get_hooks("override_webshop_settings"):
-		webshop_settings = (
-			frappe.get_attr(hook)(webshop_settings=webshop_settings) or webshop_settings
-		)
+		webshop_settings = frappe.get_attr(hook)(webshop_settings=webshop_settings) or webshop_settings
 
-	return webshop_settings
+	return webshop_settings  # type: ignore
 
 
 @frappe.whitelist(allow_guest=True)

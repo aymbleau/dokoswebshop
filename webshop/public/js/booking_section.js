@@ -30,7 +30,7 @@ erpnext.booking_section = class BookingDialog {
 		this.count = this.count || 1;
 		this.quantity = this.quantity || 1;
 		this.web_item = this.web_item || "";
-		this.isLongStay = this.isLongStay || false;
+		this.long_stay_params = this.long_stay_params || null;
 		this.skip_cart = this.skip_cart || false;
 		this.read_only = this.read_only || frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
@@ -44,9 +44,16 @@ erpnext.booking_section = class BookingDialog {
 
 		erpnext.booking_section_update.on("update_calendar", ({ uom, button }) => {
 			this.uom = uom;
-			this.count = cint(button?.dataset.count) || 1;
 			this.quantity = cint(button?.dataset.quantity) || 1;
-			this.isLongStay = cint(button?.dataset.isLongStay) || false;
+
+			if (button?.getAttribute("data-selector") === "long") {
+				this.long_stay_params = {
+					count: cint(button?.getAttribute("data-long-count")) || 1,
+					type: button?.getAttribute("data-long-type") || "error",
+				};
+			} else {
+				this.long_stay_params = null;
+			}
 			this.refresh();
 		});
 
@@ -71,10 +78,9 @@ erpnext.booking_section = class BookingDialog {
 		return {
 			web_item: this.web_item,
 			uom: this.uom,
-			count: this.count,
 			quantity: this.quantity,
 			skip_cart: this.skip_cart,
-			add_to_cart: true,
+			add_to_cart: !this.skip_cart,
 		};
 	}
 
@@ -98,6 +104,7 @@ erpnext.booking_section = class BookingDialog {
 		this.booking_long_stay = new BookingLongStay({
 			wrapper: document.getElementById("booking-long-term-stay"),
 			booking_dialog: this,
+			params: this.long_stay_params,
 		});
 		$("#booking-long-term-stay").show();
 	}
@@ -115,7 +122,7 @@ erpnext.booking_section = class BookingDialog {
 	}
 
 	refresh() {
-		if (this.isLongStay) {
+		if (this.long_stay_params) {
 			this.destroy_calendar();
 			this.build_long_stay();
 		} else {
@@ -211,8 +218,8 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	}
 
 	get_initial_date() {
-		const queryParamStartDate = new URLSearchParams(window.location.search).get(
-			"start_date"
+		const queryParamStartDate = new URLSearchParams(location.search).get(
+			"date"
 		);
 		if (this.booking_dialog.date) {
 			return this.format_ymd(this.booking_dialog.date);
@@ -434,7 +441,7 @@ class BookingSelector {
 			const fullTitle = `${cta} ${slotStart} – ${slotEnd} (${slotStartDate}, ${title})`;
 
 			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${s.id}" title="${fullTitle}">
-				<button role="submit" class="btn btn-outline-secondary ${s.status}" type="button">
+				<button class="btn btn-outline-secondary ${s.status}" type="button">
 					<span class="sr-only">${cta}</span>
 					<div class="d-flex justify-content-center position-relative">
 						${left}
@@ -512,7 +519,17 @@ class BookingSelector {
 		}
 
 		if (slot.status == "selected") {
-			this.remove_booked_slot(slot.id);
+			if (slot.allDay) {
+				const start = momentjs(slot.start).format("LL");
+				const end = momentjs(slot.end).format("LL");
+				const dates = start === end ? start : `${start}–${end}`;
+				const label = __("Remove the booking ({0}) from your cart?", [dates]);
+				frappe.confirm(label, () => {
+					this.remove_booked_slot(slot.id);
+				});
+			} else {
+				this.remove_booked_slot(slot.id);
+			}
 		} else if (slot.status == "confirmed") {
 			const max_cancel_date = this.booking_dialog.get_can_cancel_before();
 			const slot_start = frappe.datetime.add_minutes(slot.start, 0);

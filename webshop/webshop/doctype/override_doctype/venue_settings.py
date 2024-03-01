@@ -2,12 +2,13 @@ import datetime
 from urllib.parse import unquote
 
 import frappe
-
 from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+
 from webshop.webshop.doctype.override_doctype.setup_custom_fields import (
 	multicompany_create_custom_fields,
 	multicompany_delete_custom_fields,
 )
+
 
 class WebshopVenueSettings(VenueSettings):
 	## Hooks
@@ -26,6 +27,10 @@ class WebshopVenueSettings(VenueSettings):
 
 		if self.enable_multi_companies and not unique_companies:
 			frappe.throw(frappe._("You must select at least one company in the cart settings overrides"))
+
+	def clear_cache(self):
+		frappe.cache.delete_value("venue_settings_enable_multi_companies")
+		return super().clear_cache()
 
 	def on_update(self):
 		old_doc = self.get_doc_before_save()
