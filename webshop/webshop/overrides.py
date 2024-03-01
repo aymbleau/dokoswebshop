@@ -1,5 +1,6 @@
 import frappe
 
+
 def override_webshop_settings(webshop_settings):
 	"""
 	Hook that returns a new Webshop Settings-like object with overrides for
@@ -9,6 +10,14 @@ def override_webshop_settings(webshop_settings):
 
 
 def get_shopping_cart_overrides(company=None):
+	# Check cache
+	cached = frappe.cache.get_value(
+		"venue_settings_enable_multi_companies",
+		generator=lambda: frappe.db.get_single_value("Venue Settings", "enable_multi_companies"),
+	)
+	if not cached:
+		return
+
 	if not hasattr(frappe, "request"):
 		return  # not called from a request
 
@@ -24,16 +33,10 @@ def get_shopping_cart_overrides(company=None):
 	return _get_shopping_cart_overrides_cached(company)
 
 
-from functools import lru_cache
-
-
-@lru_cache(
-	maxsize=32, typed=True
-)  # note: there is no way to invalidate this cache if the settings change during runtime
 def _get_shopping_cart_overrides_cached(company):
 	assert company, "invalid arguments: do not use this function directly"
-	venue_settings = frappe.get_single("Venue Settings")
-	cart_settings = frappe.get_single("Webshop Settings")
+	venue_settings = frappe.get_cached_doc("Venue Settings")
+	cart_settings = frappe.get_cached_doc("Webshop Settings")
 
 	# Find the overrides for the company
 	overrides = None

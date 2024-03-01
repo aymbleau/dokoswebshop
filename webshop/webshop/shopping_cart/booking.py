@@ -108,7 +108,7 @@ def book_long_slot(
 		return frappe.throw(frappe._("Invalid Start Date"))
 
 	# Validate chosen UOM
-	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")  # type: ignore
+	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
 	conversion = None
 	for x in venue_settings.venue_long_uoms:
 		if x.from_uom == uom:
