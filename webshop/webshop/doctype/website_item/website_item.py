@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, List, Union
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
+	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -234,12 +235,10 @@ class WebsiteItem(WebsiteGenerator):
 		context.booking_enabled = bool(self.enable_item_booking and self.enabled_booking_uom)
 		context.skip_cart = self.can_skip_cart()
 		if context.booking_enabled:
-			context.booking_can_cancel = (
-				frappe.db.get_single_value("Venue Settings", "allow_event_cancellation") or 0
-			)
-			context.booking_cancellation_delay = (
-				frappe.db.get_single_value("Venue Settings", "cancellation_delay") or 0
-			)
+			venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
+			context.booking_can_cancel = venue_settings.allow_event_cancellation or 0
+			context.booking_cancellation_delay = venue_settings.cancellation_delay or 0
+			context.long_uom_mapping = {uom.from_uom: uom for uom in venue_settings.venue_long_uoms}
 
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
