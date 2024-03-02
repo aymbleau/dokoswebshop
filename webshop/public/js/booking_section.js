@@ -80,7 +80,6 @@ erpnext.booking_section = class BookingDialog {
 			uom: this.uom,
 			quantity: this.quantity,
 			skip_cart: this.skip_cart,
-			add_to_cart: !this.skip_cart,
 		};
 	}
 
