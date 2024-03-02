@@ -1,22 +1,38 @@
+"
+			Enabling 'Use for Shopping Cart', as Shopping Cart is enabled
+			and there should be at least one Tax Rule for Shopping Cart
+			","
+			Activation de 'Utiliser pour le panier', cart le site e-commerce est activé
+			et qu'il doit y avoir au moins une règle de taxation pour le panier
+",
 Book Now,Réserver,Booking
+Book slot,Réserver,Booking
 Book {0},Réserver {0},Booking
+Book {0},Réserver {0},
+Cancel booking,Annuler la réservation,Booking
 Custom Price Display Suffix,Suffixe personnalisé,
+Do you accept the terms and conditions of this quotation ?,Acceptez-vous les termes et conditions de ce devis ?,
 Excl. Tax,HT,
 Hide Price,Masquer le prix,
 Incl. Tax,TTC,
-Excl. Tax,HT,
-Incl. Tax,TTC,
+Invalid Start Date,Date de début invalide,
+Login,Se connecter,Login Page
+Long Stay,Longue durée,
+No date selected,Aucune date sélectionnée,
 Only show calendar to logged in users,Ne montrer le calendrier qu'aux utilisateurs connectés,
 Or click a slot to add it to your cart.,Ou cliquez sur un créneau pour l'ajouter à votre panier.,
+Order this quotation,Valider ce devis,
 Please click a date to see available slots.,Cliquez sur une date pour voir les créneaux disponibles.,
-Price Display Suffix,Suffixe d'affichage du prix,
-Product Details,Plus d'informations,
-This item cannot be booked on the website.,Cet article ne peut pas être réservé sur le site Web.,
 Please log in to book this item.,Veuillez vous connecter pour réserver cet article.,
+Please select a start date,Veuillez sélectionner une date de début,
+Price Display Suffix,Suffixe d'affichage du prix,
+Price not found for item {0} in price list {1} for {2} {3},Prix introuvable pour l'article {0} dans la liste de prix {1} pour {2} {3},
+Product Details,Plus d'informations,
+Remove from cart,Retirer du panier,Booking
+Remove the booking ({0}) from your cart?,Retirer la réservation ({0}) de votre panier?,
+Shopping Cart is disabled. Please enable it in the Webshop settings.,Le panier est désactivé. Veuillez l'activer dans les paramètres de la boutique en ligne.,
+"Show Stock availability based on this warehouse. If the parent warehouse is selected, then the system will display the consolidated available quantity of all child warehouses.","Afficher les disponibilités du stock dans cet entrepôt. Si un entrepôt parent est sélectionné, le système affichera une valeur consolidée des quantités disponibles dans tous les entrepôts enfants.",
+This item cannot be booked on the website.,Cet article ne peut pas être réservé sur le site Web.,
 View Website Item,Voir l'Article du Site Web,
 Webshop Settings,Paramètres e-commerce,
-Book slot,Réserver,Booking
-Remove from cart,Retirer du panier,Booking
-Cancel booking,Annuler la réservation,Booking
-Shopping Cart is disabled. Please enable it in the Webshop settings.,Le panier est désactivé. Veuillez l'activer dans les paramètres de la boutique en ligne.,
-Remove the booking ({0}) from your cart?,Retirer la réservation ({0}) de votre panier?,
+Webshop,E-Commerce,
