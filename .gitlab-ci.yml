@@ -53,7 +53,7 @@ unittests:
     - cp -r apps/frappe/test_sites/test_site sites/
     - env/bin/python -m pip install --quiet hypothesis==6.68.2 unittest-xml-reporting
     - bench start &> bench_start.log &
-    - bench build --app erpnext &
+    - bench build --app webshop &
     - build_pid=$!
     - bench --site test_site reinstall --yes --mariadb-root-password test_dodock
     - bench --site test_site install-app payments
