@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
@@ -9,6 +8,7 @@ from webshop.webshop.shopping_cart.cart import update_cart
 
 if TYPE_CHECKING:
 	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+	from erpnext.venue.doctype.venue_uom_conversion.venue_uom_conversion import VenueUOMConversion
 
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
@@ -112,11 +112,21 @@ def book_long_slot(
 
 	# Validate chosen UOM
 	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-	conversion = None
+	conversion: "VenueUOMConversion | None" = None
 	for x in venue_settings.venue_long_uoms:
 		if x.from_uom == uom:
 			conversion = x
 			break
+
+	if uom and uom == venue_settings.day_uom:
+		conversion = frappe._dict({"from_uom": uom, "target_type": "Day", "value": 1})  # type: ignore
+
+	if uom and uom == venue_settings.week_uom:
+		conversion = frappe._dict({"from_uom": uom, "target_type": "Week", "value": 1})  # type: ignore
+
+	if uom and uom == venue_settings.month_uom:
+		conversion = frappe._dict({"from_uom": uom, "target_type": "Month", "value": 1})  # type: ignore
+
 	if not conversion:
 		# The UOM was not found
 		return frappe.throw(f"Invalid UOM: {uom!r}")
