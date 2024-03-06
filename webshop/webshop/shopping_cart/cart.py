@@ -61,9 +61,9 @@ def get_cart_quotation(doc=None):
 		"link_title_doctypes": frappe.boot.get_link_title_doctypes(),
 		"shipping_estimates": [],
 		"cart_address_fields": [],
-		"allow_checkout_with_shipping": route == "cart" and shipping_rules,
-		"allow_checkout_without_shipping": route == "cart" and decorated_doc.base_grand_total,
-		"allow_placing_order": route == "checkout" and cart_settings.enable_checkout,
+		"allow_checkout_with_shipping": can_checkout_with_shipping(route, doc, cart_settings, shipping_rules),
+		"allow_checkout_without_shipping": can_checkout_without_shipping(route, decorated_doc, cart_settings),
+		"allow_placing_order": is_allowed_to_place_order(route, decorated_doc, cart_settings),
 	})
 
 	if route == "checkout":
@@ -82,6 +82,41 @@ def get_cart_quotation(doc=None):
 		frappe.get_attr(hook)(context)
 
 	return context
+
+
+def can_checkout_with_shipping(route, doc, cart_settings, shipping_rules):
+	"""
+	Changes the text for the checkout button on cart page if there are
+	shipping rules associated with this quotation and checkout is enabled.
+
+	Button text is `Proceed to checkout / shipping`
+	"""
+	return route == "cart" and cart_settings.enable_checkout and shipping_rules
+
+
+def can_checkout_without_shipping(route, doc, cart_settings):
+	"""
+	Changes the text for the checkout button on cart page if there are no
+	shipping rules associated with this quotation.
+	If checkout is not enabled, this button is still shown and user can ask
+	for a quotation.
+	If the cart total is 0, user is still redirected to the last page
+	to chose its billing/delivery address.
+
+	Button text is `Proceed to checkout`
+	"""
+	return route == "cart" and not all(item.is_free_item for item in doc.items)
+
+
+def is_allowed_to_place_order(route, doc, cart_settings):
+	"""
+	Changes the text for the checkout button on checkout page if checkout is enabled
+	or all items are free items.
+
+	If all items are free items the button text is `Validate your selection`
+	Else, on the checkout page, if the cart is enabled, the button text is `Place Order`
+	"""
+	return (route == "checkout" and cart_settings.enable_checkout) or all(item.is_free_item for item in doc.items)
 
 
 def add_context_for_custom_blocks(doc, route, context):
