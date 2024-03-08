@@ -27,10 +27,10 @@ erpnext.booking_section = class BookingDialog {
 		Object.assign(erpnext.booking_section_update, EventEmitterMixin);
 
 		this.uom = this.uom || "";
+		this.uom_info = erpnext.uom_infos?.[this.uom] || null;
 		this.count = this.count || 1;
 		this.quantity = this.quantity || 1;
 		this.web_item = this.web_item || "";
-		this.long_stay_params = this.long_stay_params || null;
 		this.skip_cart = this.skip_cart || false;
 		this.read_only = this.read_only || frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
@@ -44,15 +44,21 @@ erpnext.booking_section = class BookingDialog {
 
 		erpnext.booking_section_update.on("update_calendar", ({ uom, button }) => {
 			this.uom = uom;
+			this.uom_info = null;
 			this.quantity = cint(button?.dataset.quantity) || 1;
 
 			if (button?.getAttribute("data-selector") === "long") {
-				this.long_stay_params = {
-					count: cint(button?.getAttribute("data-long-count")) || 1,
-					type: button?.getAttribute("data-long-type") || "error",
+				this.uom_info = {
+					selector: "long",
+					value: cint(button?.getAttribute("data-long-count")) || 1,
+					target_type: button?.getAttribute("data-long-type") || "error",
 				};
-			} else {
-				this.long_stay_params = null;
+			} else if (button?.getAttribute("data-uom-info")) {
+				try {
+					this.uom_info = JSON.parse(button?.getAttribute("data-uom-info"));
+				} catch (e) {
+					console.error(e); // eslint-disable-line
+				}
 			}
 			this.refresh();
 		});
@@ -96,14 +102,14 @@ erpnext.booking_section = class BookingDialog {
 		$("#booking-container").show();
 	}
 
-	build_long_stay() {
+	build_long_stay(long_stay_params) {
 		if (this.booking_long_stay) {
 			this.booking_long_stay?.destroy();
 		}
 		this.booking_long_stay = new BookingLongStay({
 			wrapper: document.getElementById("booking-long-term-stay"),
 			booking_dialog: this,
-			params: this.long_stay_params,
+			params: long_stay_params,
 		});
 		$("#booking-long-term-stay").show();
 	}
@@ -121,9 +127,13 @@ erpnext.booking_section = class BookingDialog {
 	}
 
 	refresh() {
-		if (this.long_stay_params) {
+		const uom_info = this.uom_info || erpnext.uom_infos?.[this.uom];
+		if (uom_info?.selector === "long") {
 			this.destroy_calendar();
-			this.build_long_stay();
+			this.build_long_stay({
+				count: uom_info.value,
+				type: uom_info.target_type,
+			});
 		} else {
 			this.destroy_long_stay();
 			this.build_calendar();
