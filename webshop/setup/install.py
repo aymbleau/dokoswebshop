@@ -213,7 +213,7 @@ def say_thanks():
 	click.secho("Thank you for installing Dokos Webshop!", color="green")
 
 
-patches = [
+v2_patches = [
 	"create_website_items",
 	"populate_e_commerce_settings",
 	"make_homepage_products_website_items",
@@ -223,11 +223,17 @@ patches = [
 	"copy_custom_field_filters_to_website_item",
 ]
 
+v3_patches = [
+	"migrate_webshop_payment_gateway_to_modes_of_payments"
+]
+
 def run_patches():
 	# Customers migrating from v13 to v15 directly need to run all below patches
 
-	if frappe.db.table_exists("Website Item"):
-		return
+	if not frappe.db.table_exists("Website Item"):
+		patches = v2_patches + v3_patches
+	else:
+		patches = v3_patches
 
 	frappe.flags.in_patch = True
 
