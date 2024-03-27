@@ -3,12 +3,12 @@
 from collections import defaultdict
 
 import frappe
+from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
 from frappe import _
 from frappe.utils import add_days, getdate, now_datetime
+
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.product_data_engine.query import ProductQuery
-
-from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
 
 
 def get_context(context):
@@ -32,7 +32,10 @@ def count_item_groups():
 	# Perform query to get items
 	engine = ProductQuery()
 	engine.page_length = 999999999
-	engine.filters = [["enable_item_booking", "=", 1]]
+	engine.filters = [
+		["enable_item_booking", "=", 1],
+		["published", "=", 1],
+	]
 	result = engine.query(fields={})
 	items = result["items"]
 
@@ -66,6 +69,7 @@ def get_items(filters=None):
 
 	query_filters = [
 		["enable_item_booking", "=", 1],
+		["published", "=", 1],
 	]
 	if filters.get("item_groups"):
 		query_filters.append(["item_group", "in", filters.get("item_groups")])
