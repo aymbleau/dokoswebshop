@@ -1,11 +1,11 @@
-## Frappe Webshop
+## Dokos Webshop
 
-![Frappe Webshop](webshop.png)
+![Dokos Webshop](webshop.png)
 
 ## Installation
-1. [Install bench](https://github.com/frappe/bench).
-2. [Install ERPNext](https://github.com/frappe/bench#installation).
-3. Once ERPNext is installed, add the webshop app to your bench by running
+1. [Install bench/docli](https://gitlab.com/dokos/docli).
+2. [Install Dokos](https://doc.dokos.io/dodock/installation).
+3. Once Dokos is installed, add the `webshop` app to your bench by running
 
     ```sh
     $ bench get-app webshop
