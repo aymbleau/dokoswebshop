@@ -31,17 +31,18 @@
 				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} {{ show_price_display_suffix() }} / {{ _(recurrence_info["uom"]) }}</div>
 			</div>
 			{% else %}
-			<div class="product-price">
+			<div class="product-price" itemprop="offers" itemscope itemtype="https://schema.org/AggregateOffer">
 				<!-- Final Price -->
 				<span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
 					<span itemprop="price" content="{{ price_info.price_list_rate }}">{{ price_info.formatted_price_sales_uom }}</span>
-					<span style="display:none;" itemprop="priceCurrency" content="{{ price_info.currency }}">{{ price_info.currency }}</span>
-				</span>
+					<meta itemprop="priceCurrency" content="{{ price_info.currency }}">
+				</meta>
 
-				<!-- Striked Price and Discount  -->
+				<!-- Striked Price and Discount -->
 				{% if price_info.formatted_mrp %}
+					<meta itemprop="lowPrice" content="{{ price_info.price_list_rate }}">
 					<small class="formatted-price">
-						<s>{{ _("MRP {0}").format(price_info.formatted_mrp) }}</s>
+						<s itemprop="highPrice">{{ _("MRP {0}").format(price_info.formatted_mrp) }}</s>
 					</small>
 					<small class="ml-1 formatted-price in-green">
 						-{{ price_info.get("formatted_discount_percent") or price_info.get("formatted_discount_rate")}}
