@@ -53,6 +53,7 @@ def get_tabs(categories):
 
 def get_category_records(categories: list):
 	categorical_data = {}
+	meta = frappe.get_meta("Website Item", cached=True)
 
 	for category in categories:
 		if category == "item_group":
@@ -67,8 +68,8 @@ def get_category_records(categories: list):
 				filters={"has_variants": 1, "disabled": 0},
 				fields=["name", "image"],
 			)
-		else:
-			field_meta = website_item_meta.get_field(category)
+		else: # @dokos
+			field_meta = meta.get_field(category)
 			field_type = field_meta.fieldtype
 			doctype = None
 			if field_type == "Table MultiSelect":
@@ -81,7 +82,6 @@ def get_category_records(categories: list):
 				doctype = field_meta.options
 
 			fields = ["name"]
-			meta = frappe.get_meta(doctype, cached=True)
 			if meta.get_field("image"):
 				fields += ["image"]
 
