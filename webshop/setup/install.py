@@ -1,6 +1,5 @@
 import click
 import frappe
-
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
@@ -47,13 +46,11 @@ def copy_from_ecommerce_settings():
 
 		query.run()
 
+
 def has_ecommerce_fields() -> bool:
 	table = frappe.qb.Table("tabSingles")
 	query = (
-		frappe.qb.from_(table)
-		.select(table.field)
-		.where(table.doctype == "E Commerce Settings")
-		.limit(1)
+		frappe.qb.from_(table).select(table.field).where(table.doctype == "E Commerce Settings").limit(1)
 	)
 
 	data = query.run(as_dict=True)
@@ -187,10 +184,11 @@ def add_custom_fields():
 				"options": "Website Attribute",
 				"insert_after": "filter_fields",
 			},
-		]
+		],
 	}
 
 	return create_custom_fields(custom_fields, ignore_validate=True)
+
 
 def navbar_add_products_link():
 	website_settings = frappe.get_doc("Website Settings")
@@ -219,13 +217,13 @@ v2_patches = [
 	"make_homepage_products_website_items",
 	"fetch_thumbnail_in_website_items",
 	"convert_to_website_item_in_item_card_group_template",
-	"shopping_cart_to_ecommerce"
+	"shopping_cart_to_ecommerce",
 	"copy_custom_field_filters_to_website_item",
+	"add_homepage_field",
 ]
 
-v3_patches = [
-	"migrate_webshop_payment_gateway_to_modes_of_payments"
-]
+v3_patches = ["migrate_webshop_payment_gateway_to_modes_of_payments"]
+
 
 def run_patches():
 	# Customers migrating from v13 to v15 directly need to run all below patches
@@ -243,5 +241,3 @@ def run_patches():
 
 	finally:
 		frappe.flags.in_patch = False
-
-
