@@ -11,7 +11,7 @@
 		{% for d in website_specifications -%}
 			<tr>
 				<td class="spec-label">{{ _(d.label) }}</td>
-				<td class="spec-content">{{ d.description }}</td>
+				<td class="spec-content">{{ _(d.description) }}</td>
 			</tr>
 		{%- endfor %}
 		</table>
