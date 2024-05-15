@@ -6,13 +6,12 @@ from urllib.parse import quote
 
 import frappe
 import frappe.defaults
+from erpnext.accounts.utils import get_account_name
 from frappe import _, throw
 from frappe.contacts.doctype.address.address import get_address_display, get_condensed_address
 from frappe.contacts.doctype.contact.contact import get_contact_name
 from frappe.utils import cint, cstr, flt, get_fullname
 from frappe.utils.nestedset import get_root_of
-
-from erpnext.accounts.utils import get_account_name
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.utils.product import get_web_item_qty_in_stock
@@ -51,20 +50,26 @@ def get_cart_quotation(doc=None):
 	decorated_doc = decorate_quotation_doc(doc)
 	cart_settings = get_shopping_cart_settings()
 
-	context = frappe._dict({
-		"route": route,
-		"doc": decorated_doc,
-		"shipping_addresses": get_shipping_addresses(party, doc),
-		"billing_addresses": get_billing_addresses(party, doc),
-		"cart_settings": cart_settings,
-		"shipping_rules": shipping_rules,
-		"link_title_doctypes": frappe.boot.get_link_title_doctypes(),
-		"shipping_estimates": [],
-		"cart_address_fields": [],
-		"allow_checkout_with_shipping": can_checkout_with_shipping(route, doc, cart_settings, shipping_rules),
-		"allow_checkout_without_shipping": can_checkout_without_shipping(route, decorated_doc, cart_settings),
-		"allow_placing_order": is_allowed_to_place_order(route, decorated_doc, cart_settings),
-	})
+	context = frappe._dict(
+		{
+			"route": route,
+			"doc": decorated_doc,
+			"shipping_addresses": get_shipping_addresses(party, doc),
+			"billing_addresses": get_billing_addresses(party, doc),
+			"cart_settings": cart_settings,
+			"shipping_rules": shipping_rules,
+			"link_title_doctypes": frappe.boot.get_link_title_doctypes(),
+			"shipping_estimates": [],
+			"cart_address_fields": [],
+			"allow_checkout_with_shipping": can_checkout_with_shipping(
+				route, doc, cart_settings, shipping_rules
+			),
+			"allow_checkout_without_shipping": can_checkout_without_shipping(
+				route, decorated_doc, cart_settings
+			),
+			"allow_placing_order": is_allowed_to_place_order(route, decorated_doc, cart_settings),
+		}
+	)
 
 	if route == "checkout":
 		add_context_for_checkout(doc, context)
@@ -116,7 +121,9 @@ def is_allowed_to_place_order(route, doc, cart_settings):
 	If all items are free items the button text is `Validate your selection`
 	Else, on the checkout page, if the cart is enabled, the button text is `Place Order`
 	"""
-	return (route == "checkout" and cart_settings.enable_checkout) or all(item.is_free_item for item in doc.items)
+	return (route == "checkout" and cart_settings.enable_checkout) or all(
+		item.is_free_item for item in doc.items
+	)
 
 
 def add_context_for_custom_blocks(doc, route, context):
@@ -765,7 +772,15 @@ def get_party(user=None):
 		debtors_account = get_debtors_account(cart_settings)
 
 	if party:
-		return frappe.get_doc(party_doctype, party)
+		doc = frappe.get_doc(party_doctype, party)
+		if doc.doctype in ["Customer", "Supplier"]:
+			if not frappe.db.exists("Portal User", {"parent": doc.name, "user": user}):
+				doc.append("portal_users", {"user": user})
+				doc.flags.ignore_permissions = True
+				doc.flags.ignore_mandatory = True
+				doc.save()
+
+		return doc
 
 	else:
 		if not cart_settings.enabled:
