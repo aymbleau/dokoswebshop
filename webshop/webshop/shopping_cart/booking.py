@@ -112,20 +112,12 @@ def book_long_slot(
 
 	# Validate chosen UOM
 	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-	conversion: "VenueUOMConversion | None" = None
-	for x in venue_settings.venue_long_uoms:
-		if x.from_uom == uom:
-			conversion = x
+	uom_infos = venue_settings.get_uom_infos()
+	conversion = None
+	for info in uom_infos.values():
+		if info.from_uom == uom:
+			conversion = info
 			break
-
-	if uom and uom == venue_settings.day_uom:
-		conversion = frappe._dict({"from_uom": uom, "target_type": "Day", "value": 1})  # type: ignore
-
-	if uom and uom == venue_settings.week_uom:
-		conversion = frappe._dict({"from_uom": uom, "target_type": "Week", "value": 1})  # type: ignore
-
-	if uom and uom == venue_settings.month_uom:
-		conversion = frappe._dict({"from_uom": uom, "target_type": "Month", "value": 1})  # type: ignore
 
 	if not conversion:
 		# The UOM was not found
@@ -134,9 +126,12 @@ def book_long_slot(
 	# Ensure count is multiple of conversion factor
 	if (count % conversion.value) != 0:
 		return frappe.throw(
-			f"Invalid Count: got {count!r} expected multiple of {conversion.value!r} [error code: {conversion.name}]"
+			f"Invalid Count: got {count!r} expected multiple of {conversion.value!r} [error code: {conversion!r}]"
 		)
 	final_quantity = quantity * (count // conversion.value)
+
+	if conversion.target_type == "Minute":
+		return frappe.throw(f"Invalid UOM: {uom!r}, should be Day, Week, Month or Year")
 
 	start, end = get_period_for_date(start, conversion.target_type, count)
 
