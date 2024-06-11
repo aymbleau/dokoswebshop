@@ -238,20 +238,7 @@ class WebsiteItem(WebsiteGenerator):
 			venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
 			context.booking_can_cancel = venue_settings.allow_event_cancellation or 0
 			context.booking_cancellation_delay = venue_settings.cancellation_delay or 0
-			m = {}
-			for long_uom in venue_settings.venue_long_uoms:
-				m[long_uom.from_uom] = {
-					"selector": "long",
-					"target_type": long_uom.target_type,
-					"value": long_uom.value,
-				}
-			if venue_settings.month_uom:
-				m[venue_settings.month_uom] = {"selector": "long", "target_type": "Month", "value": 1}
-			if venue_settings.week_uom:
-				m[venue_settings.week_uom] = {"selector": "long", "target_type": "Week", "value": 1}
-			if venue_settings.day_uom:
-				m[venue_settings.day_uom] = {"selector": "long", "target_type": "Day", "value": 1}
-			context.uom_infos = m
+			context.uom_infos = venue_settings.get_uom_infos()
 
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)

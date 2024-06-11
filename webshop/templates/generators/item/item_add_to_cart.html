@@ -86,11 +86,7 @@
 				{{ _("Units of Measure") }}
 			</span>
 			{% for uom in ((doc.enabled_booking_uom or []) | map(attribute="uom") | unique) %}
-				<button role="menuitem" type="button" class="btn btn-secondary btn-change-uom mr-2" data-uom="{{ uom |e }}"
-					{% if uom in long_uom_mapping %}{% set m = long_uom_mapping[uom] %}
-					data-selector="long" data-long-type="{{ m.target_type | e }}" data-long-count="{{ m.value | e }}"
-					{% endif %}
-				>
+				<button role="menuitem" type="button" class="btn btn-secondary btn-change-uom mr-2" data-uom="{{ uom |e }}">
 					<svg alt="" class="icon icon-xs mr-2">
 						<use href="#icon-filter"></use>
 					</svg>
