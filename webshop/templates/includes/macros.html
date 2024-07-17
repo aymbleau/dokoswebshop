@@ -83,7 +83,9 @@
 		{% if image %}
 		<div class="row no-gutters">
 			<div class="col-md-5 ml-4">
-				<img class="card-img" src="{{ image }}" alt="{{ title }}">
+				<a href="/{{ item.route or '#' }}">
+					<img class="card-img" src="{{ image }}" alt="{{ title }}">
+				</a>
 			</div>
 			<div class="col-md-6">
 				{{ item_card_body(title, description, item, is_featured, align,template) }}
