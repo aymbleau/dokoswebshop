@@ -83,7 +83,9 @@
 		{% if image %}
 		<div class="row no-gutters">
 			<div class="col-md-5 ml-4">
-				<img class="card-img" src="{{ image }}" alt="{{ title }}">
+				<a href="/{{ item.route or '#' }}">
+					<img class="card-img" src="{{ image }}" alt="{{ title }}">
+				</a>
 			</div>
 			<div class="col-md-6">
 				{{ item_card_body(title, description, item, is_featured, align,template) }}
@@ -94,6 +96,7 @@
 				{{ item_card_body(title, description, item, is_featured, align,template) }}
 			</div>
 		{% endif %}
+		{{ item_card_cover_link(title, item.route) }}
 	</div>
 </div>
 {% else %}
@@ -113,6 +116,7 @@
 		</a>
 		{% endif %}
 		{{ item_card_body(title, description, item, is_featured, align,template) }}
+		{{ item_card_cover_link(title, item.route) }}
 	</div>
 </div>
 {% endif %}
@@ -142,6 +146,15 @@
 		{% endif %}
 	{% endif %}
 </div>
+{%- endmacro -%}
+
+{%- macro item_card_cover_link(title, route) -%}
+{# Insert link before the content to act as a fallback, OR insert after the content to act as a cover #}
+{%- if route -%}
+<a href="/{{ route or '#' }}" style="position:absolute;inset:0;content:'';z-index:0;">
+	<div class="sr-only">{{ title or '' |e }}"</div>
+</a>
+{%- endif -%}
 {%- endmacro -%}
 
 
