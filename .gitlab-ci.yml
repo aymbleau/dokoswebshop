@@ -63,3 +63,7 @@ unittests:
 
   script:
     - bench --site test_site run-parallel-tests --app webshop
+
+  after_script:
+    - bench generate-pot-file --app webshop
+    - bench update-po-files --app webshop --locale fr
