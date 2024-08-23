@@ -27,7 +27,7 @@ frappe.ready(function(){
 							frappe.msgprint(__(message));
 							var payment_button = document.getElementById("pay-for-order");
 							payment_button.innerHTML = __("Pay Remaining");
-							payment_button.href = "/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request?dn="+doc_info.doctype_name+"&dt="+doc_info.doctype+"&loyalty_points="+loyalty_points+"&submit_doc=1&order_type=Shopping Cart";
+							payment_button.href = "/api/method/erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request?dn="+doc_info.doctype_name+"&dt="+doc_info.doctype+"&loyalty_points="+loyalty_points+"&submit_doc=1&order_type=Shopping Cart"; // @dokos
 						}
 						loyalty_points_status.innerHTML = message;
 					}
