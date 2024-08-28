@@ -21,11 +21,11 @@ def get_availabilities_for_cart(item, start, end, uom=None):
 	website_item = frappe.db.get_value(
 		"Website Item",
 		{"item_code": item},
-		["published", "enable_item_booking", "hide_calendar_from_guests"],
+		["published", "enable_item_booking", "calendar_display"],
 		as_dict=1,
 	)
 	if not (website_item and website_item.published and website_item.enable_item_booking):
 		raise frappe.PermissionError
-	if frappe.session.user == "Guest" and website_item.hide_calendar_from_guests:
+	if frappe.session.user == "Guest" and website_item.calendar_display == "Only show calendar to logged in users":
 		return []
 	return get_availabilities(item, start, end, uom)

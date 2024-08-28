@@ -35,8 +35,7 @@
 				<!-- Final Price -->
 				<span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
 					<span itemprop="price" content="{{ price_info.price_list_rate }}">{{ price_info.formatted_price_sales_uom }}</span>
-					<meta itemprop="priceCurrency" content="{{ price_info.currency }}">
-				</meta>
+					<meta itemprop="priceCurrency" content="{{ price_info.currency }}"></meta>
 
 				<!-- Striked Price and Discount -->
 				{% if price_info.formatted_mrp %}
@@ -55,7 +54,7 @@
 				</small>
 			</div>
 			{% endif %}
-		{% else %}
+		{% elif not hide_booking_calendar %}
 			<div class="uom-information">{{ _("UOM") }} : {{ _(product_info.uom) }}</div>
 		{% endif %}
 
@@ -80,7 +79,7 @@
 		</div>
 		{% endif %}
 
-		{% if doc.enable_item_booking and doc.enabled_booking_uom %}
+		{% if doc.enable_item_booking and doc.enabled_booking_uom and not hide_booking_calendar %}
 		<div class="mt-2" role="group">
 			<span class="sr-only">
 				{{ _("Units of Measure") }}
