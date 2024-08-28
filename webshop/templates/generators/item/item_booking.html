@@ -33,14 +33,21 @@
 	</div>
 </section>
 {% endif %}
+
 {% if hide_booking_calendar %}
-<p>
-	{% if hide_booking_calendar_because_guest %}
-	{{ _("Please log in to book this item.") }}
-	<a href="/login">{{ _("Login", context="Login Page") }}</a>.
-	{% else %}
-	{{ _("This item cannot be booked on the website.") }}
-	<button class="btn btn-inquiry font-md" data-item-code="{{ item_code }}">{{ _('Contact Us') }}</button>
-	{% endif %}
-</p>
+<section class="mt-4 w-100">
+	<div class="p-4 my-4">
+		{% if hide_booking_calendar_because_guest %}
+		{{ _("Please log in to book this item.") }}
+		<a href="/login">{{ _("Login", context="Login Page") }}</a>.
+		{% else %}
+		{{ _("This item cannot be booked on the website.") }}
+		<button class="btn btn-inquiry font-md" data-item-code="{{ item_code }}">{{ _('Contact Us') }}</button>
+		{% endif %}
+	</div>
+</section>
+<script>
+{% include "templates/generators/item/item_inquiry.js" %}
+</script>
 {% endif %}
+
