@@ -263,8 +263,6 @@ def place_order(quotation_name=None):
 	if not (quotation.shipping_address_name or quotation.customer_address):
 		frappe.throw(_("Set Shipping Address or Billing Address"))
 
-	from erpnext.selling.doctype.quotation.quotation import _make_sales_order
-
 	sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
 	sales_order.payment_schedule = []
 
