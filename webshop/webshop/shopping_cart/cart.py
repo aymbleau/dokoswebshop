@@ -649,7 +649,6 @@ def update_party(fullname, company_name=None, mobile_no=None, phone=None):
 
 	party_doc = frappe.get_doc(party.as_dict())
 	party_doc.flags.ignore_permissions = True
-	print(party_doc.as_dict())
 	party_doc.save()
 
 	qdoc = _get_cart_quotation(party)
