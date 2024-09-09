@@ -649,6 +649,7 @@ def update_party(fullname, company_name=None, mobile_no=None, phone=None):
 
 	party_doc = frappe.get_doc(party.as_dict())
 	party_doc.flags.ignore_permissions = True
+	print(party_doc.as_dict())
 	party_doc.save()
 
 	qdoc = _get_cart_quotation(party)
@@ -766,10 +767,9 @@ def get_party(user=None):
 		contact.insert(ignore_permissions=True)
 	cart_settings = get_shopping_cart_settings()
 
-	debtors_account = ""
-
-	if cart_settings.enable_checkout:
-		debtors_account = get_debtors_account(cart_settings)
+	# debtors_account = "" # @dokos
+	# if cart_settings.enable_checkout: # @dokos
+	# 	debtors_account = get_debtors_account(cart_settings) # @dokos
 
 	if party:
 		doc = frappe.get_doc(party_doctype, party)
@@ -799,8 +799,9 @@ def get_party(user=None):
 
 		customer.append("portal_users", {"user": user})
 
-		if debtors_account:
-			customer.update({"accounts": [{"company": cart_settings.company, "account": debtors_account}]})
+		# Use default company debtor account
+		# if debtors_account: #@dokos
+		# 	customer.update({"accounts": [{"company": cart_settings.company, "account": debtors_account}]}) #@dokos
 
 		customer.flags.ignore_mandatory = True
 		customer.insert(ignore_permissions=True)
