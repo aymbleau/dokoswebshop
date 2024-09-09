@@ -7,17 +7,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Webshop VERSION\n"
 "Report-Msgid-Bugs-To: contact@frappe.io\n"
-"POT-Creation-Date: 2024-08-20 14:40+0009\n"
+"POT-Creation-Date: 2024-08-29 08:38+0009\n"
 "PO-Revision-Date: 2024-08-20 15:28+0200\n"
 "Last-Translator: contact@frappe.io\n"
-"Language-Team: contact@frappe.io\n"
 "Language: fr\n"
+"Language-Team: contact@frappe.io\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.0.1\n"
 
 #: webshop/crud_events/tax_rule/validate_use_for_cart.py:28
 msgid ""
@@ -61,14 +60,14 @@ msgid "Add notes"
 msgstr "Ajouter une note"
 
 #: public/js/product_ui/grid.js:185 public/js/product_ui/list.js:185
-#: templates/generators/item/item_add_to_cart.html:175
+#: templates/generators/item/item_add_to_cart.html:174
 #: templates/generators/item/item_configure.js:222
 #: webshop/product_ui/grid.js:178 webshop/product_ui/list.js:173
 msgid "Add to Cart"
 msgstr "Ajouter au Panier"
 
 #: public/js/product_ui/grid.js:185 public/js/product_ui/list.js:185
-#: templates/generators/item/item_add_to_cart.html:175
+#: templates/generators/item/item_add_to_cart.html:174
 #: webshop/product_ui/grid.js:178 webshop/product_ui/list.js:173
 msgid "Add to Quote"
 msgstr "Ajouter au devis"
@@ -145,7 +144,7 @@ msgid "Allow items not in stock to be added to cart"
 msgstr "Autoriser l'ajout au panier d'articles non disponibles en stock"
 
 #: webshop/doctype/website_item/website_item.py:93
-#: webshop/doctype/website_item/website_item.py:489
+#: webshop/doctype/website_item/website_item.py:492
 msgid "Already Published"
 msgstr "Déjà publié"
 
@@ -185,7 +184,7 @@ msgstr "Modes de paiement autorisés"
 msgid "Available"
 msgstr "Disponible"
 
-#: templates/generators/item/item_add_to_cart.html:123
+#: templates/generators/item/item_add_to_cart.html:122
 msgid "Available Offers"
 msgstr "Offres disponibles"
 
@@ -194,7 +193,7 @@ msgid "Available Points:"
 msgstr "Points disponibles :"
 
 #: public/js/product_ui/grid.js:154 public/js/product_ui/list.js:136
-#: templates/generators/item/item_add_to_cart.html:66
+#: templates/generators/item/item_add_to_cart.html:65
 #: webshop/product_ui/grid.js:151 webshop/product_ui/list.js:134
 msgid "Available on backorder"
 msgstr "Disponible sur commande en attente"
@@ -261,6 +260,11 @@ msgstr "Marque"
 #: webshop/doctype/custom_cart_block/custom_cart_block.json
 msgid "CSS Class"
 msgstr "Classe CSS"
+
+#. Label of the calendar_display (Select) field in DocType 'Website Item'
+#: webshop/doctype/website_item/website_item.json
+msgid "Calendar Display"
+msgstr ""
 
 #: public/js/booking_section.js:429
 msgctxt "Booking"
@@ -428,7 +432,7 @@ msgstr "Confirmé"
 msgid "Contact"
 msgstr "Contact"
 
-#: templates/generators/item/item_booking.html:43
+#: templates/generators/item/item_booking.html:45
 #: templates/generators/item/item_inquiry.html:5
 #: templates/generators/item/item_inquiry.js:3
 msgid "Contact Us"
@@ -596,6 +600,11 @@ msgstr "Paramètres d'affichage"
 #: webshop/doctype/website_item/website_item.json
 msgid "Do not show Add to Cart button"
 msgstr "Ne pas afficher le bouton Ajouter au panier"
+
+#. Option for the 'Calendar Display' (Select) field in DocType 'Website Item'
+#: webshop/doctype/website_item/website_item.json
+msgid "Do not show calendar"
+msgstr ""
 
 #. Label of the no_payment_gateway (Check) field in DocType 'Webshop Settings'
 #: webshop/doctype/webshop_settings/webshop_settings.json
@@ -885,7 +894,7 @@ msgid "In Cart"
 msgstr "Dans le panier"
 
 #: public/js/product_ui/list.js:148
-#: templates/generators/item/item_add_to_cart.html:74
+#: templates/generators/item/item_add_to_cart.html:73
 #: templates/includes/product_page.js:36
 #: templates/includes/products_as_grid.html:18
 msgid "In stock"
@@ -1075,7 +1084,7 @@ msgstr "Liste cet article dans plusieurs groupes sur le site."
 msgid "Loading..."
 msgstr "Chargement en cours..."
 
-#: templates/generators/item/item_booking.html:40
+#: templates/generators/item/item_booking.html:42
 msgctxt "Login Page"
 msgid "Login"
 msgstr "Se connecter"
@@ -1088,7 +1097,7 @@ msgstr "Long séjour"
 msgid "Loyalty Points"
 msgstr "Points de fidélité"
 
-#: templates/generators/item/item_add_to_cart.html:45
+#: templates/generators/item/item_add_to_cart.html:44
 msgid "MRP {0}"
 msgstr "MRP {0}"
 
@@ -1133,7 +1142,7 @@ msgstr "Modes de paiement"
 msgid "Modify"
 msgstr "Modifier"
 
-#: templates/generators/item/item_add_to_cart.html:142
+#: templates/generators/item/item_add_to_cart.html:141
 msgid "More"
 msgstr "Plus"
 
@@ -1287,8 +1296,7 @@ msgstr "Offres à afficher"
 msgid "On Backorder"
 msgstr "En réapprovisionnement"
 
-#. Label of the hide_calendar_from_guests (Check) field in DocType 'Website
-#. Item'
+#. Option for the 'Calendar Display' (Select) field in DocType 'Website Item'
 #: webshop/doctype/website_item/website_item.json
 msgid "Only show calendar to logged in users"
 msgstr "Ne montrer le calendrier qu'aux utilisateurs connectés"
@@ -1326,7 +1334,7 @@ msgid "Out of Stock"
 msgstr "Rupture de stock"
 
 #: public/js/product_ui/grid.js:160 public/js/product_ui/list.js:143
-#: templates/generators/item/item_add_to_cart.html:70
+#: templates/generators/item/item_add_to_cart.html:69
 #: templates/includes/macros.html:220 webshop/product_ui/grid.js:157
 #: webshop/product_ui/list.js:141
 msgid "Out of stock"
@@ -1415,7 +1423,7 @@ msgstr "Veuillez entrer un code de réduction"
 msgid "Please enter a valid coupon code"
 msgstr "Veuillez entrer un code de réduction valide"
 
-#: templates/generators/item/item_booking.html:39
+#: templates/generators/item/item_booking.html:41
 msgid "Please log in to book this item."
 msgstr "Veuillez vous connecter pour réserver cet article."
 
@@ -1459,8 +1467,8 @@ msgstr "Suffixe d'affichage du prix"
 msgid "Price List"
 msgstr "Liste de prix"
 
-#: templates/generators/item/item_add_to_cart.html:255
-#: templates/generators/item/item_add_to_cart.html:298
+#: templates/generators/item/item_add_to_cart.html:254
+#: templates/generators/item/item_add_to_cart.html:297
 msgid "Price Not Available"
 msgstr "Prix non dispnible"
 
@@ -1524,7 +1532,7 @@ msgid "Product Category Cards"
 msgstr "Cartes de catégories de produits"
 
 #: templates/generators/item/item_specifications.html:7
-#: webshop/doctype/website_item/website_item.py:369
+#: webshop/doctype/website_item/website_item.py:372
 msgid "Product Details"
 msgstr "Détails du produit"
 
@@ -1915,6 +1923,11 @@ msgstr "Afficher les disponibilités du stock dans cet entrepôt. Si un entrepô
 msgid "Show a slideshow at the top of the page"
 msgstr "Afficher un diaporama en haut de la page"
 
+#. Option for the 'Calendar Display' (Select) field in DocType 'Website Item'
+#: webshop/doctype/website_item/website_item.json
+msgid "Show calendar"
+msgstr ""
+
 #. Label of the show_on_cart (Check) field in DocType 'Custom Cart Block'
 #: webshop/doctype/custom_cart_block/custom_cart_block.json
 msgid "Show on Cart"
@@ -2109,7 +2122,7 @@ msgstr "Le panier a été vidé car aucun des articles n'est disponible dans l'e
 msgid "This item cannot be added to this shopping cart. Please select another company."
 msgstr "Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionner une autre société."
 
-#: templates/generators/item/item_booking.html:42
+#: templates/generators/item/item_booking.html:44
 msgid "This item cannot be booked on the website."
 msgstr "Cet article ne peut pas être réservé sur le site web."
 
@@ -2149,8 +2162,8 @@ msgstr "Total"
 msgid "Total Amount"
 msgstr "Montant total"
 
-#: templates/generators/item/item_add_to_cart.html:59
-#: templates/generators/item/item_add_to_cart.html:263
+#: templates/generators/item/item_add_to_cart.html:58
+#: templates/generators/item/item_add_to_cart.html:262
 msgid "UOM"
 msgstr "Unité de mesure"
 
@@ -2163,7 +2176,7 @@ msgstr "Indisponible"
 msgid "Unit of Measure"
 msgstr "Unité de mesure"
 
-#: templates/generators/item/item_add_to_cart.html:86
+#: templates/generators/item/item_add_to_cart.html:85
 msgid "Units of Measure"
 msgstr "Unités de mesure"
 
@@ -2246,11 +2259,11 @@ msgstr "Voir l'article du site web"
 msgid "View all reviews"
 msgstr "Voir tous les commentaires"
 
-#: templates/generators/item/item_add_to_cart.html:160
+#: templates/generators/item/item_add_to_cart.html:159
 msgid "View in Cart"
 msgstr "Voir le panier"
 
-#: templates/generators/item/item_add_to_cart.html:160
+#: templates/generators/item/item_add_to_cart.html:159
 msgid "View in Quote"
 msgstr "Afficher dans le devis"
 
@@ -2280,7 +2293,7 @@ msgid "Web Template Values"
 msgstr "Valeurs de modèle de bloc web"
 
 #. Name of a Workspace
-#. Workspace header for Webshop Workspace
+#. Header text in the Webshop Workspace
 #: webshop/workspace/webshop/webshop.json
 msgid "Webshop"
 msgstr "Webshop"
@@ -2375,7 +2388,7 @@ msgstr "Vignette d'article du site web"
 msgid "Website Item already exists against Item {0}"
 msgstr "L'article du site web existe déjà pour l'article {0}"
 
-#: webshop/doctype/website_item/website_item.py:488
+#: webshop/doctype/website_item/website_item.py:491
 msgid "Website Item already exists against {0}"
 msgstr "Un article du site web existe déjà pour {0}"
 
@@ -2528,3 +2541,4 @@ msgstr "{0} places restantes"
 #: public/js/booking-page/booking_page.bundle.js:267
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
+
