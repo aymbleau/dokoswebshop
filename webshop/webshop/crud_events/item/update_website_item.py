@@ -14,6 +14,7 @@ def execute(doc, method=None):
             "brand",
             "description",
             "disabled",
+            "is_recurring_item"
         ]
         doc_before_save = doc.get_doc_before_save()
 
