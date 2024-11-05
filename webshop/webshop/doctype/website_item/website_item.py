@@ -537,3 +537,34 @@ def get_recurring_uoms(doctype, txt, searchfield, start, page_len, filters):
 	).run(as_list=True)
 
 	return billing_intervals
+
+
+@frappe.whitelist()
+def has_website_permission_for_website_item(doc, ptype, user, verbose=False):
+	# Check item group permissions for website
+
+	if user == "Administrator":
+		return True
+
+	if frappe.has_permission("Website Item", ptype=ptype, doc=doc, user=user):
+		return True
+
+	if not frappe.db.get_single_value("Webshop Settings", "login_required_to_view_products"):
+		return True
+
+	return False
+
+
+@frappe.whitelist()
+def has_website_permission_for_item_group(doc, ptype, user, verbose=False):
+	# Check item group permissions for website
+	if user == "Administrator":
+		return True
+
+	if frappe.has_permission("Item Group", ptype=ptype, doc=doc, user=user):
+		return True
+
+	if not frappe.db.get_single_value("Webshop Settings", "login_required_to_view_products"):
+		return True
+
+	return False
