@@ -85,3 +85,8 @@ override_webshop_settings = [
 authorized_modes_of_payment = (
 	"webshop.webshop.doctype.override_doctype.mode_of_payment.get_authorized_modes_of_payment"
 )
+
+has_website_permission = {
+	"Website Item": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_website_item",
+	"Item Group": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_item_group"
+}
