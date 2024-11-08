@@ -17,7 +17,7 @@ web_include_js = "web.bundle.js"
 after_install = "webshop.setup.install.after_install"
 on_logout = "webshop.webshop.shopping_cart.utils.clear_cart_count"
 on_session_creation = [
-    "webshop.webshop.shopping_cart.utils.set_cart_count",
+	"webshop.webshop.shopping_cart.utils.set_cart_count",
 ]
 update_website_context = [
 	"webshop.webshop.shopping_cart.utils.update_website_context",
@@ -32,7 +32,7 @@ override_doctype_class = {
 	"Item": "webshop.webshop.doctype.override_doctype.item.WebshopItem",
 	"Quotation": "webshop.webshop.doctype.override_doctype.quotation.WebshopQuotation",
 	"Venue Settings": "webshop.webshop.doctype.override_doctype.venue_settings.WebshopVenueSettings",
-	"Sales Order": "webshop.controllers.sales_order.WebshopSalesOrder"
+	"Sales Order": "webshop.controllers.sales_order.WebshopSalesOrder",
 }
 
 doctype_js = {
@@ -64,9 +64,7 @@ doc_events = {
 		],
 	},
 	"Price List": {
-		"validate": [
-			"webshop.webshop.crud_events.price_list.check_impact_on_cart.execute"
-		],
+		"validate": ["webshop.webshop.crud_events.price_list.check_impact_on_cart.execute"],
 	},
 	"Tax Rule": {
 		"validate": [
@@ -78,9 +76,7 @@ doc_events = {
 before_tests = "erpnext.setup.utils.before_tests"
 
 
-override_webshop_settings = [
-	"webshop.webshop.overrides.override_webshop_settings"
-]
+override_webshop_settings = ["webshop.webshop.overrides.override_webshop_settings"]
 
 authorized_modes_of_payment = (
 	"webshop.webshop.doctype.override_doctype.mode_of_payment.get_authorized_modes_of_payment"
@@ -88,5 +84,5 @@ authorized_modes_of_payment = (
 
 has_website_permission = {
 	"Website Item": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_website_item",
-	"Item Group": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_item_group"
+	"Item Group": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_item_group",
 }
