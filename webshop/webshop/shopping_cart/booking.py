@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, Literal
 
 import frappe
 from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sbool
+from frappe.utils.data import convert_utc_to_system_timezone, get_datetime
 
 from webshop.webshop.shopping_cart.cart import update_cart
 
@@ -11,6 +12,16 @@ if TYPE_CHECKING:
 	from erpnext.venue.doctype.venue_uom_conversion.venue_uom_conversion import VenueUOMConversion
 
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
+
+
+def normalize_utc_to_system(s: str) -> str:
+	if s.endswith("Z"):
+		d = get_datetime(s.rstrip("Z"))
+		assert d
+		d = convert_utc_to_system_timezone(d)
+		d = d.replace(tzinfo=None)
+		return d.isoformat()
+	return s
 
 
 @frappe.whitelist()
@@ -25,6 +36,9 @@ def book_new_slot(
 	quantity=1,
 	**kwargs,
 ):
+	start = normalize_utc_to_system(start)
+	end = normalize_utc_to_system(end)
+
 	quantity = cint(quantity) or 1
 	add_to_cart = True
 	skip_cart = sbool(skip_cart)
