@@ -770,6 +770,9 @@ def get_party(user=None):
 	# if cart_settings.enable_checkout: # @dokos
 	# 	debtors_account = get_debtors_account(cart_settings) # @dokos
 
+	if forced_customer := _handle_multi_customer():  # @dokos
+		party_doctype, party = forced_customer
+
 	if party:
 		doc = frappe.get_doc(party_doctype, party)
 		if doc.doctype in ["Customer", "Supplier"]:
@@ -1067,3 +1070,30 @@ def get_custom_address_fields(cart_settings):
 		fields.append(field)
 
 	return fields
+
+
+def _handle_multi_customer():
+	from urllib.parse import unquote
+
+	party_doctype: str | None = None
+	party: str | None = None
+
+	if frappe.flags.shopping_cart_party:
+		party_doctype, party = frappe.flags.shopping_cart_party
+	elif customer := frappe.get_request_header("X-Webshop-Customer", ""):
+		party_doctype, party = ("Customer", customer)
+	elif customer := frappe.form_dict.get("webshop_customer"):
+		party_doctype, party = "Customer", customer
+	elif customer := frappe.request.cookies.get("webshop_customer"):
+		party_doctype, party = "Customer", unquote(customer)
+
+	if not party_doctype or not party:
+		return None
+
+	if party_doctype == "Customer":
+		frappe.local.cookie_manager.set_cookie("webshop_customer", party)
+
+	if frappe.db.exists(
+		"Portal User", {"parent": party, "parenttype": party_doctype, "user": frappe.session.user}
+	):
+		return (party_doctype, party)
