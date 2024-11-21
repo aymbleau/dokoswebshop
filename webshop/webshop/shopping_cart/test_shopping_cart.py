@@ -1,11 +1,10 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
-
 import unittest
+from frappe.tests import IntegrationTestCase
 
 import frappe
-from frappe.tests.utils import change_settings
 from frappe.utils import add_months, cint, nowdate
 
 from erpnext.accounts.doctype.tax_rule.tax_rule import ConflictingTaxRule
@@ -19,7 +18,7 @@ from webshop.webshop.shopping_cart.cart import (
 )
 
 
-class TestShoppingCart(unittest.TestCase):
+class TestShoppingCart(IntegrationTestCase):
 	"""
 	Note:
 	Shopping Cart == Quotation
@@ -138,7 +137,7 @@ class TestShoppingCart(unittest.TestCase):
 		self.assertEqual(quotation.net_total, 20)
 		self.assertEqual(len(quotation.get("items")), 1)
 
-	@change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
+	@IntegrationTestCase.change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
 	def test_cart_without_checkout_and_draft_quotation(self):
 		"Test impact of 'save_quotations_as_draft' checkbox."
 		frappe.local.shopping_cart_settings = None
@@ -194,7 +193,7 @@ class TestShoppingCart(unittest.TestCase):
 
 		self.remove_test_quotation(quotation)
 
-	@change_settings(
+	@IntegrationTestCase.change_settings(
 		"Webshop Settings",
 		{
 			"company": "_Test Company",
@@ -384,7 +383,7 @@ def create_address_and_contact(**kwargs):
 		contact.insert()
 
 
-test_dependencies = [
+EXTRA_TEST_RECORD_DEPENDENCIES = [
 	"Sales Taxes and Charges Template",
 	"Price List",
 	"Item Price",

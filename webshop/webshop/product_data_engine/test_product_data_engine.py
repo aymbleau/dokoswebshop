@@ -1,9 +1,8 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-import unittest
-
 import frappe
+from frappe.tests import IntegrationTestCase
 
 from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
 	setup_webshop_settings,
@@ -12,10 +11,10 @@ from webshop.webshop.doctype.website_item.test_website_item import create_regula
 from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
 from webshop.webshop.product_data_engine.query import ProductQuery
 
-test_dependencies = ["Item", "Item Group"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Item", "Item Group"]
 
 
-class TestProductDataEngine(unittest.TestCase):
+class TestProductDataEngine(IntegrationTestCase):
 	"Test Products Querying and Filters for Product Listing."
 
 	@classmethod

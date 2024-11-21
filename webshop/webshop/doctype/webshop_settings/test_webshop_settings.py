@@ -1,15 +1,15 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
-import unittest
 
 import frappe
+from frappe.tests import IntegrationTestCase
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 	ShoppingCartSetupError,
 )
 
 
-class TestWebshopSettings(unittest.TestCase):
+class TestWebshopSettings(IntegrationTestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 
@@ -50,4 +50,4 @@ def setup_webshop_settings(values_dict):
 	doc.save()
 
 
-test_dependencies = ["Tax Rule"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Tax Rule"]
