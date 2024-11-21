@@ -1,7 +1,7 @@
 from contextlib import contextmanager
 
 import frappe
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests import IntegrationTestCase
 from frappe.auth import CookieManager
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.cart import (
@@ -16,7 +16,7 @@ from webshop.webshop.doctype.override_doctype.venue_settings import (
 	MULTICOMPANY_FLAG_NAME,
 )
 
-test_dependencies = ["Company", "Item", "Price List", "User", "Customer Group"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Company", "Item", "Price List", "User", "Customer Group"]
 
 @contextmanager
 def with_cookies(cookies):
@@ -74,7 +74,7 @@ TEST_ITEM_ALL = {
 TEST_USER = "test@example.com"
 
 
-class BaseTestVenueCartSettings(FrappeTestCase):
+class BaseTestVenueCartSettings(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
 		super().setUpClass()  # note: call super first for rollback to work
@@ -134,12 +134,12 @@ class TestVenueCartSettings(BaseTestVenueCartSettings):
 	def assertShoppingCartSettings(self, expected: dict):
 		self.assertDocumentEqual(expected, get_shopping_cart_settings())
 
-	@change_settings("Venue Settings", {"enable_multi_companies": False})
+	@IntegrationTestCase.change_settings("Venue Settings", {"enable_multi_companies": False})
 	@with_cookies({})  # no cookie
 	def test_no_override_if_disabled(self):
 		self.assertShoppingCartSettings({"price_list": DEFAULT_PRICE_LIST})
 
-	@change_settings("Venue Settings", {"enable_multi_companies": False})
+	@IntegrationTestCase.change_settings("Venue Settings", {"enable_multi_companies": False})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	def test_no_override_if_disabled_even_with_cookie(self):
 		self.assertShoppingCartSettings({"price_list": DEFAULT_PRICE_LIST})
@@ -253,7 +253,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 			self.assertAlmostEqual(q_item.qty, expected_qty)
 		self.assertEqual(len(quotation.items), len(items_code_and_qty))
 
-	@change_settings(
+	@IntegrationTestCase.change_settings(
 		"Venue Settings", {"enable_multi_companies": False}
 	)  # call this first because of permissions
 	@with_cookies({})  # no cookie
@@ -301,7 +301,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 		self.assertEqual(quotation.selling_price_list, DEFAULT_PRICE_LIST)  # tested elsewhere
 		self.assertQuotationItems(quotation, {self.item_all_companies: 1, self.item1: 1, self.item2: 1})
 
-	@change_settings("Webshop Settings", {"company": ALT_COMPANY_1})
+	@IntegrationTestCase.change_settings("Webshop Settings", {"company": ALT_COMPANY_1})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_2})
 	@with_user(TEST_USER)
 	def test_cart_exclude_unavailable_items_from_cart_even_if_it_means_making_it_empty(self):
@@ -329,7 +329,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 		else:
 			self.fail("Failed to retrieve the company from cookies.")
 
-	@change_settings("Webshop Settings", {"company": ALT_COMPANY_2})
+	@IntegrationTestCase.change_settings("Webshop Settings", {"company": ALT_COMPANY_2})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	@with_user(TEST_USER)
 	def test_cart_company_must_be_the_same_as_cookie(self):

@@ -2,9 +2,8 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
-import unittest
-
 import frappe
+from frappe.tests import IntegrationTestCase
 
 from erpnext.controllers.item_variant import create_variant
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
@@ -25,7 +24,7 @@ WEBITEM_PRICE_TESTS = (
 )
 
 
-class TestWebsiteItem(unittest.TestCase):
+class TestWebsiteItem(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		setup_webshop_settings(
@@ -564,4 +563,4 @@ def create_user_and_customer_if_not_exists(email, first_name=None):
 	contact.save()
 
 
-test_dependencies = ["Price List", "Item Price", "Customer", "Contact", "Item"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Price List", "Item Price", "Customer", "Contact", "Item"]

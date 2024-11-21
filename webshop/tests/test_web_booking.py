@@ -1,10 +1,10 @@
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import getdate as D
 
 from webshop.webshop.shopping_cart.booking import get_period_for_date as G
 
 
-class TestGetPeriodForDate(FrappeTestCase):
+class TestGetPeriodForDate(IntegrationTestCase):
 	def test_period_month(self):
 		self.assertEqual(G(D("2021-01-01"), "Month", 1), (D("2021-01-01"), D("2021-01-31")))
 		self.assertEqual(G(D("2021-01-06"), "Month", 2), (D("2021-01-01"), D("2021-02-28")))

@@ -1,17 +1,16 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-import unittest
-
 import frappe
+from frappe.tests import IntegrationTestCase
 
 from webshop.webshop.api import get_product_filter_data
 from webshop.webshop.doctype.website_item.test_website_item import create_regular_web_item
 
-test_dependencies = ["Item", "Item Group"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Item", "Item Group"]
 
 
-class TestItemGroupProductDataEngine(unittest.TestCase):
+class TestItemGroupProductDataEngine(IntegrationTestCase):
 	"Test Products & Sub-Category Querying for Product Listing on Item Group Page."
 
 	def setUp(self):
