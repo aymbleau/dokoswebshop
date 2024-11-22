@@ -9,7 +9,6 @@ from webshop.webshop.shopping_cart.cart import update_cart
 
 if TYPE_CHECKING:
 	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
-	from erpnext.venue.doctype.venue_uom_conversion.venue_uom_conversion import VenueUOMConversion
 
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
@@ -46,7 +45,10 @@ def book_new_slot(
 	all_day = sbool(all_day)
 
 	try:
-		website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
+		if frappe.db.exists("Website Item", web_item):
+			website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
+		else:
+			website_item: "WebsiteItem" = frappe.get_doc("Website Item", {"item_code": web_item})  # type: ignore
 
 		if not website_item.published:
 			frappe.throw(frappe._("Not Published"))
