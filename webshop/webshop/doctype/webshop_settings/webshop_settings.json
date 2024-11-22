@@ -17,6 +17,7 @@
   "show_price",
   "price_display_suffix",
   "price_display_suffix_custom",
+  "login_required_to_view_products",
   "column_break_9",
   "show_stock_availability",
   "show_quantity_in_website",
@@ -430,12 +431,18 @@
    "fieldname": "price_display_suffix_custom",
    "fieldtype": "Data",
    "label": "Custom Price Display Suffix"
+  },
+  {
+   "default": "0",
+   "fieldname": "login_required_to_view_products",
+   "fieldtype": "Check",
+   "label": "Login Required to View Products"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-02-05 13:09:55.609310",
+ "modified": "2024-11-05 13:31:46.657592",
  "modified_by": "Administrator",
  "module": "Webshop",
  "name": "Webshop Settings",

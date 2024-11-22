@@ -243,7 +243,10 @@ class WebsiteItem(WebsiteGenerator):
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
 
-		if self.calendar_display == "Only show calendar to logged in users" and frappe.session.user == "Guest":
+		if (
+			self.calendar_display == "Only show calendar to logged in users"
+			and frappe.session.user == "Guest"
+		):
 			context.hide_booking_calendar = True
 			context.hide_booking_calendar_because_guest = True
 
@@ -537,3 +540,34 @@ def get_recurring_uoms(doctype, txt, searchfield, start, page_len, filters):
 	).run(as_list=True)
 
 	return billing_intervals
+
+
+@frappe.whitelist()
+def has_website_permission_for_website_item(doc, ptype, user, verbose=False):
+	# Check item group permissions for website
+
+	if user == "Administrator":
+		return True
+
+	if frappe.has_permission("Website Item", ptype=ptype, doc=doc, user=user):
+		return True
+
+	if not frappe.db.get_single_value("Webshop Settings", "login_required_to_view_products"):
+		return True
+
+	return False
+
+
+@frappe.whitelist()
+def has_website_permission_for_item_group(doc, ptype, user, verbose=False):
+	# Check item group permissions for website
+	if user == "Administrator":
+		return True
+
+	if frappe.has_permission("Item Group", ptype=ptype, doc=doc, user=user):
+		return True
+
+	if not frappe.db.get_single_value("Webshop Settings", "login_required_to_view_products"):
+		return True
+
+	return False
