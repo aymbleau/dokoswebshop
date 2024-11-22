@@ -75,9 +75,14 @@ export class BookingLongStay {
 									...this.booking_dialog.get_booking_params(),
 									count: this.params.count || 1,
 									start_date: start_date,
+									skip_cart: this.booking_dialog.skip_cart,
 								}
 							);
-							window.location.href = "/cart";
+							if (this.booking_dialog.skip_cart) {
+								window.location.href = "/bookings";
+							} else {
+								window.location.href = "/cart";
+							}
 						} catch (e) {
 							frappe.msgprint({
 								title: __("Error"),
