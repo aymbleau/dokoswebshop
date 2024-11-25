@@ -101,10 +101,12 @@ def book_long_slot(
 	uom: str,
 	count: int = 1,
 	quantity: int = 1,
+	skip_cart: bool = False,
 ):
 	# Clean-up parameters
 	count = cint(count) or 1
 	quantity = cint(quantity) or 1
+	skip_cart = bool(cint(skip_cart))
 
 	start = getdate(start_date)
 	if not start:
@@ -143,6 +145,7 @@ def book_long_slot(
 		count=count,
 		quantity=final_quantity,
 		all_day=1,
+		skip_cart=skip_cart,
 	)
 
 
