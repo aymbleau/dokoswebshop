@@ -38,7 +38,8 @@
 {% for d in doc.items %}
 {% set dataAttributes = {
 "data-item-code": d.item_code,
-"data-item-booking": d.item_booking
+"data-item-booking": d.item_booking,
+"data-event-registration": d.event_registration
 } | xmlattr %}
 <tr data-name="{{ d.name }}">
 	<td style="width: 60%;">
@@ -110,7 +111,7 @@
 				{{ _("Modify") }}
 			</a>
 			{% else %}
-			{% set disabled = 'disabled' if (d.is_free_item or d.is_recurring_item) else '' %}
+			{% set disabled = 'disabled' if (d.is_free_item or d.is_recurring_item or d.event_registration) else '' %}
 			<div class="input-group number-spinner mt-1 mb-4">
 				<button class="input-group-prepend btn btn-md cart-btn" data-dir="dwn" {{ disabled }}>
 					{{ '–' if not d.is_free_item else ''}}

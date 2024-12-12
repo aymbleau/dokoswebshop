@@ -67,11 +67,13 @@ $.extend(shopping_cart, {
 			const $remove_cart_item_btn = $(e.currentTarget);
 			const item_code = $remove_cart_item_btn.data("item-code");
 			const item_booking = $remove_cart_item_btn.data("item-booking");
+			const event_registration = $remove_cart_item_btn.data("event-registration");
 
 			shopping_cart.shopping_cart_update({
 				item_code: item_code,
 				qty: 0,
-				booking: item_booking
+				booking: item_booking,
+				event_registration: event_registration,
 			});
 		});
 	},

@@ -316,6 +316,7 @@ def update_cart(
 	with_items=False,
 	uom=None,
 	booking=None,
+	event_registration=None,
 	recurrence_period=None,
 ):
 	quotation = _get_cart_quotation()
@@ -327,6 +328,7 @@ def update_cart(
 		"with_items": with_items,
 		"uom": uom,
 		"booking": booking,
+		"event_registration": event_registration,
 		"recurrence_period": recurrence_period,
 	}
 
@@ -341,6 +343,8 @@ def update_cart(
 				vals = frappe.db.get_value("Item Booking", booking, ["status", "user"])
 				if vals == ("In cart", frappe.session.user):
 					frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
+		elif event_registration:
+			quotation_items = quotation.get("items", filters={"event_registration": ["!=", event_registration]})
 		else:
 			quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
 			quotation_items += quotation.get(
@@ -357,7 +361,12 @@ def update_cart(
 
 	else:
 		filters = {}
-		_keys = {"item_code": item_code, "uom": uom, "item_booking": booking}
+		_keys = {
+			"item_code": item_code,
+			"uom": uom,
+			"item_booking": booking,
+			"event_registration": event_registration,
+		}
 		for key in _keys:
 			if _keys[key]:
 				filters.update({key: _keys[key]})
