@@ -42,16 +42,12 @@
 			</span>
 			{% endif %}
 
-			<span style="margin-left: auto;">
-				{{ frappe.utils.fmt_money(doc.discount_amount, currency=doc.currency) }}
-			</span>
-		</div>
-
-		{% if doc.coupon_code %}
-		{% set desc = frappe.db.get_value("Coupon Code", doc.coupon_code, "description") %}
-		{% if desc %}
-		<div class="text-muted small">{{ desc }}</div>
-		{% endif %}
+			<table class="table w-100 grand-total mt-6">
+				<tr>
+					<td class="bill-content net-total">{{ _("Grand Total") }}</td>
+					<td class="bill-content net-total text-right">{{ doc.get_formatted("grand_total") }}</td>
+				</tr>
+			</table>
 		{% endif %}
 	</div>
 	{% endif %}
