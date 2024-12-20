@@ -53,7 +53,7 @@ def get_tabs(categories):
 
 def get_category_records(categories: list):
 	categorical_data = {}
-	meta = frappe.get_meta("Website Item", cached=True)
+	website_item_meta = frappe.get_meta("Website Item", cached=True)
 
 	for category in categories:
 		if category == "item_group":
@@ -62,26 +62,20 @@ def get_category_records(categories: list):
 				filters={"show_in_website": 1},
 				fields=["name", "parent_item_group", "is_group", "image", "route"],
 			)
-		elif category == "variant_of":
-			categorical_data[category] = frappe.db.get_all(
-				"Item",
-				filters={"has_variants": 1, "disabled": 0},
-				fields=["name", "image"],
-			)
-		else: # @dokos
-			field_meta = meta.get_field(category)
-			field_type = field_meta.fieldtype
-			doctype = None
+		else:
+			field_type = website_item_meta.get_field(category).fieldtype
+
 			if field_type == "Table MultiSelect":
-				child_doc = field_meta.options
+				child_doc = website_item_meta.get_field(category).options
 				for field in frappe.get_meta(child_doc, cached=True).fields:
 					if field.fieldtype == "Link" and field.reqd:
 						doctype = field.options
-
-			if not doctype:
-				doctype = field_meta.options
+			else:
+				doctype = website_item_meta.get_field(category).options
 
 			fields = ["name"]
+
+			meta = frappe.get_meta(doctype, cached=True)
 			if meta.get_field("image"):
 				fields += ["image"]
 
@@ -92,9 +86,13 @@ def get_category_records(categories: list):
 			elif meta.get_field("custom_show_in_website"):
 				filters = {"custom_show_in_website": 1}
 
-			if filters:
-				categorical_data[category] = frappe.db.get_all(doctype, fields=fields, filters=filters)
-			else:
-				categorical_data[category] = frappe.db.get_all(doctype, fields=fields)
+			try:
+				if filters:
+					categorical_data[category] = frappe.db.get_all(doctype, fields=fields, filters=filters)
+				else:
+					categorical_data[category] = frappe.db.get_all(doctype, fields=fields)
+
+			except BaseException:
+				frappe.throw(_("DocType {} not found").format(doctype))
 
 	return categorical_data
