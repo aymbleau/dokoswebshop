@@ -1,0 +1,26 @@
+{% if allow_checkout_with_shipping %}
+	<a class="btn btn-primary btn-checkout btn-md w-100" href="/checkout">
+		{{ _('Proceed to checkout / shipping') }}
+	</a>
+{% elif allow_checkout_without_shipping %}
+	<a class="btn btn-primary btn-checkout btn-md w-100" href="/checkout">
+		{{ _('Proceed to checkout') }}
+	</a>
+{% elif allow_placing_order %}
+	<button class="btn btn-primary btn-place-order btn-md w-100">
+		<svg class="icon icon-md" style="float: left;">
+			<use href="#icon-milestone"></use>
+		</svg>
+
+		{% if route == "cart" %}
+		{{ _('Validate your selection') }}
+		{% else %}
+		{{ _('Place Order') }}
+		{% endif %}
+	</button>
+	</button>
+{% else %}
+	<button class="btn btn-primary btn-request-for-quotation btn-md w-100" type="button">
+		{{ _('Request for Quote') }}
+	</button>
+{% endif %}
