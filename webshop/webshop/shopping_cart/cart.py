@@ -336,12 +336,11 @@ def update_cart(
 	if qty == 0:
 		if booking:
 			quotation_items = quotation.get("items", filters={"item_booking": ["!=", booking]})
-			was_in_cart = len(quotation.get("items", filters={"item_booking": booking}))
+			was_in_cart = bool(quotation.get("items", filters={"item_booking": booking}))
 			if not was_in_cart:
 				vals = frappe.db.get_value("Item Booking", booking, ["status", "user"])
-				if vals != ("In cart", frappe.session.user):
-					frappe.throw("Cannot remove booking from cart: not selected")  # debug
-			frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
+				if vals == ("In cart", frappe.session.user):
+					frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
 		else:
 			quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
 			quotation_items += quotation.get(
