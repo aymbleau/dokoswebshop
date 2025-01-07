@@ -11,20 +11,20 @@
 			<td class="bill-content net-total text-right">{{ doc.get_formatted("net_total") }}</td>
 		</tr>
 
-		<!-- taxes -->
-		{% for d in doc.taxes %}
-		{% if d.base_tax_amount %}
-		<tr>
-			<td class="bill-label">
-				{{ d.description }}
-			</td>
-			<td class="bill-content text-right">
-				{{ d.get_formatted("base_tax_amount") }}
-			</td>
-		</tr>
-		{% endif %}
-		{% endfor %}
-	</table>
+				<!-- taxes -->
+				{% for d in doc.taxes %}
+					{% if d.tax_amount %}
+						<tr>
+							<td class="bill-label">
+								{{ d.description }}
+							</td>
+							<td class="bill-content text-right">
+								{{ d.get_formatted("tax_amount") }}
+							</td>
+						</tr>
+					{% endif %}
+				{% endfor %}
+			</table>
 
 	{% if doc.discount_amount or doc.coupon_code %}
 	<div class="btn-coupon-code p-2 w-100 text-left">
