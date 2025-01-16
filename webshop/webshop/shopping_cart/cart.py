@@ -344,7 +344,9 @@ def update_cart(
 				if vals == ("In cart", frappe.session.user):
 					frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
 		elif event_registration:
-			quotation_items = quotation.get("items", filters={"event_registration": ["!=", event_registration]})
+			quotation_items = quotation.get(
+				"items", filters={"event_registration": ["!=", event_registration]}
+			)
 		else:
 			quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
 			quotation_items += quotation.get(
