@@ -778,8 +778,11 @@ def get_party(user=None):
 	# if cart_settings.enable_checkout: # @dokos
 	# 	debtors_account = get_debtors_account(cart_settings) # @dokos
 
-	if forced_customer := _handle_multi_customer():  # @dokos
-		party_doctype, party = forced_customer
+	try:
+		if forced_customer := _handle_multi_customer():  # @dokos
+			party_doctype, party = forced_customer
+	except Exception:
+		pass
 
 	if party:
 		doc = frappe.get_doc(party_doctype, party)
@@ -1091,7 +1094,7 @@ def _handle_multi_customer():
 	elif customer := frappe.get_request_header("X-Webshop-Customer", ""):
 		party_doctype, party = ("Customer", customer)
 	elif customer := frappe.form_dict.get("webshop_customer"):
-		party_doctype, party = "Customer", customer
+		party_doctype, party = "Customer", str(customer)
 	elif customer := frappe.request.cookies.get("webshop_customer"):
 		party_doctype, party = "Customer", unquote(customer)
 
