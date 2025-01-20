@@ -78,6 +78,7 @@ $.extend(shopping_cart, {
 					additional_notes: opts.additional_notes !== undefined ? opts.additional_notes : undefined,
 					with_items: opts.with_items || 0,
 					uom: opts.uom,
+					event_registration: opts.event_registration,
 					recurrence_period: opts.recurrence_period
 				},
 				btn: opts.btn,
@@ -313,7 +314,7 @@ $.extend(shopping_cart, {
 		}
 	},
 
-	shopping_cart_update: function ({ item_code, qty, cart_dropdown, additional_notes, uom, booking }) {
+	shopping_cart_update: function ({ item_code, qty, cart_dropdown, additional_notes, uom, booking, event_registration }) {
 		if (frappe.freeze_count) return;
 		frappe.freeze();
 		return shopping_cart.update_cart({
@@ -324,6 +325,7 @@ $.extend(shopping_cart, {
 			btn: this,
 			uom: uom,
 			booking: booking,
+			event_registration: event_registration,
 			callback: function(r) {
 				frappe.unfreeze();
 				shopping_cart._request_callback(r);

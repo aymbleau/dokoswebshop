@@ -176,7 +176,7 @@
 	) %}
 	frappe.ready(() => {
 		erpnext.uom_infos = {{ uom_infos | json }};
-		new erpnext.booking_section({
+		window.cur_booking_section = new erpnext.booking_section({
 			parentId: 'booking-calendar',
 			item: {{ item_code | json }},
 			web_item: {{ doc.name | json }},
