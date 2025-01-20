@@ -62,10 +62,12 @@ def count_item_groups():
 	return groups
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_items(filters=None):
 	if filters:
 		filters = frappe.parse_json(filters)
+	else:
+		filters = {}
 
 	query_filters = [
 		["enable_item_booking", "=", 1],

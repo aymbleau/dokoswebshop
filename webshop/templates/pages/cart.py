@@ -16,16 +16,19 @@ def get_context(context):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_availabilities_for_cart(item, start, end, uom=None):
+def get_availabilities_for_cart(item: str, start, end, uom: str | None = None):
 	# Check that the item is bookable and not hidden to Guest
 	website_item = frappe.db.get_value(
 		"Website Item",
 		{"item_code": item},
 		["published", "enable_item_booking", "calendar_display"],
-		as_dict=1,
+		as_dict=True,
 	)
 	if not (website_item and website_item.published and website_item.enable_item_booking):
 		raise frappe.PermissionError
-	if frappe.session.user == "Guest" and website_item.calendar_display == "Only show calendar to logged in users":
+	if (
+		frappe.session.user == "Guest"
+		and website_item.calendar_display == "Only show calendar to logged in users"
+	):
 		return []
-	return get_availabilities(item, start, end, uom)
+	return get_availabilities(item=item, start=start, end=end, uom=uom)

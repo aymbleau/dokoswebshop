@@ -316,6 +316,7 @@ def update_cart(
 	with_items=False,
 	uom=None,
 	booking=None,
+	event_registration=None,
 	recurrence_period=None,
 ):
 	quotation = _get_cart_quotation()
@@ -327,6 +328,7 @@ def update_cart(
 		"with_items": with_items,
 		"uom": uom,
 		"booking": booking,
+		"event_registration": event_registration,
 		"recurrence_period": recurrence_period,
 	}
 
@@ -336,12 +338,15 @@ def update_cart(
 	if qty == 0:
 		if booking:
 			quotation_items = quotation.get("items", filters={"item_booking": ["!=", booking]})
-			was_in_cart = len(quotation.get("items", filters={"item_booking": booking}))
+			was_in_cart = bool(quotation.get("items", filters={"item_booking": booking}))
 			if not was_in_cart:
 				vals = frappe.db.get_value("Item Booking", booking, ["status", "user"])
-				if vals != ("In cart", frappe.session.user):
-					frappe.throw("Cannot remove booking from cart: not selected")  # debug
-			frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
+				if vals == ("In cart", frappe.session.user):
+					frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
+		elif event_registration:
+			quotation_items = quotation.get(
+				"items", filters={"event_registration": ["!=", event_registration]}
+			)
 		else:
 			quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
 			quotation_items += quotation.get(
@@ -358,7 +363,12 @@ def update_cart(
 
 	else:
 		filters = {}
-		_keys = {"item_code": item_code, "uom": uom, "item_booking": booking}
+		_keys = {
+			"item_code": item_code,
+			"uom": uom,
+			"item_booking": booking,
+			"event_registration": event_registration,
+		}
 		for key in _keys:
 			if _keys[key]:
 				filters.update({key: _keys[key]})
@@ -770,6 +780,12 @@ def get_party(user=None):
 	# if cart_settings.enable_checkout: # @dokos
 	# 	debtors_account = get_debtors_account(cart_settings) # @dokos
 
+	try:
+		if forced_customer := _handle_multi_customer():  # @dokos
+			party_doctype, party = forced_customer
+	except Exception:
+		pass
+
 	if party:
 		doc = frappe.get_doc(party_doctype, party)
 		if doc.doctype in ["Customer", "Supplier"]:
@@ -1067,3 +1083,30 @@ def get_custom_address_fields(cart_settings):
 		fields.append(field)
 
 	return fields
+
+
+def _handle_multi_customer():
+	from urllib.parse import unquote
+
+	party_doctype: str | None = None
+	party: str | None = None
+
+	if frappe.flags.shopping_cart_party:
+		party_doctype, party = frappe.flags.shopping_cart_party
+	elif customer := frappe.get_request_header("X-Webshop-Customer", ""):
+		party_doctype, party = ("Customer", customer)
+	elif customer := frappe.form_dict.get("webshop_customer"):
+		party_doctype, party = "Customer", str(customer)
+	elif customer := frappe.request.cookies.get("webshop_customer"):
+		party_doctype, party = "Customer", unquote(customer)
+
+	if not party_doctype or not party:
+		return None
+
+	if party_doctype == "Customer":
+		frappe.local.cookie_manager.set_cookie("webshop_customer", party)
+
+	if frappe.db.exists(
+		"Portal User", {"parent": party, "parenttype": party_doctype, "user": frappe.session.user}
+	):
+		return (party_doctype, party)
