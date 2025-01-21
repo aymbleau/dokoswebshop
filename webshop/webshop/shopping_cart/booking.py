@@ -5,7 +5,7 @@ import frappe
 from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sbool
 from frappe.utils.data import convert_utc_to_system_timezone, get_datetime
 
-from webshop.webshop.shopping_cart.cart import update_cart
+from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
 if TYPE_CHECKING:
 	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
@@ -61,12 +61,16 @@ def book_new_slot(
 				status = "Confirmed"
 				add_to_cart = False
 
+		party = get_party()
+
 		params = {
 			"doctype": "Item Booking",
 			"item": website_item.item_code,
 			"starts_on": start,
 			"ends_on": end,
 			"user": frappe.session.user,
+			"party_type": party.doctype if party else None,
+			"party_name": party.name if party else None,
 			"status": status,
 			"all_day": all_day,
 			"uom": uom,
