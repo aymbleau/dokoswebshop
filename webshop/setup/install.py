@@ -72,6 +72,25 @@ def remove_ecommerce_settings_doctype():
 
 
 def add_custom_fields():
+	# For translations
+	__ = _("Published In Website")
+	__ = _("Website Settings")
+	__ = _("Make Item Group visible in website")
+	__ = _("Show in Website")
+	__ = _("Route")
+	__ = _("Title")
+	__ = _("HTML / Banner that will show on the top of product list.")
+	__ = _("Description")
+	__ = _("Include Website Items belonging to child Item Groups")
+	__ = _("Include Descendants")
+	__ = _("Weightage", context="Webshop")
+	__ = _("Show this slideshow at the top of the page")
+	__ = _("Slideshow")
+	__ = _("Website Specifications")
+	__ = _("Website Filters")
+	__ = _("Item Fields")
+	__ = _("Attributes")
+
 	custom_fields = {
 		"Item": [
 			{

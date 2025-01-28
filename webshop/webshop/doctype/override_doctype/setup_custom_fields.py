@@ -3,13 +3,14 @@
 
 
 import frappe
+from frappe import _
 
 ## Custom fields for multi company
 def get_custom_fields():
 	def _get_fields(insert_after: str, depends_on: str = None):
-		# hint for translation
-		# frappe._('Show only for selected companies')
-		# frappe._('Multi-venue mode')
+		# For translations
+		__ = _('Show only for selected companies')
+		__ = _('Multi-venue mode')
 
 		return [{
 			'insert_after': insert_after,
