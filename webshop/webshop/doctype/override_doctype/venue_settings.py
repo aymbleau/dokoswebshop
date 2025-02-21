@@ -1,4 +1,3 @@
-from contextlib import contextmanager
 import datetime
 from urllib.parse import unquote
 
@@ -6,23 +5,17 @@ import frappe
 from frappe.model.document import Document
 
 def _get_venue_settings_controller():
-	with venue_settings_import_guard():
+	try:
 		from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
 
-	return VenueSettings
+		return VenueSettings
+	except Exception:
+		return Document
 
 from webshop.webshop.doctype.override_doctype.setup_custom_fields import (  # noqa: E402
 	multicompany_create_custom_fields,
 	multicompany_delete_custom_fields,
 )
-
-@contextmanager
-def venue_settings_import_guard():
-	try:
-		yield
-	except ImportError:
-		return Document
-
 
 class WebshopVenueSettings(_get_venue_settings_controller()):
 	## Hooks
@@ -124,12 +117,12 @@ def multicompany_read_cookie(venue_settings=None):
 	return multicompany_read_and_update_cookie(venue_settings)
 
 
-def multicompany_read_and_update_cookie(venue_settings: VenueSettings | None = None):
+def multicompany_read_and_update_cookie(venue_settings: "VenueSettings" | None = None):
 	cached = frappe.flags.get(MULTICOMPANY_FLAG_NAME, 0)
 	if cached != 0:
 		return cached
 
-	venue_settings: VenueSettings = venue_settings or frappe.get_single("Venue Settings")
+	venue_settings: "VenueSettings" = venue_settings or frappe.get_single("Venue Settings")
 
 	if not venue_settings.enable_multi_companies:
 		multicompany_clear_cookie()  # clear the cookie + set cache
@@ -184,7 +177,7 @@ def update_website_context(context):
 	if not frappe.db.get_single_value("Venue Settings", "enable_multi_companies"):
 		return
 
-	venue_settings: VenueSettings = frappe.get_single("Venue Settings")
+	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")
 
 	if not venue_settings.enable_multi_companies:
 		return
