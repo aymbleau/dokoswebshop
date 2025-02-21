@@ -1,16 +1,30 @@
+from contextlib import contextmanager
 import datetime
 from urllib.parse import unquote
 
 import frappe
-from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+from frappe.model.document import Document
 
-from webshop.webshop.doctype.override_doctype.setup_custom_fields import (
+def _get_venue_settings_controller():
+	with venue_settings_import_guard():
+		from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+
+	return VenueSettings
+
+from webshop.webshop.doctype.override_doctype.setup_custom_fields import (  # noqa: E402
 	multicompany_create_custom_fields,
 	multicompany_delete_custom_fields,
 )
 
+@contextmanager
+def venue_settings_import_guard():
+	try:
+		yield
+	except ImportError:
+		return Document
 
-class WebshopVenueSettings(VenueSettings):
+
+class WebshopVenueSettings(_get_venue_settings_controller()):
 	## Hooks
 	def validate(self):
 		# check that all selected companies are unique in the cart_settings_overrides,
