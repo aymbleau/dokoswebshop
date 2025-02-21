@@ -117,7 +117,7 @@ def multicompany_read_cookie(venue_settings=None):
 	return multicompany_read_and_update_cookie(venue_settings)
 
 
-def multicompany_read_and_update_cookie(venue_settings: "VenueSettings" | None = None):
+def multicompany_read_and_update_cookie(venue_settings: "VenueSettings | None" = None):
 	cached = frappe.flags.get(MULTICOMPANY_FLAG_NAME, 0)
 	if cached != 0:
 		return cached
