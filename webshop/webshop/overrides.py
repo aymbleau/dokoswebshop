@@ -11,6 +11,9 @@ def override_webshop_settings(webshop_settings):
 
 def get_shopping_cart_overrides(company=None):
 	# Check cache
+	if not frappe.db.exists("DocType", "Venue Settings"):
+		return
+
 	cached = frappe.cache.get_value(
 		"venue_settings_enable_multi_companies",
 		generator=lambda: frappe.db.get_single_value("Venue Settings", "enable_multi_companies"),
