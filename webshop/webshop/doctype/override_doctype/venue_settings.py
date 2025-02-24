@@ -174,6 +174,9 @@ def multicompany_clear_cookie():
 
 
 def update_website_context(context):
+	if not frappe.db.exists("DocType", "Venue Settings"):
+		return
+
 	if not frappe.db.get_single_value("Venue Settings", "enable_multi_companies"):
 		return
 
