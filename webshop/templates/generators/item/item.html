@@ -25,10 +25,6 @@
 
 <!-- Additional Info/Reviews, Recommendations -->
 <div class="d-flex additional-product-info">
-	{% if booking_enabled %}
-		{% include "templates/generators/item/item_booking.html" %}
-	{% endif %}
-
 	{% set show_recommended_items = recommended_items and shopping_cart.cart_settings.enable_recommendations %}
 	{% set info_col = 'col-9' if show_recommended_items else 'col-12' %}
 
@@ -87,18 +83,6 @@
 		flex-direction: column;
 	}
 
-	#item-booking {
-		width: 100%;
-		display: flex;
-		opacity: 0;
-		transition: opacity 1.5s;
-	}
-
-	#item-booking.fade {
-		opacity: 1;
-		transition: opacity 1.5s;
-	}
-
 	.formatted-price {
 		padding-top: 15px;
 		white-space: nowrap;
@@ -145,10 +129,6 @@
 	}
 
 	@media (max-width: 768px) {
-		#item-booking {
-			display: inline-block;
-		}
-
 		.sidebar-card {
 			display: flex;
 		}
@@ -168,27 +148,6 @@
 		const $btn = $(e.currentTarget);
 		webshop.webshop.wishlist.wishlist_action($btn);
 	});
-
-	{% if booking_enabled %}
-	{% set default_booking_uom = (
-		(shopping_cart.product_info and (shopping_cart.product_info.sales_uom or shopping_cart.product_info.uom))
-		or (enabled_booking_uom and enabled_booking_uom[0].uom)
-	) %}
-	frappe.ready(() => {
-		erpnext.uom_infos = {{ uom_infos | json }};
-		window.cur_booking_section = new erpnext.booking_section({
-			parentId: 'booking-calendar',
-			item: {{ item_code | json }},
-			web_item: {{ doc.name | json }},
-			uom: "{{ default_booking_uom }}",
-			date: "{{ calendar_date or '' }}",
-			skip_cart: {{ 1 if skip_cart else 0 }},
-			can_cancel: {{ 1 if booking_can_cancel else 0 }},
-			cancellation_delay: {{ booking_cancellation_delay or 0 }},
-			read_only: {{ 0 if shopping_cart.cart_settings.enabled else 1 }},
-		})
-	})
-	{% endif %}
 </script>
 {% endblock %}
 
@@ -197,6 +156,4 @@
 {{ super() }}
 {{ include_script("dialog.bundle.js") }}
 {{ include_script("controls.bundle.js") }}
-{{ include_script("portal-calendar.bundle.js") }}
-{{ include_script("webshop-booking.bundle.js") }}
 {% endblock %}

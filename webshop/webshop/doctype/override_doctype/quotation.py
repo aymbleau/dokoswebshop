@@ -9,7 +9,7 @@ class WebshopQuotation(Quotation):
 		super(WebshopQuotation, self).validate()
 
 	def validate_multicompany_items(self):
-		if self.order_type != "Shopping Cart":
+		if self.order_type != "Shopping Cart" or not frappe.db.exists("DocType", "Venue Settings"):
 			return
 
 		venue_settings = frappe.get_cached_doc("Venue Settings")

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, List, Union
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
-	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -59,9 +59,6 @@ class WebsiteItem(WebsiteGenerator):
 		self.make_thumbnail()
 		self.publish_unpublish_desk_item(publish=True)
 
-		if self.enable_item_booking:
-			self.validate_enabled_booking_uom()
-
 		if not self.get("__islocal"):
 			wig = frappe.qb.DocType("Website Item Group")
 			query = (
@@ -96,11 +93,6 @@ class WebsiteItem(WebsiteGenerator):
 		if frappe.db.get_value("Item", self.item_code, "published_in_website") and publish:
 			return  # if already published don't publish again
 		frappe.db.set_value("Item", self.item_code, "published_in_website", publish)
-
-	def validate_enabled_booking_uom(self):
-		sales_uom = frappe.db.get_value("Item", self.item_code, "sales_uom")
-		if sales_uom and sales_uom not in [u.uom for u in self.enabled_booking_uom]:
-			self.append("enabled_booking_uom", {"uom": sales_uom})
 
 	def make_route(self):
 		"""Called from set_route in WebsiteGenerator."""
@@ -232,7 +224,6 @@ class WebsiteItem(WebsiteGenerator):
 		if self.slideshow:
 			context.update(get_slideshow(self))
 
-		context.booking_enabled = bool(self.enable_item_booking and self.enabled_booking_uom)
 		context.skip_cart = self.can_skip_cart()
 		if context.booking_enabled:
 			venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
