@@ -46,7 +46,7 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 	item_info = frappe.db.get_value(
 		"Item",
 		item_code,
-		("stock_uom", "sales_uom", "enable_item_booking", "is_recurring_item"),
+		("stock_uom", "sales_uom"),
 		as_dict=True,
 	)
 
@@ -69,9 +69,6 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 				party=party
 			)
 
-			if item_info.enable_item_booking:
-				credits_per_uom[base_uom] = get_credits_per_item_and_uom(item_code, base_uom)
-
 			for uom in enabled_uoms:
 				price_per_uom[uom] = (
 					get_price(
@@ -84,9 +81,6 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 					)
 					or {}
 				)
-
-				if item_info.enable_item_booking:
-					credits_per_uom[uom] = get_credits_per_item_and_uom(item_code, uom)
 
 	stock_status = None
 
@@ -182,24 +176,3 @@ def set_product_info_for_website(item):
 			item["price_stock_uom"] = ""
 			item["price_sales_uom"] = ""
 
-
-def get_credits_per_item_and_uom(item, uom):
-	from erpnext.venue.doctype.booking_credit.booking_credit import get_booking_credits_by_item
-
-	if balance := get_booking_credits_by_item(item, uom):
-		bct = frappe.qb.DocType("Booking Credit Type")
-		bctc = frappe.qb.DocType("Booking Credit Type Conversions")
-		result = (
-			frappe.qb.from_(bct)
-			.inner_join(bctc)
-			.on(bct.name == bctc.parent)
-			.select(bctc.credits)
-			.where(bct.disabled == 0)
-			.where(bctc.uom == uom)
-			.where(bctc.item == item)
-		).run(as_dict=True)
-
-		if result and cint(result[0].credits) <= cint(balance):
-			return result[0].credits
-
-	return 0.0

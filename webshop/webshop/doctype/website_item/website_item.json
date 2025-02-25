@@ -13,8 +13,6 @@
   "has_variants",
   "variant_of",
   "published",
-  "enable_item_booking",
-  "is_recurring_item",
   "no_add_to_cart",
   "hide_price",
   "column_break_3",
@@ -25,11 +23,6 @@
   "column_break_11",
   "description",
   "brand",
-  "item_booking_section",
-  "enabled_booking_uom",
-  "calendar_display",
-  "recurrence_periods_section",
-  "enabled_recurrence_periods",
   "display_section",
   "website_image",
   "website_image_alt",
@@ -335,7 +328,6 @@
    "options": "Recommended Items"
   },
   {
-   "depends_on": "eval:!doc.enable_item_booking",
    "fieldname": "stock_information_section",
    "fieldtype": "Section Break",
    "label": "Stock Information"
@@ -352,27 +344,6 @@
    "label": "On Backorder"
   },
   {
-   "depends_on": "eval:doc.enable_item_booking",
-   "fieldname": "item_booking_section",
-   "fieldtype": "Section Break",
-   "label": "Item Booking"
-  },
-  {
-   "fieldname": "enabled_booking_uom",
-   "fieldtype": "Table MultiSelect",
-   "label": "Booking Unit of Measures",
-   "options": "Item Booking UOM"
-  },
-  {
-   "default": "0",
-   "depends_on": "eval:doc.enable_item_booking",
-   "fetch_from": "item_code.enable_item_booking",
-   "fieldname": "enable_item_booking",
-   "fieldtype": "Check",
-   "label": "Item Booking Enabled",
-   "read_only": 1
-  },
-  {
    "default": "0",
    "fieldname": "no_add_to_cart",
    "fieldtype": "Check",
@@ -380,36 +351,9 @@
   },
   {
    "default": "0",
-   "depends_on": "eval:doc.is_recurring_item",
-   "fetch_from": "item_code.is_recurring_item",
-   "fieldname": "is_recurring_item",
-   "fieldtype": "Check",
-   "label": "Creates a subscription",
-   "read_only": 1
-  },
-  {
-   "fieldname": "recurrence_periods_section",
-   "fieldtype": "Section Break",
-   "label": "Recurrence Periods"
-  },
-  {
-   "fieldname": "enabled_recurrence_periods",
-   "fieldtype": "Table MultiSelect",
-   "label": "Enabled Recurrence Periods",
-   "options": "Item Recurrence Periods"
-  },
-  {
-   "default": "0",
    "fieldname": "hide_price",
    "fieldtype": "Check",
    "label": "Hide Price"
-  },
-  {
-   "default": "Show calendar",
-   "fieldname": "calendar_display",
-   "fieldtype": "Select",
-   "label": "Calendar Display",
-   "options": "Show calendar\nOnly show calendar to logged in users\nDo not show calendar"
   }
  ],
  "has_web_view": 1,
@@ -417,7 +361,7 @@
  "index_web_pages_for_search": 1,
  "links": [],
  "make_attachments_public": 1,
- "modified": "2024-11-05 13:41:45.347700",
+ "modified": "2025-02-24 13:41:45.347700",
  "modified_by": "Administrator",
  "module": "Webshop",
  "name": "Website Item",

@@ -4,7 +4,7 @@
 no_cache = 1
 
 import frappe
-from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
+from bookings.bookings.doctype.item_booking.item_booking import get_availabilities
 
 from webshop.webshop.shopping_cart.cart import get_cart_quotation
 

@@ -42,9 +42,7 @@ class ProductQuery:
 			"website_warehouse",
 			"ranking",
 			"on_backorder",
-			"enable_item_booking",
 			"no_add_to_cart",
-			"is_recurring_item",
 		]
 
 	def query(self, attributes=None, fields=None, search_term=None, start=0, item_group=None):
@@ -226,6 +224,9 @@ class ProductQuery:
 
 	def build_multicompany_filters(self):
 		"""Add filters for multi company."""
+		if not frappe.db.exists("DocType", "Venue Settings"):
+			return
+
 		venue_settings = frappe.get_cached_doc("Venue Settings")
 		if f := venue_settings.multicompany_get_item_filter():
 			self.filters.append(f)

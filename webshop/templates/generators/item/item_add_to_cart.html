@@ -3,16 +3,6 @@
 {% set cart_settings = shopping_cart.cart_settings %}
 {% set product_info = shopping_cart.product_info %}
 
-{%- if doc.is_recurring_item and ("price_per_recurrence" in product_info) -%}
-	{%- if doc.enabled_recurrence_periods -%}
-		{%- set default_recurrence = doc.enabled_recurrence_periods[0].recurrence_period -%}
-	{%- else -%}
-		{%- set default_recurrence = product_info["price_per_recurrence"].keys() | first -%}
-	{%- endif -%}
-	{%- set default_recurrence = default_recurrence or None -%}{# cast Jinja errors to None #}
-	{%- set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, None) if default_recurrence else None -%}
-{%- endif -%}
-
 {% from "webshop/templates/includes/macros.html" import show_price_display_suffix with context %}
 
 <div class="item-cart row mt-2" data-variant-item-code="{{ item_code }}">
@@ -21,16 +11,6 @@
 		{% if cart_settings.show_price and product_info.price and not doc.hide_price %}
 			{% set price_info = product_info.price %}
 			<span class="sr-only">{{ _("Price") }}</span>
-			{% if doc.enable_item_booking %}
-			<div class="product-price">
-				<div class="product-price-info">{{ price_info.formatted_price_sales_uom }} {{ show_price_display_suffix() }} / {{ _(product_info.sales_uom) }}</div>
-				{% include "templates/generators/item/item_credit_chips.html" %}
-			</div>
-			{% elif recurrence_info %}
-			<div class="product-recurrence-price">
-				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} {{ show_price_display_suffix() }} / {{ _(recurrence_info["uom"]) }}</div>
-			</div>
-			{% else %}
 			<div class="product-price" itemprop="offers" itemscope itemtype="https://schema.org/AggregateOffer">
 				<!-- Final Price -->
 				<span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
@@ -53,12 +33,8 @@
 					({{ price_info.formatted_price }} {{ show_price_display_suffix() }} / {{ product_info.uom }})
 				</small>
 			</div>
-			{% endif %}
-		{% elif not hide_booking_calendar %}
-			<div class="uom-information">{{ _("UOM") }} : {{ _(product_info.uom) }}</div>
-		{% endif %}
 
-		{% if cart_settings.show_stock_availability and not doc.enable_item_booking and not doc.is_recurring_item %}
+		{% if cart_settings.show_stock_availability %}
 		<div class="mt-2">
 			{% if product_info.get("on_backorder") %}
 				<span class="no-stock out-of-stock" style="color: var(--primary-color);">
@@ -76,39 +52,6 @@
 					{% endif %}
 				</span>
 			{% endif %}
-		</div>
-		{% endif %}
-
-		{% if doc.enable_item_booking and doc.enabled_booking_uom and not hide_booking_calendar %}
-		<div class="mt-2" role="group">
-			<span class="sr-only">
-				{{ _("Units of Measure") }}
-			</span>
-			{% for uom in ((doc.enabled_booking_uom or []) | map(attribute="uom") | unique) %}
-				<button role="menuitem" type="button" class="btn btn-secondary btn-change-uom mr-2" data-uom="{{ uom |e }}">
-					<svg alt="" class="icon icon-xs mr-2">
-						<use href="#icon-filter"></use>
-					</svg>
-					{{ _(uom) |e }}
-				</button>
-			{% endfor %}
-		</div>
-		{% elif doc.is_recurring_item %}
-		<div class="mt-2">
-			{% for recurrence_period in doc.enabled_recurrence_periods %}
-				<button
-					data-recurrence-period="{{recurrence_period.recurrence_period}}"
-					class="btn btn-secondary btn-change-recurrence-period mr-2"
-					{% if recurrence_period.recurrence_period == doc.enabled_recurrence_periods[0].recurrence_period %}disabled{% endif %}
-				>
-					<span class="mr-2">
-						<svg class="icon icon-xs">
-							<use href="#icon-filter"></use>
-						</svg>
-					</span>
-					{{ _(recurrence_period.recurrence_period) }}
-				</button>
-			{% endfor %}
 		</div>
 		{% endif %}
 
@@ -154,11 +97,11 @@
 			<div class="mb-4 d-flex">
 				<!-- Add to Cart -->
 				{% if product_info.price and (cart_settings.allow_items_not_in_stock or product_info.in_stock != false) %}
-					<a href="/cart" class="btn btn-view-in-cart mr-2 font-md btn-primary {% if not doc.enable_item_booking %}hidden{% endif %}"
+					<a href="/cart" class="btn btn-view-in-cart mr-2 font-md btn-primary hidden"
 						role="button">
 						{{ _("View in Cart") if cart_settings.enable_checkout else _("View in Quote") }}
 					</a>
-					{% if not doc.enable_item_booking and not doc.no_add_to_cart %}
+					{% if not doc.no_add_to_cart %}
 					<button
 						data-item-code="{{item_code}}"
 						data-item-qty=1
@@ -242,70 +185,6 @@
 			})
 
 		});
-
-		{% if doc.enable_item_booking %}
-		$('.page_content').on('click', '.btn-change-uom', (e) => {
-			// Bind action on add to cart button
-			const $btn = $(e.currentTarget);
-			const uom = $btn.data('uom');
-			const uom_price = {{ product_info.price_per_uom | json }};
-			const uom_credits = {{ product_info.credits_per_uom | json }};
-
-			let price_content = {{ _("Price Not Available") | json }};
-			{% if not doc.hide_price %}
-			if (Object.keys(uom_price).length && uom_price[uom].formatted_price_sales_uom) {
-				price_content = `${uom_price[uom].formatted_price_sales_uom} {{ show_price_display_suffix() }} / ${__(uom)}`
-			}
-			{% endif %}
-
-			$('.page_content').find('.product-price-info').html(price_content)
-			$('.page_content').find('.uom-information').html(`${__("UOM")} : ${uom}`)
-			$('.page_content').find('.btn-add-to-cart').data('item-uom', uom)
-
-			let hasCredits = false;
-			for (const btn of document.querySelectorAll('.page_content .product-credits-info')) {
-				if (btn.dataset.credit == uom && uom_credits?.[uom] != null && uom_credits[uom] > 0) {
-					btn.classList.remove("hidden");
-					hasCredits = true;
-				} else {
-					btn.classList.add("hidden");
-				}
-			}
-			if (hasCredits) {
-				$('.page_content').find('.credit-chip').removeClass("hidden")
-			} else {
-				$('.page_content').find('.credit-chip').addClass("hidden")
-			}
-
-			const button = $btn.get(0);
-			erpnext.booking_section_update?.trigger("update_calendar", { uom, button });
-		});
-		{% endif %}
-
-
-		{% if doc.is_recurring_item %}
-		$('.page_content').on('click', '.btn-change-recurrence-period', (e) => {
-			// Bind action on add to cart button
-			const $btn = $(e.currentTarget);
-			$('.page_content').find('.btn-change-recurrence-period').each(function() {
-				$(this).attr('disabled', false);
-			});
-			$btn.prop('disabled', true);
-			const recurrence_period = $btn.data('recurrence-period');
-			const recurrence_prices = {{ product_info.price_per_recurrence }};
-
-			let price_content = __("Price Not Available");
-			if (Object.keys(recurrence_prices).length && recurrence_prices[recurrence_period].formatted_price_sales_uom) {
-				price_content = `${recurrence_prices[recurrence_period].formatted_price_sales_uom} / ${__(recurrence_prices[recurrence_period].uom)}`
-			}
-
-			const addToCartBtn = $('.page_content').find('.btn-add-to-cart')
-			addToCartBtn.data('item-uom', recurrence_prices[recurrence_period].uom)
-			addToCartBtn.data('item-qty', recurrence_prices[recurrence_period].qty)
-			addToCartBtn.data('recurrence-period', recurrence_period)
-			$('.page_content').find('.product-recurrence-info').html(price_content)
-		});
-		{% endif %}
 	});
 
 

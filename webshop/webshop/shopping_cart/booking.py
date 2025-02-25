@@ -8,7 +8,7 @@ from frappe.utils.data import convert_utc_to_system_timezone, get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
 if TYPE_CHECKING:
-	from erpnext.venue.doctype.venue_settings.venue_settings import VenueSettings
+	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
 
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 

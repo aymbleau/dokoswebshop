@@ -76,8 +76,8 @@ def get_cart_quotation(doc=None):
 
 	if route == "cart":
 		if any(item.is_free_item and item.item_booking for item in doc.items):
-			from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
-			from erpnext.venue.utils import get_customer
+			from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+			from bookings.bookings.utils.customer import get_customer
 
 			context["credits_balance"] = get_balance(get_customer())
 

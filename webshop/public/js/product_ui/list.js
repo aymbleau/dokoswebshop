@@ -186,7 +186,7 @@ webshop.ProductList = class {
 				<div id="${item.name}" class="btn
 					btn-sm btn-primary btn-add-to-cart-list mb-0
 					${
-						item.in_cart || item.enable_item_booking || item.is_recurring_item
+						item.in_cart
 							? "hidden"
 							: ""
 					}"
@@ -221,9 +221,7 @@ webshop.ProductList = class {
 						btn-sm btn-primary
 						ml-4 mb-0 mt-0
 						${
-							item.in_cart ||
-							!item.enable_item_booking ||
-							item.is_recurring_item
+							item.in_cart
 								? "hidden"
 								: ""
 						}"

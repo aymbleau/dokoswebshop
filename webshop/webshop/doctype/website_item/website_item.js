@@ -8,7 +8,7 @@ frappe.ui.form.on('Website Item', {
 
 		frm.set_query("enabled_booking_uom", () => {
 			return {
-				query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms",
+				query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms",
 			};
 		});
 
