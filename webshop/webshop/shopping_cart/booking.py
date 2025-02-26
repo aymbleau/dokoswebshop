@@ -2,6 +2,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
 import frappe
+from frappe import _
 from frappe.utils import add_to_date, cint, get_start_of_week_index, getdate, sbool
 from frappe.utils.data import convert_utc_to_system_timezone, get_datetime
 
@@ -52,6 +53,8 @@ def book_new_slot(
 
 		if not website_item.published:
 			frappe.throw(frappe._("Not Published"))
+
+		check_badges(website_item.name)
 
 		status = "In cart"
 		if skip_cart:
@@ -205,3 +208,16 @@ def get_period_for_date(date, period: Literal["Day", "Week", "Month", "Year"], c
 		raise ValueError("Invalid period")
 
 	return period_start, period_end
+
+
+def check_badges(website_item):
+	resource = frappe.get_cached_doc("Booking Resource", dict(website_item=website_item))
+	if resource_badges := [b.badge_type for b in resource.badges]:
+		user_badges = frappe.get_all("Booking Badge", filters={
+			"user": frappe.session.user,
+			"status": "Active",
+			"docstatus": 1
+		}, pluck="badge_type", distinct=True)
+
+		if diff := list(set(resource_badges) - set(user_badges)):
+			frappe.throw(_("In order to book this resource you need the following badges: {0}").format(" ,".join(diff)))
