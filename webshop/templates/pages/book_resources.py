@@ -92,7 +92,7 @@ def get_items(filters=None):
 		end_date = add_days(end_date, 1)
 		for item in items:
 			try:
-				item.availabilities = get_availabilities(item.item_code, start_date, end_date)
+				item.availabilities = get_availabilities(item.item_code, start_date, end_date, limit=1)
 			except frappe.ValidationError:
 				frappe.clear_last_message()
 				item.availabilities = []
