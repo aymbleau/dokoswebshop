@@ -84,44 +84,6 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False):
 		"credits_per_uom": credits_per_uom,
 	}
 
-	if cart_settings.show_price and item_info.is_recurring_item:
-		if not is_guest or not cart_settings.hide_price_for_guest:
-			website_item = frappe.get_cached_doc("Website Item", {"item_code": item_code})
-			product_info["price_per_recurrence"] = {}
-			for idx, recurrence in enumerate(website_item.enabled_recurrence_periods or []):
-				recurrence_data = frappe.get_cached_value(
-					"Recurrence Period",
-					recurrence.recurrence_period,
-					["billing_interval", "billing_interval_count"],
-					as_dict=True,
-				)
-				recurrence_price = get_price(
-					item_code,
-					selling_price_list,
-					cart_settings.default_customer_group,
-					cart_settings.company,
-					uom=recurrence_data.billing_interval,
-					qty=recurrence_data.billing_interval_count,
-					party=party
-				)
-				if recurrence_price is None:
-					frappe.log_error(
-						frappe._("Price not found for item {0} in price list {1} for {2} {3}").format(
-							repr(item_code),
-							repr(selling_price_list),
-							repr(recurrence_data.billing_interval_count),
-							repr(recurrence_data.billing_interval),
-						)
-					)
-					continue
-
-				recurrence_price["qty"] = recurrence_data.billing_interval_count
-
-				product_info["price_per_recurrence"][recurrence.recurrence_period] = recurrence_price
-
-				if idx == 0:
-					product_info["price"] = recurrence_price
-
 	if stock_status:
 		if stock_status.on_backorder:
 			product_info["on_backorder"] = True
