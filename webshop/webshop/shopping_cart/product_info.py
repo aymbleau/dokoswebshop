@@ -22,11 +22,8 @@ from webshop.webshop.utils.product import (
 
 
 @frappe.whitelist(allow_guest=True)
-def get_product_info_for_website(item_code, skip_quotation_creation=False, enabled_uoms=None):
+def get_product_info_for_website(item_code, skip_quotation_creation=False):
 	"""get product price / stock info for website"""
-
-	if not enabled_uoms:
-		enabled_uoms = []
 
 	cart_settings = get_shopping_cart_settings()
 	if not cart_settings.enabled:
@@ -68,19 +65,6 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 				uom=(base_uom),
 				party=party
 			)
-
-			for uom in enabled_uoms:
-				price_per_uom[uom] = (
-					get_price(
-						item_code,
-						selling_price_list,
-						cart_settings.default_customer_group,
-						cart_settings.company,
-						uom=uom,
-						party=party
-					)
-					or {}
-				)
 
 	stock_status = None
 
