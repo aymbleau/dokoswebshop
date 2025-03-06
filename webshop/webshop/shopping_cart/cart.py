@@ -282,9 +282,16 @@ def place_order(quotation_name=None):
 				if item.qty > item_stock.stock_qty:
 					throw(_("Only {0} in Stock for item {1}").format(item_stock.stock_qty, item.item_code))
 
-	sales_order.flags.ignore_permissions = True
-	sales_order.insert()
-	sales_order.submit()
+	try:
+		sales_order.flags.ignore_permissions = True
+		sales_order.insert()
+		sales_order.submit()
+	except Exception:
+		frappe.clear_last_message()
+		frappe.db.rollback()
+		sales_order.log_error()
+		frappe.throw(_("An error prevented the submission of your order. Please contact us with reference {0}.").format(sales_order.name))
+
 
 	if hasattr(frappe.local, "cookie_manager"):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
