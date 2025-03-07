@@ -290,8 +290,11 @@ def place_order(quotation_name=None):
 		frappe.clear_last_message()
 		frappe.db.rollback()
 		sales_order.log_error()
-		frappe.throw(_("An error prevented the submission of your order. Please contact us with reference {0}.").format(sales_order.name))
-
+		frappe.throw(
+			_(
+				"An error prevented the submission of your order. Please contact us with reference {0}."
+			).format(sales_order.name)
+		)
 
 	if hasattr(frappe.local, "cookie_manager"):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
@@ -835,6 +838,11 @@ def get_party(user=None):
 			contact.save(ignore_permissions=True)
 
 		return customer
+	else:
+		customer = frappe.db.get_value("Portal User", {"user": user}, ["parent"])
+
+		if frappe.db.exists("Customer", customer):
+			return frappe.get_doc("Customer", customer)
 
 
 def get_debtors_account(cart_settings):
