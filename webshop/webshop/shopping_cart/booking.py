@@ -211,6 +211,12 @@ def get_period_for_date(date, period: Literal["Day", "Week", "Month", "Year"], c
 
 
 def check_badges(website_item):
+	if not frappe.db.exists("DocType", "Booking Resource"):
+		return
+
+	if not frappe.db.exists("Booking Resource", dict(website_item=website_item)):
+		return
+
 	resource = frappe.get_cached_doc("Booking Resource", dict(website_item=website_item))
 	if resource_badges := [b.badge_type for b in resource.badges]:
 		user_badges = frappe.get_all("Booking Badge", filters={
