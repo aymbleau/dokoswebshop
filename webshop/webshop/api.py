@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
@@ -8,10 +7,11 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from webshop.webshop.doctype.override_doctype.item_group import get_child_groups_for_website
 from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
 from webshop.webshop.product_data_engine.query import ProductQuery
-from webshop.webshop.doctype.override_doctype.item_group import get_child_groups_for_website
 from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
 
 @frappe.whitelist(allow_guest=True)
 def get_product_filter_data(query_args=None):
@@ -30,7 +30,8 @@ def get_product_filter_data(query_args=None):
 	if isinstance(query_args, str):
 		query_args = json.loads(query_args)
 
-	query_args = frappe._dict(query_args)
+	query_args = frappe._dict(query_args or {})
+
 	if query_args:
 		search = query_args.get("search")
 		field_filters = query_args.get("field_filters", {})
