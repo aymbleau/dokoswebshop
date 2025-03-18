@@ -3,7 +3,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 def execute():
-	if not frappe.db.table_exists("Homepage"):
+	if not frappe.db.exists("DocType", "Homepage"):
 		return
 	if not frappe.db.exists("Custom Field", {"fieldname": "products", "dt": "Homepage"}):
 		custom_fields = {
