@@ -63,6 +63,7 @@ def book_new_slot(
 				# ...and is allowed to.
 				status = "Confirmed"
 				add_to_cart = False
+				with_credits = False  # Don't deduct credits if free
 
 		party = get_party()
 
