@@ -25,3 +25,13 @@ def execute(doc, method=None):
 				),
 				title=_("Unpublished Item"),
 			)
+
+	add_terms_and_conditions(doc)
+
+
+def add_terms_and_conditions(quotation, method=None):
+	"""
+	Terms and conditions can be dynamic templates and should rewritten everytime
+	"""
+	if quotation.tc_name:
+		quotation.terms = get_terms_and_conditions(quotation.tc_name, quotation.as_dict())
