@@ -12,6 +12,7 @@ class DataValidationError(frappe.ValidationError):
 
 class WebshopItem(Item):
 	def on_update(self):
+		super().on_update()
 		invalidate_cache_for_item(self)
 		super().on_update()
 
