@@ -136,7 +136,7 @@ webshop.ProductGrid = class {
 					<s>${item.formatted_mrp ? item.formatted_mrp.replace(/ +/g, "") : ""}</s>
 				</small>
 				<small class="ml-1 product-info-green">
-					${item.discount} OFF
+					${item.discount} ${__("OFF")}
 				</small>
 			`;
 		}
@@ -185,11 +185,7 @@ webshop.ProductGrid = class {
 			return `
 				<div id="${item.name}" class="btn
 					btn-sm btn-primary btn-add-to-cart-list
-					w-100 mt-2 ${
-						item.in_cart
-							? "hidden"
-							: ""
-					}"
+					w-100 mt-2 ${item.in_cart ? "hidden" : ""}"
 					data-item-code="${item.item_code}">
 					<span class="mr-2">
 						<svg class="icon icon-md">
@@ -206,26 +202,6 @@ webshop.ProductGrid = class {
 						${item.in_cart ? "" : "hidden"}"
 						data-item-code="${item.item_code}">
 						${settings.enable_checkout ? __("Go to Cart") : __("Go to Quote")}
-					</div>
-				</a>
-
-				<a href="${item.route}">
-					<div id="${item.name}" class="btn
-						btn-sm btn-primary
-						mb-0 mt-0 w-100
-						${
-							item.in_cart
-								? "hidden"
-								: ""
-						}"
-						data-item-code="${item.item_code}"
-						style="padding: 0.25rem 1rem; min-width: 135px;">
-						<span class="mr-2">
-							<svg class="icon icon-md">
-								<use href="#icon-assets"></use>
-							</svg>
-						</span>
-						${__("Select a slot")}
 					</div>
 				</a>
 			`;
