@@ -185,11 +185,7 @@ webshop.ProductList = class {
 			return `
 				<div id="${item.name}" class="btn
 					btn-sm btn-primary btn-add-to-cart-list mb-0
-					${
-						item.in_cart
-							? "hidden"
-							: ""
-					}"
+					${item.in_cart ? "hidden" : ""}"
 					data-item-code="${item.item_code}"
 					style="margin-top: 0px !important; max-height: 30px; float: right;
 						padding: 0.25rem 1rem; min-width: 135px;">
@@ -220,11 +216,7 @@ webshop.ProductList = class {
 					<div id="${item.name}" class="btn
 						btn-sm btn-primary
 						ml-4 mb-0 mt-0
-						${
-							item.in_cart
-								? "hidden"
-								: ""
-						}"
+						${item.in_cart ? "hidden" : ""}"
 						data-item-code="${item.item_code}"
 						style="padding: 0.25rem 1rem; min-width: 135px;">
 						<span class="mr-2">
