@@ -234,15 +234,15 @@ class WebsiteItem(WebsiteGenerator):
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
 
-		if (
-			self.calendar_display == "Only show calendar to logged in users"
-			and frappe.session.user == "Guest"
-		):
-			context.hide_booking_calendar = True
-			context.hide_booking_calendar_because_guest = True
+		# if (
+		# 	self.calendar_display == "Only show calendar to logged in users"
+		# 	and frappe.session.user == "Guest"
+		# ):
+		# 	context.hide_booking_calendar = True
+		# 	context.hide_booking_calendar_because_guest = True
 
-		if self.calendar_display == "Do not show calendar":
-			context.hide_booking_calendar = True
+		# if self.calendar_display == "Do not show calendar":
+		# 	context.hide_booking_calendar = True
 
 		settings = context.shopping_cart.cart_settings
 
