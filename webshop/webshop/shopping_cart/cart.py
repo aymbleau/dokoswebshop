@@ -1007,6 +1007,7 @@ def apply_coupon_code(applied_code, applied_referral_sales_partner):
 
 	validate_coupon_code(coupon_name)
 	quotation = _get_cart_quotation()
+	quotation.ignore_pricing_rule = 0
 	quotation.coupon_code = coupon_name
 	quotation.flags.ignore_permissions = True
 	quotation.save()
@@ -1024,104 +1025,19 @@ def apply_coupon_code(applied_code, applied_referral_sales_partner):
 	return quotation
 
 
-def get_estimates_for_shipping(quotation, shipping_rules: list[str]):
-	"""Returns shipping estimates for given shipping rules"""
+@frappe.whitelist(allow_guest=True)
+def remove_coupon_code():
+	quotation = _get_cart_quotation()
+	quotation.coupon_code = ""
+	quotation.referral_sales_partner = ""
+	quotation.flags.ignore_permissions = True
 
-	from frappe.utils.data import fmt_money
+	# reset discount amount if coupon code is removed (on desk it is done in client side)
+	# as we are enabling ignore_pricing_rule, so we also need to manually reset discount percentage
+	quotation.discount_amount = 0
+	quotation.additional_discount_percentage = 0
+	quotation.ignore_pricing_rule = 1
 
-	estimates = {}
+	quotation.save()
 
-	for shipping_rule in shipping_rules:
-		shipping_amount = shipping_rule.get_shipping_amount(quotation)
-
-		if shipping_amount == "not applicable":
-			shipping_amount = "not applicable"
-		elif shipping_amount == 0:
-			shipping_amount = _("Free")
-		elif isinstance(shipping_amount, (int, float)):
-			shipping_amount = fmt_money(flt(shipping_amount), currency=quotation.currency)
-		else:
-			shipping_amount = None
-
-		estimates[shipping_rule.name] = shipping_amount
-
-	return estimates
-
-
-def validate_shipping_rule(quotation, cart_settings=None, throw_exception=True) -> bool:
-	shipping_rules = get_shipping_rules(quotation)
-
-	if shipping_rules or quotation.shipping_rule:
-		if not quotation.shipping_rule:
-			if throw_exception:
-				frappe.throw(_("Please select a shipping method"))
-			return False
-
-		shipping_rules_names = {shipping_rule.name for shipping_rule in shipping_rules}
-		if not shipping_rules or quotation.shipping_rule not in shipping_rules_names:
-			if throw_exception:
-				apply_shipping_rule(None)
-				frappe.db.commit()
-				frappe.throw(_("The shipping method is no longer applicable"))
-			return False
-
-	return True
-
-
-@frappe.whitelist()
-def rerender_cart():
-	return render_quotation()
-
-
-@frappe.whitelist()
-def get_custom_address_fields(cart_settings):
-	"""Returns custom fields for the address form"""
-
-	if not cart_settings.custom_address_form:
-		return []
-
-	fields = []
-	for field in cart_settings.custom_address_form:
-		if field.fieldtype == "Link":
-			field.fieldtype = "Autocomplete"
-			title_field = frappe.db.get_value("DocType", "Country", "title_field", cache=True)
-			search = ["name as value", f"{title_field} as label"] if title_field else ["name as value"]
-			field.options = []
-			for d in frappe.get_list("Country", fields=search):
-				if title_field:
-					field.options.append({"value": d.value, "label": d.label})
-				else:
-					field.options.append(d.value)
-
-			field.options = frappe.as_json(field.options)
-
-		fields.append(field)
-
-	return fields
-
-
-def _handle_multi_customer():
-	from urllib.parse import unquote
-
-	party_doctype: str | None = None
-	party: str | None = None
-
-	if frappe.flags.shopping_cart_party:
-		party_doctype, party = frappe.flags.shopping_cart_party
-	elif customer := frappe.get_request_header("X-Webshop-Customer", ""):
-		party_doctype, party = ("Customer", customer)
-	elif customer := frappe.form_dict.get("webshop_customer"):
-		party_doctype, party = "Customer", str(customer)
-	elif customer := frappe.request.cookies.get("webshop_customer"):
-		party_doctype, party = "Customer", unquote(customer)
-
-	if not party_doctype or not party:
-		return None
-
-	if party_doctype == "Customer":
-		frappe.local.cookie_manager.set_cookie("webshop_customer", party)
-
-	if frappe.db.exists(
-		"Portal User", {"parent": party, "parenttype": party_doctype, "user": frappe.session.user}
-	):
-		return (party_doctype, party)
+	return quotation
