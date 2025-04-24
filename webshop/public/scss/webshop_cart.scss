@@ -1527,3 +1527,39 @@ body.product-page {
 .w-fit {
 	width: fit-content !important;
 }
+
+// @dokos: Fix cart on mobile
+@media (max-width: 992px) {
+	.cart-table th[width="20%"]:nth-child(2) {
+		display: none;
+	}
+	.cart-table .cart-items > tr {
+		display: flex;
+		flex-direction: column;
+
+		& > td {
+			width: 100% !important;
+		}
+		& > td.text-right > .d-flex {
+			justify-content: space-between;
+		}
+	}
+	.cart-table .cart-items textarea {
+		width: 100% !important;
+		&:focus {
+			height: auto !important;
+		}
+	}
+	.cart-container .cart-table + .row {
+		display: none !important;
+	}
+	.cart-container .cart-table {
+		margin-bottom: 0px !important;
+	}
+
+	.modal .form-section .form-column:not(:first-child) {
+		padding-left: 0;
+		padding-right: 15px !important;
+		padding-top: 15px;
+	}
+}
