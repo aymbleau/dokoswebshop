@@ -1524,6 +1524,10 @@ body.product-page {
 	pointer-events: auto;
 }
 
+.w-fit {
+	width: fit-content !important;
+}
+
 // @dokos: Fix cart on mobile
 @media (max-width: 992px) {
 	.cart-table th[width="20%"]:nth-child(2) {
