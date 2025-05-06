@@ -1,9 +1,9 @@
 import frappe
+from erpnext.utilities.product import get_price
 from frappe.utils import cint, flt
 
 from webshop.webshop.shopping_cart.cart import _set_price_list, get_shopping_cart_settings
 from webshop.webshop.variant_selector.item_variants_cache import ItemVariantsCacheManager
-from erpnext.utilities.product import get_price
 
 
 def get_item_codes_by_attributes(attribute_filters, template_item_code=None):
@@ -59,7 +59,7 @@ def get_item_codes_by_attributes(attribute_filters, template_item_code=None):
 			attribute_query=attribute_query, variant_of_query=variant_of_query
 		)
 
-		item_codes = set([r[0] for r in frappe.db.sql(query, query_values)])  # nosemgrep
+		item_codes = {r[0] for r in frappe.db.sql(query, query_values)}  # nosemgrep
 		items.append(item_codes)
 
 	res = list(set.intersection(*items))
@@ -89,6 +89,18 @@ def get_attributes_and_values(item_code):
 	ordered_attribute_value_map = frappe._dict()
 	for iv in item_attribute_values:
 		ordered_attribute_value_map.setdefault(iv.parent, []).append(iv.attribute_value)
+
+	"""Numeric attributes are not stored in the Item Attribute Value table.
+	However, they are included in valid_options. If they are not found in ordered_attribute_value_map
+	sort and add them to it. This does not include the entire range if there is no
+	product associated with specific number. Only possible values are returned.
+	"""
+	for attr_name in attribute_list:
+		if attr_name not in ordered_attribute_value_map:
+			numeric_list = sorted(
+				[i for i in valid_options[attr_name] if i.replace(".", "").isnumeric()], key=float
+			)
+			ordered_attribute_value_map[attr_name] = numeric_list
 
 	# build attribute values in idx order
 	for attr in attributes:
