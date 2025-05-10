@@ -5,6 +5,7 @@ from frappe.utils import floor
 
 from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
+
 class ProductFiltersBuilder:
 	def __init__(self, item_group=None):
 		if not item_group:
@@ -98,7 +99,7 @@ class ProductFiltersBuilder:
 		meta = frappe.get_meta(link_doctype, cached=True) if link_doctype else None
 		if meta:
 			filters = self.get_link_doctype_filters(meta)
-			link_doctype_values = set(d.name for d in frappe.get_all(link_doctype, filters))
+			link_doctype_values = {d.name for d in frappe.get_all(link_doctype, filters)}
 
 		return link_doctype_values if meta else set()
 
@@ -138,8 +139,13 @@ class ProductFiltersBuilder:
 			attribute_value_map.setdefault(d.attribute, []).append(d.attribute_value)
 
 		out = []
-		for name, values in attribute_value_map.items():
-			out.append(frappe._dict(name=name, item_attribute_values=values))
+		for attribute in attributes:
+			if attribute not in attribute_value_map:
+				continue
+
+			values = attribute_value_map[attribute]
+			out.append(frappe._dict(name=attribute, item_attribute_values=values))
+
 		return out
 
 	def get_discount_filters(self, discounts):
