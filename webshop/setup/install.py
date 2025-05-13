@@ -229,11 +229,6 @@ v3_patches = ["migrate_webshop_payment_gateway_to_modes_of_payments"]
 def run_patches():
 	# Customers migrating from v13 to v15 directly need to run all below patches
 
-	if not frappe.db.table_exists("Website Item"):
-		patches = v2_patches + v3_patches
-	else:
-		patches = v3_patches
-
 	frappe.flags.in_patch = True
 
 	try:
