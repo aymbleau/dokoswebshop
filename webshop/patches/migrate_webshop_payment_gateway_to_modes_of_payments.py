@@ -2,7 +2,7 @@ import frappe
 
 def execute():
 	payment_gateway_account = frappe.db.get_value("Webshop Settings", None, "payment_gateway_account")
-	if not payment_gateway_account:
+	if not payment_gateway_account and frappe.db.exists("DocType", "E Commerce Settings"):
 		# Keep for migration from older versions
 		payment_gateway_account = frappe.db.get_value("E Commerce Settings", None, "payment_gateway_account")
 
