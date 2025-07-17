@@ -824,6 +824,11 @@ def get_party(user=None):
 
 		customer.append("portal_users", {"user": user})
 
+		if "Customer" not in frappe.get_roles():
+			u = frappe.get_doc("User", user)
+			u.append_roles("Customer")
+			u.save(ignore_permissions=True)
+
 		# Use default company debtor account
 		# if debtors_account: #@dokos
 		# 	customer.update({"accounts": [{"company": cart_settings.company, "account": debtors_account}]}) #@dokos
