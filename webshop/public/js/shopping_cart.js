@@ -128,7 +128,7 @@ $.extend(shopping_cart, {
 			method: "webshop.webshop.shopping_cart.cart.place_order",
 			btn: btn,
 			always(r) {
-				if (r.exc) {
+				if (r.exc || r.exc_type) {
 					shopping_cart.unfreeze();
 					shopping_cart._show_error_after_action(r);
 				} else {
