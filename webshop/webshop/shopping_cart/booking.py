@@ -45,6 +45,9 @@ def book_new_slot(
 	with_credits = sbool(with_credits)
 	all_day = sbool(all_day)
 
+	if q := _get_quantity_based_on_slot_duration(start, end, uom):
+		quantity = q
+
 	try:
 		if frappe.db.exists("Website Item", web_item):
 			website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
@@ -228,3 +231,29 @@ def check_badges(website_item):
 			frappe.throw(
 				_("In order to book this resource you need the following badges: {0}").format(" ,".join(diff))
 			)
+
+
+def _get_quantity_based_on_slot_duration(start, end, uom):
+	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
+	uom_infos = venue_settings.get_uom_infos()
+	conversion = None
+	for info in uom_infos.values():
+		if info.from_uom == uom:
+			conversion = info
+			break
+	n_long_periods = 0
+	delta: timedelta = get_datetime(end) - get_datetime(start)  # type: ignore
+	if conversion:
+		if conversion.target_type == "Minute":
+			n_long_periods = 0
+		elif conversion.target_type == "Day":
+			n_long_periods = delta / timedelta(days=conversion.value)
+		elif conversion.target_type == "Week":
+			n_long_periods = delta / timedelta(weeks=conversion.value)
+		else:
+			pass  # frappe.throw("TODO")
+	else:
+		n_long_periods = 0
+	# Adjust quantity to be multiple of number of days/weeks/months
+	if n_long_periods:
+		return n_long_periods
