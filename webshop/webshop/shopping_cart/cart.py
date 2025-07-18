@@ -293,7 +293,7 @@ def place_order(quotation_name=None):
 		frappe.throw(
 			_(
 				"An error prevented the submission of your order. Please contact us with reference {0}."
-			).format(sales_order.name)
+			).format(quotation.name)
 		)
 
 	if hasattr(frappe.local, "cookie_manager"):
