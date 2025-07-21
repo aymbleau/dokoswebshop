@@ -16,6 +16,11 @@ except ImportError:
 	from redis.commands.search.indexDefinition import IndexDefinition
 
 
+def get_shopping_cart_settings():
+	from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+	return get_shopping_cart_settings()
+
+
 WEBSITE_ITEM_INDEX = "website_items_index"
 WEBSITE_ITEM_KEY_PREFIX = "website_item:"
 WEBSITE_ITEM_NAME_AUTOCOMPLETE = "website_items_name_dict"
