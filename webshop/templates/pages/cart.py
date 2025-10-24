@@ -16,7 +16,7 @@ def get_context(context):
 
 @frappe.whitelist(allow_guest=True)
 def get_availabilities_for_cart(item: str, start, end, uom: str | None = None):
-	from bookings.bookings.doctype.item_booking.item_booking import get_availabilities
+	from bookings.bookings.doctype.resource_booking.resource_booking import get_availabilities
 
 	resource = frappe.db.get_value(
 		"Booking Resource",
