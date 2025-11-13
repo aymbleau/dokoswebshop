@@ -1115,6 +1115,7 @@ def _handle_multi_customer():
 	if frappe.flags.shopping_cart_party:
 		party_doctype, party = frappe.flags.shopping_cart_party
 	elif customer := frappe.get_request_header("X-Webshop-Customer", ""):
+		customer = unquote(customer)
 		party_doctype, party = ("Customer", customer)
 	elif customer := frappe.form_dict.get("webshop_customer"):
 		party_doctype, party = "Customer", str(customer)
