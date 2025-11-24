@@ -75,7 +75,7 @@ def get_cart_quotation(doc=None):
 		add_context_for_checkout(doc, context)
 
 	if route == "cart":
-		if any(item.is_free_item and item.item_booking for item in doc.items):
+		if any(item.is_free_item and item.resource_booking for item in doc.items):
 			from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
 			from bookings.bookings.utils.customer import get_customer
 
@@ -347,12 +347,12 @@ def update_cart(
 
 	if qty == 0:
 		if booking:
-			quotation_items = quotation.get("items", filters={"item_booking": ["!=", booking]})
-			was_in_cart = bool(quotation.get("items", filters={"item_booking": booking}))
+			quotation_items = quotation.get("items", filters={"resource_booking": ["!=", booking]})
+			was_in_cart = bool(quotation.get("items", filters={"resource_booking": booking}))
 			if not was_in_cart:
-				vals = frappe.db.get_value("Item Booking", booking, ["status", "user"])
+				vals = frappe.db.get_value("Resource Booking", booking, ["status", "user"])
 				if vals == ("In cart", frappe.session.user):
-					frappe.delete_doc("Item Booking", booking, ignore_permissions=True, force=True)
+					frappe.delete_doc("Resource Booking", booking, ignore_permissions=True, force=True)
 		elif event_registration:
 			quotation_items = quotation.get(
 				"items", filters={"event_registration": ["!=", event_registration]}
@@ -360,7 +360,7 @@ def update_cart(
 		else:
 			quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
 			quotation_items += quotation.get(
-				"items", filters={"item_code": ["=", item_code], "item_booking": ["!=", None]}
+				"items", filters={"item_code": ["=", item_code], "resource_booking": ["!=", None]}
 			)
 
 		for hook in frappe.get_hooks("on_cart_item_removal"):
@@ -376,7 +376,7 @@ def update_cart(
 		_keys = {
 			"item_code": item_code,
 			"uom": uom,
-			"item_booking": booking,
+			"resource_booking": booking,
 			"event_registration": event_registration,
 		}
 		for key in _keys:
@@ -397,7 +397,7 @@ def update_cart(
 					"qty": qty,
 					"additional_notes": additional_notes,
 					"uom": uom,
-					"item_booking": booking,
+					"resource_booking": booking,
 					"warehouse": warehouse,
 				},
 			)
