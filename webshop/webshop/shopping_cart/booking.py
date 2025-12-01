@@ -71,7 +71,7 @@ def book_new_slot(
 		party = get_party()
 
 		params = {
-			"doctype": "Item Booking",
+			"doctype": "Resource Booking",
 			"item": website_item.item_code,
 			"starts_on": start,
 			"ends_on": end,

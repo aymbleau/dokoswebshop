@@ -1,12 +1,12 @@
 import frappe
+from erpnext.selling.doctype.quotation.quotation import Quotation
 from frappe import _
 
-from erpnext.selling.doctype.quotation.quotation import Quotation
 
 class WebshopQuotation(Quotation):
 	def validate(self):
 		self.validate_multicompany_items()
-		super(WebshopQuotation, self).validate()
+		super().validate()
 
 	def validate_multicompany_items(self):
 		if self.order_type != "Shopping Cart" or not frappe.db.exists("DocType", "Venue Settings"):
@@ -28,9 +28,9 @@ class WebshopQuotation(Quotation):
 					if has_compatible_web_item:
 						kept_items.append(item)
 					else:
-						if item.item_booking:
+						if item.resource_booking:
 							item.delete(ignore_permissions=True)  # delete the row first to avoid a foreign key error
-							frappe.delete_doc("Item Booking", item.item_booking, ignore_permissions=True)
+							frappe.delete_doc("Resource Booking", item.resource_booking, ignore_permissions=True)
 						deleted_items.append(item)
 
 				self.items = kept_items

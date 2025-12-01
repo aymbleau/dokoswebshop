@@ -83,7 +83,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 	rating_data = frappe.db.get_all(
 		"Item Review",
 		filters={"website_item": web_item},
-		fields=["avg(rating) as average, count(*) as total"],
+		fields=[{"AVG": "rating", "as": "average"}, {"COUNT": "*", "as": "total"}],
 	)[0]
 
 	data.average_rating = flt(rating_data.average, 1)
