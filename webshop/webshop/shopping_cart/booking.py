@@ -98,27 +98,7 @@ def book_new_slot(
 			raise
 
 		frappe.log_error()
-		frappe.throw(frappe._("New item booking error"))
-
-
-# @frappe.whitelist()
-# def is_slot_available(web_item: str, start: str, end: str, all_day=0, **kwargs):
-# 	website_item: "WebsiteItem" = frappe.get_doc("Website Item", web_item)  # type: ignore
-
-# 	if not website_item.published:
-# 		frappe.throw(frappe._("Not Published"))
-
-# 	ib: "ItemBooking" = frappe.new_doc("Item Booking")  # type: ignore
-# 	ib.item = website_item.item_code
-# 	ib.starts_on = start
-# 	ib.ends_on = end
-# 	ib.all_day = all_day
-
-# 	try:
-# 		ib.check_overlaps()
-# 	except frappe.ValidationError:
-# 		return False
-# 	return True
+		frappe.throw(frappe._("New resource booking error"))
 
 
 @frappe.whitelist()
