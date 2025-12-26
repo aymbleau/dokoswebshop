@@ -80,10 +80,16 @@ def add_custom_fields():
 		],
 		"Item Group": [
 			{
+				"fieldname": "custom_website_setting_tab",
+				"fieldtype": "Tab Break",
+				"label": "Website",
+				"insert_after": "rgt",
+			},
+			{
 				"fieldname": "custom_website_settings",
 				"fieldtype": "Section Break",
 				"label": "Website Settings",
-				"insert_after": "taxes",
+				"insert_after": "custom_website_setting_tab",
 			},
 			{
 				"default": "0",
