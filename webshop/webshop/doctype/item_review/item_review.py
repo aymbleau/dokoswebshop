@@ -87,7 +87,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 		filters={"website_item": web_item},
 		# fields=["avg(rating*5) as average, count(*) as total"],
 		fields=[
-			functions.Avg(review.rating * 5).as_("average"),
+			functions.Avg(review.rating).as_("average"), # @dokos
 			{"COUNT": "*", "as": "total"},
 		],
 	)[0]
