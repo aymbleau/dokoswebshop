@@ -96,13 +96,13 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 	data.average_whole_rating = scale_and_round_star_rating(data.average_rating)
 
 	# get % of reviews per rating
-	reviews_per_rating = []
-	for i in range(1, 6):
-		count = frappe.db.get_all(
-			"Item Review",
-			filters={"website_item": web_item, "rating": i / 5},
-			fields=[{"COUNT": "*", "as": "count"}],
-		)[0].count
+	# reviews_per_rating = [] // @dokos
+	# for i in range(1, 6):
+	# 	count = frappe.db.get_all(
+	# 		"Item Review",
+	# 		filters={"website_item": web_item, "rating": i / 5},
+	# 		fields=[{"COUNT": "*", "as": "count"}],
+	# 	)[0].count
 
 	# First, for each rating (in the range 0-1),
 	# count the number of times it appears in the reviews of the item.
