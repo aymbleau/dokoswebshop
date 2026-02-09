@@ -87,7 +87,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 			"Item Review",
 			filters={"website_item": web_item},
 			fields=[
-				functions.Avg(review.rating * 5).as_("average"),
+				functions.Avg(review.rating).as_("average"), # @dokos
 				{"COUNT": "*", "as": "total"},
 			]
 		)[0]
@@ -95,7 +95,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 		rating_data = frappe.db.get_all(
 			"Item Review",
 			filters={"website_item": web_item},
-			fields=["avg(rating*5) as average, count(*) as total"],
+			fields=["avg(rating) as average, count(*) as total"], # @dokos
 		)[0]
 
 	data.average_rating = flt(rating_data.average, 1)
@@ -106,11 +106,11 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 	for i in range(1, 6):
 		try:
 			count = frappe.db.get_all(
-			"Item Review", filters={"website_item": web_item, "rating": i/5}, fields=[{"COUNT": "*", "as": "count"}]
+			"Item Review", filters={"website_item": web_item, "rating": i}, fields=[{"COUNT": "*", "as": "count"}] # @dokos
 		)[0].count
 		except (TypeError, AttributeError):
 			count =  frappe.db.get_all(
-			"Item Review", filters={"website_item": web_item, "rating": i/5}, fields=["count(*) as count"]
+			"Item Review", filters={"website_item": web_item, "rating": i}, fields=["count(*) as count"] # @dokos
 		)[0].count
 
 	# The groups are initialized to zero.
