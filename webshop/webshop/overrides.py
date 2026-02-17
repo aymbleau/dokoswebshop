@@ -11,12 +11,12 @@ def override_webshop_settings(webshop_settings):
 
 def get_shopping_cart_overrides(company=None):
 	# Check cache
-	if not frappe.db.exists("DocType", "Venue Settings"):
+	if not frappe.db.exists("DocType", "Booking Settings"):
 		return
 
 	cached = frappe.cache.get_value(
-		"venue_settings_enable_multi_companies",
-		generator=lambda: frappe.db.get_single_value("Venue Settings", "enable_multi_companies"),
+		"booking_settings_enable_multi_companies",
+		generator=lambda: frappe.db.get_single_value("Booking Settings", "enable_multi_companies"),
 	)
 	if not cached:
 		return
@@ -24,11 +24,11 @@ def get_shopping_cart_overrides(company=None):
 	if not hasattr(frappe, "request"):
 		return  # not called from a request
 
-	venue_settings = frappe.get_single("Venue Settings")
-	if not venue_settings.get("enable_multi_companies"):
+	booking_settings = frappe.get_single("Booking Settings")
+	if not booking_settings.get("enable_multi_companies"):
 		return  # multi-company support is disabled
 
-	company = company or venue_settings.multicompany_get_current_company()
+	company = company or booking_settings.multicompany_get_current_company()
 	if not company:
 		return  # outside of a valid multi-company context
 
@@ -38,12 +38,12 @@ def get_shopping_cart_overrides(company=None):
 
 def _get_shopping_cart_overrides_cached(company):
 	assert company, "invalid arguments: do not use this function directly"
-	venue_settings = frappe.get_cached_doc("Venue Settings")
+	booking_settings = frappe.get_cached_doc("Booking Settings")
 	cart_settings = frappe.get_cached_doc("Webshop Settings")
 
 	# Find the overrides for the company
 	overrides = None
-	for o in venue_settings.get("cart_settings_overrides", []):
+	for o in booking_settings.get("cart_settings_overrides", []):
 		if o.get("company") == company:
 			overrides = o
 			break
@@ -55,7 +55,7 @@ def _get_shopping_cart_overrides_cached(company):
 
 	# Fetch the names of the fields to override
 	# fields = {"company", "price_list", "default_customer_group", "quotation_series"}
-	fields: set[str] = {df.fieldname for df in frappe.get_meta("Venue Cart Settings").fields}
+	fields: set[str] = {df.fieldname for df in frappe.get_meta("Booking Cart Settings").fields}
 	# NOTE: Could also do an intersection with the fields of the Webshop Settings
 
 	# Remove the _label field as should only be used to display the choice of company

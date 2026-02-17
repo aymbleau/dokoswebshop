@@ -1,5 +1,6 @@
 
 
+
 import frappe
 
 
@@ -10,45 +11,45 @@ MULTICOMPANY_CONTEXT_CURRENT_COMPANY = "multicompany_current"
 
 
 def update_website_context(context):
-	if not frappe.db.exists("DocType", "Venue Settings"):
+	if not frappe.db.exists("DocType", "Booking Settings"):
 		return
 
-	if not frappe.db.get_single_value("Venue Settings", "enable_multi_companies"):
+	if not frappe.db.get_single_value("Booking Settings", "enable_multi_companies"):
 		return
 
-	venue_settings: "VenueSettings" = frappe.get_single("Venue Settings")
+	booking_settings: "BookingSettings" = frappe.get_single("Booking Settings")
 
-	if not venue_settings.enable_multi_companies:
+	if not booking_settings.enable_multi_companies:
 		return
 
 	# Get the company from the cookie, which is likely a valid company (or None)
-	company = venue_settings.multicompany_get_current_company()  # str | None
+	company = booking_settings.multicompany_get_current_company()  # str | None
 
 	# Update context to include the list of all the allowed companies,
 	context[MULTICOMPANY_CONTEXT_CURRENT_COMPANY] = company
-	context[MULTICOMPANY_CONTEXT_DROPDOWN] = venue_settings.multicompany_get_dropdown(company)
+	context[MULTICOMPANY_CONTEXT_DROPDOWN] = booking_settings.multicompany_get_dropdown(company)
 
 	if context["top_bar_items"]:
 		# Filter out top bar items that route to excluded item groups
 
 		# If the cookie is invalid, then `company` will be None
-		# which means that the JOIN will happen on VSC.company == None,
-		# which is always false (as VSC.company is a mandatory field),
+		# which means that the JOIN will happen on BSC.company == None,
+		# which is always false (as BSC.company is a mandatory field),
 		# so all item group routes will be excluded in the end (correct behavior).
 
 		ItemGroup = frappe.qb.DocType("Item Group")
-		VSC = frappe.qb.DocType("Venue Selected Company")
+		BSC = frappe.qb.DocType("Booking Selected Company")
 		query = (
 			frappe.qb.from_(ItemGroup)
-			.select(ItemGroup.route, VSC.company.isnotnull().as_("allowed"))
-			.left_join(VSC)
+			.select(ItemGroup.route, BSC.company.isnotnull().as_("allowed"))
+			.left_join(BSC)
 			.on(
 				# basic join on child table
-				(VSC.parenttype == "Item Group")
-				& (VSC.parent == ItemGroup.name)
+				(BSC.parenttype == "Item Group")
+				& (BSC.parent == ItemGroup.name)
 				# additional join condition:
 				# if the company matches, include the row, else the row/company NULL (important!)
-				& (VSC.company == company)
+				& (BSC.company == company)
 			)
 			.where(ItemGroup.show_in_website == 1)
 		)
