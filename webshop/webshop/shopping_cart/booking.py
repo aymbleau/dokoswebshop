@@ -9,7 +9,7 @@ from frappe.utils.data import convert_utc_to_system_timezone, get_datetime
 from webshop.webshop.shopping_cart.cart import get_party, update_cart
 
 if TYPE_CHECKING:
-	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 	from webshop.webshop.doctype.website_item.website_item import WebsiteItem
 
@@ -82,7 +82,7 @@ def book_new_slot(
 			"all_day": all_day,
 			"uom": uom,
 			"sync_with_google_calendar": frappe.db.get_single_value(
-				"Venue Settings", "sync_with_google_calendar"
+				"Booking Settings", "sync_with_google_calendar"
 			),
 			"deduct_booking_credits": with_credits,
 		}
@@ -120,8 +120,8 @@ def book_long_slot(
 		return frappe.throw(frappe._("Invalid Start Date"))
 
 	# Validate chosen UOM
-	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-	uom_infos = venue_settings.get_uom_infos()
+	booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
+	uom_infos = booking_settings.get_uom_infos()
 	conversion = None
 	for info in uom_infos.values():
 		if info.from_uom == uom:
@@ -214,8 +214,8 @@ def check_badges(website_item):
 
 
 def _get_quantity_based_on_slot_duration(start, end, uom):
-	venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-	uom_infos = venue_settings.get_uom_infos()
+	booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
+	uom_infos = booking_settings.get_uom_infos()
 	conversion = None
 	for info in uom_infos.values():
 		if info.from_uom == uom:

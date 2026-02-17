@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, List, Union
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
-	from bookings.bookings.doctype.venue_settings.venue_settings import VenueSettings
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -226,10 +226,10 @@ class WebsiteItem(WebsiteGenerator):
 
 		context.skip_cart = self.can_skip_cart()
 		if context.booking_enabled:
-			venue_settings: "VenueSettings" = frappe.get_cached_doc("Venue Settings")  # type: ignore
-			context.booking_can_cancel = venue_settings.allow_event_cancellation or 0
-			context.booking_cancellation_delay = venue_settings.cancellation_delay or 0
-			context.uom_infos = venue_settings.get_uom_infos()
+			booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
+			context.booking_can_cancel = booking_settings.allow_event_cancellation or 0
+			context.booking_cancellation_delay = booking_settings.cancellation_delay or 0
+			context.uom_infos = booking_settings.get_uom_infos()
 
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
@@ -268,7 +268,7 @@ class WebsiteItem(WebsiteGenerator):
 		return context
 
 	def can_skip_cart(self, uom=None, **kwargs) -> bool | None:
-		skip_cart_role = frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart")
+		skip_cart_role = frappe.db.get_single_value("Booking Settings", "role_allowed_to_skip_cart")
 		if skip_cart_role in frappe.get_roles():
 			return True
 

@@ -59,9 +59,9 @@ class ProductFiltersBuilder:
 				if get_shopping_cart_settings().hide_variants:
 					item_filters.append(["variant_of", "is", "not set"])
 
-				if frappe.db.exists("DocType", "Venue Settings"):
-					venue_settings = frappe.get_cached_doc("Venue Settings")
-					if f := venue_settings.multicompany_get_item_filter():
+				if frappe.db.exists("DocType", "Booking Settings"):
+					booking_settings = frappe.get_cached_doc("Booking Settings")
+					if f := booking_settings.multicompany_get_item_filter():
 						item_filters.append(f)
 
 				# Get link field values attached to published items

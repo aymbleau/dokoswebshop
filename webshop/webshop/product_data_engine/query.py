@@ -224,11 +224,11 @@ class ProductQuery:
 
 	def build_multicompany_filters(self):
 		"""Add filters for multi company."""
-		if not frappe.db.exists("DocType", "Venue Settings"):
+		if not frappe.db.exists("DocType", "Booking Settings"):
 			return
 
-		venue_settings = frappe.get_cached_doc("Venue Settings")
-		if f := venue_settings.multicompany_get_item_filter():
+		booking_settings = frappe.get_cached_doc("Booking Settings")
+		if f := booking_settings.multicompany_get_item_filter():
 			self.filters.append(f)
 
 	def add_display_details(self, result, discount_list, cart_items):
@@ -304,7 +304,7 @@ class ProductQuery:
 					"party_name": customer,
 					"contact_email": frappe.session.user,
 					"order_type": "Shopping Cart",
-					"company": get_shopping_cart_settings().company,  # Webshop Settings -> overrides eventually (Venue Settings)
+					"company": get_shopping_cart_settings().company,  # Webshop Settings -> overrides eventually (Booking Settings)
 					"docstatus": 0,
 				},
 				order_by="modified desc",
