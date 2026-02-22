@@ -1,0 +1,41 @@
+{
+ "app": "webshop",
+ "creation": "2026-02-17 14:36:37.327526",
+ "docstatus": 0,
+ "doctype": "Workspace Sidebar",
+ "header_icon": "website",
+ "idx": 0,
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "shopping-basket",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Website Items",
+   "link_to": "Website Item",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "setting-gear",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Webshop Settings",
+   "link_to": "Webshop Settings",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-02-22 12:20:22.670845",
+ "modified_by": "Administrator",
+ "module": "Webshop",
+ "name": "Webshop",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Webshop"
+}
