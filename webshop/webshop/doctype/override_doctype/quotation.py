@@ -9,12 +9,12 @@ class WebshopQuotation(Quotation):
 		super().validate()
 
 	def validate_multicompany_items(self):
-		if self.order_type != "Shopping Cart" or not frappe.db.exists("DocType", "Venue Settings"):
+		if self.order_type != "Shopping Cart" or not frappe.db.exists("DocType", "Booking Settings"):
 			return
 
-		venue_settings = frappe.get_cached_doc("Venue Settings")
-		if venue_settings.enable_multi_companies:
-			if filter_mc := venue_settings.multicompany_get_item_filter_for_company(self.company):
+		booking_settings = frappe.get_cached_doc("Booking Settings")
+		if booking_settings.enable_multi_companies:
+			if filter_mc := booking_settings.multicompany_get_item_filter_for_company(self.company):
 				kept_items, deleted_items = [], []
 				for item in self.items:
 					has_compatible_web_item = frappe.get_all(

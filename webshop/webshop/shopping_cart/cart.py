@@ -615,7 +615,7 @@ def _get_cart_quotation(party=None):
 			"party_name": party.name,
 			"contact_email": frappe.session.user,
 			"order_type": "Shopping Cart",
-			"company": cart_settings.company,  # E Commerce Settings -> overrides eventually (Venue Settings)
+			"company": cart_settings.company,  # E Commerce Settings -> overrides eventually (Booking Settings)
 			"docstatus": 0,
 		},
 		order_by="modified desc",
