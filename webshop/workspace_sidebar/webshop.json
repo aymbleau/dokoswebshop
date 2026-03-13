@@ -1,0 +1,29 @@
+{
+ "app": "webshop",
+ "creation": "2026-03-13 10:34:07.310614",
+ "docstatus": 0,
+ "doctype": "Workspace Sidebar",
+ "header_icon": "website",
+ "idx": 0,
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "doc_view": "",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Webshop Settings",
+   "link_to": "Webshop Settings",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-03-13 11:43:11.470857",
+ "modified_by": "Administrator",
+ "module": "Webshop",
+ "name": "Webshop",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Webshop"
+}
