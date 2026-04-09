@@ -1,5 +1,5 @@
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from erpnext.controllers.item_variant import create_variant
 from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
@@ -12,7 +12,7 @@ from erpnext.stock.doctype.item.test_item import make_item
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Item"]
 
 
-class TestVariantSelector(IntegrationTestCase):
+class TestVariantSelector(WebshopTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

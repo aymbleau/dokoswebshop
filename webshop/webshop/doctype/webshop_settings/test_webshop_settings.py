@@ -2,14 +2,14 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 	ShoppingCartSetupError,
 )
 
 
-class TestWebshopSettings(IntegrationTestCase):
+class TestWebshopSettings(WebshopTestSuite):
 	def tearDown(self):
 		frappe.db.rollback()
 

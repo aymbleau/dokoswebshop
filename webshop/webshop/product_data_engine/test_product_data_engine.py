@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
 	setup_webshop_settings,
@@ -14,7 +14,7 @@ from webshop.webshop.product_data_engine.query import ProductQuery
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Item", "Item Group"]
 
 
-class TestProductDataEngine(IntegrationTestCase):
+class TestProductDataEngine(WebshopTestSuite):
 	"Test Products Querying and Filters for Product Listing."
 
 	@classmethod

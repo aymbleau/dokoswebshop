@@ -3,7 +3,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from erpnext.controllers.item_variant import create_variant
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
@@ -24,7 +24,7 @@ WEBITEM_PRICE_TESTS = (
 )
 
 
-class TestWebsiteItem(IntegrationTestCase):
+class TestWebsiteItem(WebshopTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		setup_webshop_settings(
