@@ -217,9 +217,12 @@ class TestShoppingCart(WebshopTestSuite):
 				"attributes": [{"attribute": "Test Size"}, {"attribute": "Test Colour"}],
 			},
 		)
-		variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
-		variant.save()
-		make_website_item(template_item)  # publish template not variant
+		if not frappe.db.exists("Item", "Test-Tshirt-Temp-S-R"):
+			variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
+			variant.save()
+			
+		if not frappe.db.exists("Website Item", {"item_code": "Test-Tshirt-Temp"}):
+			make_website_item(template_item)  # publish template not variant
 
 		update_cart("Test-Tshirt-Temp-S-R", 1)
 
