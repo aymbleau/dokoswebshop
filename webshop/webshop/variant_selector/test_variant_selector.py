@@ -34,13 +34,17 @@ class TestVariantSelector(WebshopTestSuite):
 				"Red",
 				"Green",
 			):
-				variant = create_variant("Test-Tshirt-Temp", {"Test Size": size, "Test Colour": colour})
-				variant.save()
+				variant_code = f"Test-Tshirt-Temp-{size[0]}-{colour[0]}"
+				if not frappe.db.exists("Item", variant_code):
+					variant = create_variant("Test-Tshirt-Temp", {"Test Size": size, "Test Colour": colour})
+					variant.save()
 
-		variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
-		variant.save()
+		if not frappe.db.exists("Item", "Test-Tshirt-Temp-S-R"):
+			variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
+			variant.save()
 
-		make_website_item(template_item)  # publish template not variants
+		if not frappe.db.exists("Website Item", {"item_code": "Test-Tshirt-Temp"}):
+			make_website_item(template_item)  # publish template not variants
 
 	def test_item_attributes(self):
 		"""
