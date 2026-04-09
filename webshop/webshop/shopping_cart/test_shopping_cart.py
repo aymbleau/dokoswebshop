@@ -2,7 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import unittest
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 import frappe
 from frappe.utils import add_months, cint, nowdate
@@ -18,7 +18,7 @@ from webshop.webshop.shopping_cart.cart import (
 )
 
 
-class TestShoppingCart(IntegrationTestCase):
+class TestShoppingCart(WebshopTestSuite):
 	"""
 	Note:
 	Shopping Cart == Quotation
@@ -137,7 +137,7 @@ class TestShoppingCart(IntegrationTestCase):
 		self.assertEqual(quotation.net_total, 20)
 		self.assertEqual(len(quotation.get("items")), 1)
 
-	@IntegrationTestCase.change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
+	@WebshopTestSuite.change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
 	def test_cart_without_checkout_and_draft_quotation(self):
 		"Test impact of 'save_quotations_as_draft' checkbox."
 		frappe.local.shopping_cart_settings = None
@@ -193,7 +193,7 @@ class TestShoppingCart(IntegrationTestCase):
 
 		self.remove_test_quotation(quotation)
 
-	@IntegrationTestCase.change_settings(
+	@WebshopTestSuite.change_settings(
 		"Webshop Settings",
 		{
 			"company": "_Test Company",

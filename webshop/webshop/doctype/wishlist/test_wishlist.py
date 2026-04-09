@@ -3,7 +3,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 from frappe.core.doctype.user_permission.test_user_permission import create_user
 
 from webshop.webshop.doctype.website_item.website_item import make_website_item
@@ -11,7 +11,7 @@ from webshop.webshop.doctype.wishlist.wishlist import add_to_wishlist, remove_fr
 from erpnext.stock.doctype.item.test_item import make_item
 
 
-class TestWishlist(IntegrationTestCase):
+class TestWishlist(WebshopTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		if frappe.session.user != "Administrator":
