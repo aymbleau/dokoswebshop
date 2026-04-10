@@ -48,6 +48,3 @@ def setup_webshop_settings(values_dict):
 	doc = frappe.get_doc("Webshop Settings", "Webshop Settings")
 	doc.update(values_dict)
 	doc.save()
-
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Tax Rule"]

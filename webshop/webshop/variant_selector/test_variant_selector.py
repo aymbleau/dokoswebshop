@@ -9,9 +9,6 @@ from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.variant_selector.utils import get_next_attribute_and_values
 from erpnext.stock.doctype.item.test_item import make_item
 
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Item"]
-
-
 class TestVariantSelector(WebshopTestSuite):
 	@classmethod
 	def setUpClass(cls):

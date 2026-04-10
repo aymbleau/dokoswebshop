@@ -11,9 +11,6 @@ from webshop.webshop.doctype.website_item.test_website_item import create_regula
 from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
 from webshop.webshop.product_data_engine.query import ProductQuery
 
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Item", "Item Group"]
-
-
 class TestProductDataEngine(WebshopTestSuite):
 	"Test Products Querying and Filters for Product Listing."
 
