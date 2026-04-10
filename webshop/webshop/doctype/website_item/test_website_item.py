@@ -35,6 +35,7 @@ class TestWebsiteItem(WebshopTestSuite):
 				"price_list": "_Test Price List India",
 			}
 		)
+		frappe.db.commit()
 
 	@classmethod
 	def tearDownClass(cls):

@@ -8,6 +8,7 @@ from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
 	setup_webshop_settings,
 )
 from webshop.webshop.doctype.website_item.test_website_item import create_regular_web_item
+from erpnext.stock.doctype.item.test_item import make_item
 from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
 from webshop.webshop.product_data_engine.query import ProductQuery
 
@@ -30,7 +31,11 @@ class TestProductDataEngine(WebshopTestSuite):
 			item_args = {"item_group": item[1]}
 			web_args = {"ranking": index}
 			if not frappe.db.exists("Website Item", {"item_code": item_code}):
+				print(f"Creating Website Item and Item: {item_code}")
 				create_regular_web_item(item_code, item_args=item_args, web_args=web_args)
+			elif not frappe.db.exists("Item", item_code):
+				print(f"Creating Item: {item_code}")
+				make_item(item_code, properties=item_args)
 
 		setup_webshop_settings(
 			{
@@ -46,6 +51,7 @@ class TestProductDataEngine(WebshopTestSuite):
 			}
 		)
 		frappe.local.shopping_cart_settings = None
+		frappe.db.commit()
 
 	@classmethod
 	def tearDownClass(cls):
