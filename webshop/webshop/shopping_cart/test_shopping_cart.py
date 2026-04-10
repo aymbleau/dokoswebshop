@@ -385,18 +385,3 @@ def create_address_and_contact(**kwargs):
 		contact.add_phone(kwargs.get("phone") or "+91 0000000000", is_primary_phone=True)
 		contact.insert()
 
-
-EXTRA_TEST_RECORD_DEPENDENCIES = [
-	"Sales Taxes and Charges Template",
-	"Price List",
-	"Item Price",
-	"Shipping Rule",
-	"Currency Exchange",
-	"Customer Group",
-	"Lead",
-	"Customer",
-	"Contact",
-	"Address",
-	"Item",
-	"Tax Rule",
-]
