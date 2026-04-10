@@ -42,6 +42,7 @@ class TestVariantSelector(WebshopTestSuite):
 
 		if not frappe.db.exists("Website Item", {"item_code": "Test-Tshirt-Temp"}):
 			make_website_item(template_item)  # publish template not variants
+		frappe.db.commit()
 
 	def test_item_attributes(self):
 		"""
