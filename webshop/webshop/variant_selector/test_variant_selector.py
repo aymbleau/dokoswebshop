@@ -1,5 +1,5 @@
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from erpnext.controllers.item_variant import create_variant
 from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
@@ -9,10 +9,7 @@ from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.variant_selector.utils import get_next_attribute_and_values
 from erpnext.stock.doctype.item.test_item import make_item
 
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Item"]
-
-
-class TestVariantSelector(IntegrationTestCase):
+class TestVariantSelector(WebshopTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -34,13 +31,18 @@ class TestVariantSelector(IntegrationTestCase):
 				"Red",
 				"Green",
 			):
-				variant = create_variant("Test-Tshirt-Temp", {"Test Size": size, "Test Colour": colour})
-				variant.save()
+				variant_code = f"Test-Tshirt-Temp-{size[0]}-{colour[0]}"
+				if not frappe.db.exists("Item", variant_code):
+					variant = create_variant("Test-Tshirt-Temp", {"Test Size": size, "Test Colour": colour})
+					variant.save()
 
-		variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
-		variant.save()
+		if not frappe.db.exists("Item", "Test-Tshirt-Temp-S-R"):
+			variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
+			variant.save()
 
-		make_website_item(template_item)  # publish template not variants
+		if not frappe.db.exists("Website Item", {"item_code": "Test-Tshirt-Temp"}):
+			make_website_item(template_item)  # publish template not variants
+		frappe.db.commit()
 
 	def test_item_attributes(self):
 		"""

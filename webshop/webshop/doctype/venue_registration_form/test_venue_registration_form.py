@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 # import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
-class TestVenueRegistrationForm(IntegrationTestCase):
+class TestVenueRegistrationForm(WebshopTestSuite):
 	pass

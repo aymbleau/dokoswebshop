@@ -2,14 +2,14 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 	ShoppingCartSetupError,
 )
 
 
-class TestWebshopSettings(IntegrationTestCase):
+class TestWebshopSettings(WebshopTestSuite):
 	def tearDown(self):
 		frappe.db.rollback()
 
@@ -48,6 +48,3 @@ def setup_webshop_settings(values_dict):
 	doc = frappe.get_doc("Webshop Settings", "Webshop Settings")
 	doc.update(values_dict)
 	doc.save()
-
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Tax Rule"]
