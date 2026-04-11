@@ -3,7 +3,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from webshop.tests.utils import WebshopTestSuite
 
 from erpnext.controllers.item_variant import create_variant
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
@@ -24,7 +24,7 @@ WEBITEM_PRICE_TESTS = (
 )
 
 
-class TestWebsiteItem(IntegrationTestCase):
+class TestWebsiteItem(WebshopTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		setup_webshop_settings(
@@ -35,6 +35,7 @@ class TestWebsiteItem(IntegrationTestCase):
 				"price_list": "_Test Price List India",
 			}
 		)
+		frappe.db.commit()
 
 	@classmethod
 	def tearDownClass(cls):
@@ -561,6 +562,3 @@ def create_user_and_customer_if_not_exists(email, first_name=None):
 	link.link_name = "_Test Customer"
 	link.link_title = "_Test Customer"
 	contact.save()
-
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Price List", "Item Price", "Customer", "Contact", "Item"]
