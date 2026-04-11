@@ -78,6 +78,26 @@ class TestWebsiteItem(WebshopTestSuite):
 				customer="_Test Customer",
 			)
 
+	def test_can_skip_cart_without_booking_settings(self):
+		"can_skip_cart must return None gracefully when Booking Settings DocType is absent."
+		from unittest.mock import patch
+
+		item = make_item("Test Skip Cart Item")
+		web_item = make_website_item(item, save=False)
+		web_item.insert()
+
+		try:
+			original_exists = frappe.db.exists
+			with patch.object(
+				frappe.db,
+				"exists",
+				side_effect=lambda *a, **kw: False if a == ("DocType", "Booking Settings") else original_exists(*a, **kw),
+			):
+				result = web_item.can_skip_cart()
+			self.assertIsNone(result)
+		finally:
+			web_item.delete()
+
 	def test_index_creation(self):
 		"Check if index is getting created in db."
 		from webshop.webshop.doctype.website_item.website_item import on_doctype_update
