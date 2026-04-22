@@ -41,7 +41,8 @@ msgstr "<p class=\"alert alert-warning\">Redisearch n'est pas chargé. Si vous s
 msgid "Abandonned"
 msgstr "Abandonné"
 
-#: webshop/public/js/override/item.js:33 webshop/templates/pages/order.html:20
+#: webshop/public/js/override/item.js:33
+#: webshop/templates/pages/order.html:20
 msgid "Actions"
 msgstr "Actions"
 
@@ -50,7 +51,8 @@ msgstr "Actions"
 msgid "Add Section with Tabs"
 msgstr "Ajouter une section avec onglets"
 
-#: webshop/templates/includes/cart/cart_address.html:12 webshop/templates/includes/cart/cart_address.html:60
+#: webshop/templates/includes/cart/cart_address.html:12
+#: webshop/templates/includes/cart/cart_address.html:60
 msgid "Add a new address"
 msgstr "Ajouter une nouvelle adresse"
 
@@ -58,11 +60,20 @@ msgstr "Ajouter une nouvelle adresse"
 msgid "Add notes"
 msgstr "Ajouter une note"
 
-#: webshop/public/js/product_ui/grid.js:195 webshop/public/js/product_ui/list.js:197 webshop/templates/generators/item/item_add_to_cart.html:118 webshop/templates/generators/item/item_configure.js:222 webshop/webshop/product_ui/grid.js:188 webshop/webshop/product_ui/list.js:185
+#: webshop/public/js/product_ui/grid.js:195
+#: webshop/public/js/product_ui/list.js:197
+#: webshop/templates/generators/item/item_add_to_cart.html:118
+#: webshop/templates/generators/item/item_configure.js:222
+#: webshop/webshop/product_ui/grid.js:188
+#: webshop/webshop/product_ui/list.js:185
 msgid "Add to Cart"
 msgstr "Ajouter au Panier"
 
-#: webshop/public/js/product_ui/grid.js:195 webshop/public/js/product_ui/list.js:197 webshop/templates/generators/item/item_add_to_cart.html:118 webshop/webshop/product_ui/grid.js:188 webshop/webshop/product_ui/list.js:185
+#: webshop/public/js/product_ui/grid.js:195
+#: webshop/public/js/product_ui/list.js:197
+#: webshop/templates/generators/item/item_add_to_cart.html:118
+#: webshop/webshop/product_ui/grid.js:188
+#: webshop/webshop/product_ui/list.js:185
 msgid "Add to Quote"
 msgstr "Ajouter au devis"
 
@@ -86,13 +97,17 @@ msgstr "Formulaire d'adresse"
 
 #. Label of the address_line1 (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/public/js/shopping_cart.js:360 webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/public/js/shopping_cart.js:360
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Address Line 1"
 msgstr "Ligne 1 d'adresse"
 
 #. Label of the address_line2 (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/public/js/shopping_cart.js:366 webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/public/js/shopping_cart.js:366
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Address Line 2"
 msgstr "Ligne 2 d'adresse"
 
@@ -122,7 +137,9 @@ msgstr "Paramètres avancés"
 msgid "After payment completion redirect user to selected page."
 msgstr "Le paiement terminé, rediriger l'utilisateur vers la page sélectionnée."
 
-#: webshop/webshop/doctype/override_doctype/item_group.py:105 webshop/www/all-products/index.html:4 webshop/www/all-products/index.html:6
+#: webshop/webshop/doctype/override_doctype/item_group.py:105
+#: webshop/www/all-products/index.html:4
+#: webshop/www/all-products/index.html:6
 msgid "All Products"
 msgstr "Tous les produits"
 
@@ -138,7 +155,8 @@ msgstr "Autoriser les articles hors boutique dans le devis du panier"
 msgid "Allow items not in stock to be added to cart"
 msgstr "Autoriser l'ajout au panier d'articles non disponibles en stock"
 
-#: webshop/webshop/doctype/website_item/website_item.py:90 webshop/webshop/doctype/website_item/website_item.py:487
+#: webshop/webshop/doctype/website_item/website_item.py:90
+#: webshop/webshop/doctype/website_item/website_item.py:487
 msgid "Already Published"
 msgstr "Déjà publié"
 
@@ -186,7 +204,11 @@ msgstr "Offres disponibles"
 msgid "Available Points:"
 msgstr "Points disponibles :"
 
-#: webshop/public/js/product_ui/grid.js:156 webshop/public/js/product_ui/list.js:139 webshop/templates/generators/item/item_add_to_cart.html:42 webshop/webshop/product_ui/grid.js:153 webshop/webshop/product_ui/list.js:137
+#: webshop/public/js/product_ui/grid.js:156
+#: webshop/public/js/product_ui/list.js:139
+#: webshop/templates/generators/item/item_add_to_cart.html:42
+#: webshop/webshop/product_ui/grid.js:153
+#: webshop/webshop/product_ui/list.js:137
 msgid "Available on backorder"
 msgstr "Disponible sur commande en attente"
 
@@ -217,7 +239,8 @@ msgstr "Marque"
 msgid "CSS Class"
 msgstr "Classe CSS"
 
-#: webshop/webshop/crud_events/item/validate_duplicate_website_item.py:33 webshop/webshop/doctype/override_doctype/item.py:42
+#: webshop/webshop/crud_events/item/validate_duplicate_website_item.py:33
+#: webshop/webshop/doctype/override_doctype/item.py:42
 msgid "Cannot Merge"
 msgstr "Impossible de fusionner"
 
@@ -229,7 +252,8 @@ msgstr "Impossible de trouver un article similaire. Veuillez sélectionner une a
 msgid "Cart is Empty"
 msgstr "Le panier est vide"
 
-#: webshop/public/js/product_ui/search.js:260 webshop/webshop/product_ui/search.js:229
+#: webshop/public/js/product_ui/search.js:260
+#: webshop/webshop/product_ui/search.js:229
 msgid "Categories"
 msgstr "Catégories"
 
@@ -238,7 +262,8 @@ msgctxt "Shopping cart address"
 msgid "Change"
 msgstr "Modifier"
 
-#: webshop/templates/pages/checkout.html:3 webshop/templates/pages/checkout.html:5
+#: webshop/templates/pages/checkout.html:3
+#: webshop/templates/pages/checkout.html:5
 msgctxt "Cart"
 msgid "Checkout"
 msgstr "Règlement"
@@ -251,7 +276,8 @@ msgstr "Paramètres de caisse"
 
 #. Label of the city (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "City"
 msgstr "Ville"
 
@@ -263,7 +289,8 @@ msgstr "Ville"
 msgid "Clear"
 msgstr "Réinitialiser"
 
-#: webshop/templates/generators/item_group.html:52 webshop/www/all-products/index.html:27
+#: webshop/templates/generators/item_group.html:52
+#: webshop/www/all-products/index.html:27
 msgid "Clear All"
 msgstr "Tout effacer"
 
@@ -290,7 +317,8 @@ msgstr "Société"
 msgid "Completed"
 msgstr "Terminé"
 
-#: webshop/templates/generators/item/item_configure.html:10 webshop/templates/generators/item/item_configure.js:368
+#: webshop/templates/generators/item/item_configure.html:10
+#: webshop/templates/generators/item/item_configure.js:368
 msgid "Configure"
 msgstr "Configurer"
 
@@ -303,7 +331,8 @@ msgstr "Configurer {0}"
 msgid "Contact"
 msgstr "Contact"
 
-#: webshop/templates/generators/item/item_inquiry.html:5 webshop/templates/generators/item/item_inquiry.js:3
+#: webshop/templates/generators/item/item_inquiry.html:5
+#: webshop/templates/generators/item/item_inquiry.js:3
 msgid "Contact Us"
 msgstr "Contactez-nous"
 
@@ -317,7 +346,9 @@ msgstr "Contenu"
 msgid "Continue Selection"
 msgstr "Continuer la sélection"
 
-#: webshop/templates/pages/cart.html:78 webshop/templates/pages/cart.html:122 webshop/templates/pages/checkout.html:47
+#: webshop/templates/pages/cart.html:78
+#: webshop/templates/pages/cart.html:122
+#: webshop/templates/pages/checkout.html:47
 msgid "Continue Shopping"
 msgstr "Continuer les achats"
 
@@ -328,7 +359,9 @@ msgstr "Copier depuis le groupe d'articles"
 
 #. Label of the country (Link) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/public/js/shopping_cart.js:382 webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/public/js/shopping_cart.js:382
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Country"
 msgstr "Pays"
 
@@ -370,11 +403,14 @@ msgstr "Suffixe personnalisé"
 #. Label of the customer (Link) field in DocType 'Item Review'
 #. Name of a role
 #. Label of the customer (Link) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/item_review/item_review.json webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/item_review/item_review.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 msgid "Customer"
 msgstr "Client"
 
-#: webshop/templates/generators/item/item_reviews.html:7 webshop/templates/pages/customer_reviews.html:4 webshop/templates/pages/customer_reviews.html:12
+#: webshop/templates/generators/item/item_reviews.html:7
+#: webshop/templates/pages/customer_reviews.html:4
+#: webshop/templates/pages/customer_reviews.html:12
 msgid "Customer Reviews"
 msgstr "Commentaires du client"
 
@@ -396,7 +432,8 @@ msgstr "Groupe de clients par défaut"
 #. Label of the description (Text Editor) field in DocType 'Homepage Featured
 #. Product'
 #. Label of the description (Text Editor) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Description"
 msgstr "Description"
 
@@ -445,7 +482,8 @@ msgstr "Acceptez-vous les termes et conditions de ce devis ?"
 msgid "DocType {} not found"
 msgstr "DocType {} introuvable"
 
-#: webshop/templates/includes/cart/address_card.html:14 webshop/templates/includes/cart/address_picker_card.html:10
+#: webshop/templates/includes/cart/address_card.html:14
+#: webshop/templates/includes/cart/address_picker_card.html:10
 msgid "Edit"
 msgstr "Modifier"
 
@@ -464,7 +502,8 @@ msgstr "Email"
 
 #. Label of the email (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Email Address"
 msgstr "Adresse email"
 
@@ -531,7 +570,10 @@ msgstr "Entrez des points de fidélité"
 msgid "Excl. Tax"
 msgstr "HT"
 
-#: webshop/public/js/product_ui/grid.js:176 webshop/public/js/product_ui/list.js:176 webshop/webshop/product_ui/grid.js:173 webshop/webshop/product_ui/list.js:168
+#: webshop/public/js/product_ui/grid.js:176
+#: webshop/public/js/product_ui/list.js:176
+#: webshop/webshop/product_ui/grid.js:173
+#: webshop/webshop/product_ui/list.js:168
 msgid "Explore"
 msgstr "Explorer"
 
@@ -539,7 +581,10 @@ msgstr "Explorer"
 msgid "Filter Fields Row #{0}: Fieldname {1} must be of type 'Link' or 'Table MultiSelect'"
 msgstr "Filtrez les champs de la rangée #{0} : Le nom du champ {1} doit être de type 'Link' ou 'Table MultiSelect'."
 
-#: webshop/templates/generators/item_group.html:43 webshop/templates/generators/item_group.html:51 webshop/www/all-products/index.html:18 webshop/www/all-products/index.html:26
+#: webshop/templates/generators/item_group.html:43
+#: webshop/templates/generators/item_group.html:51
+#: webshop/www/all-products/index.html:18
+#: webshop/www/all-products/index.html:26
 msgid "Filters"
 msgstr "Filtres"
 
@@ -556,7 +601,8 @@ msgstr "Premier"
 
 #. Label of the first_name (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "First Name"
 msgstr "Prénom"
 
@@ -564,7 +610,8 @@ msgstr "Prénom"
 msgid "Follow these steps to create a landing page for your store"
 msgstr "Suivez ces étapes pour créer une page d'accueil pour votre magasin"
 
-#: webshop/templates/includes/cart/cart_items.html:12 webshop/webshop/shopping_cart/cart.py:1046
+#: webshop/templates/includes/cart/cart_items.html:12
+#: webshop/webshop/shopping_cart/cart.py:1046
 msgid "Free"
 msgstr "Gratuit"
 
@@ -578,15 +625,22 @@ msgstr "Nom complet"
 msgid "Generated Documents"
 msgstr "Documents générés"
 
-#: webshop/public/js/product_ui/grid.js:204 webshop/public/js/product_ui/list.js:211 webshop/webshop/product_ui/grid.js:197 webshop/webshop/product_ui/list.js:199
+#: webshop/public/js/product_ui/grid.js:204
+#: webshop/public/js/product_ui/list.js:211
+#: webshop/webshop/product_ui/grid.js:197
+#: webshop/webshop/product_ui/list.js:199
 msgid "Go to Cart"
 msgstr "Aller au panier"
 
-#: webshop/public/js/product_ui/grid.js:204 webshop/public/js/product_ui/list.js:211 webshop/webshop/product_ui/grid.js:197 webshop/webshop/product_ui/list.js:199
+#: webshop/public/js/product_ui/grid.js:204
+#: webshop/public/js/product_ui/list.js:211
+#: webshop/webshop/product_ui/grid.js:197
+#: webshop/webshop/product_ui/list.js:199
 msgid "Go to Quote"
 msgstr "Aller au devis"
 
-#: webshop/templates/includes/cart/cart_payment_summary.html:67 webshop/templates/includes/order/order_taxes.html:106
+#: webshop/templates/includes/cart/cart_payment_summary.html:67
+#: webshop/templates/includes/order/order_taxes.html:106
 msgid "Grand Total"
 msgstr "Total TTC"
 
@@ -625,7 +679,8 @@ msgstr "Masquer les prix pour les invités"
 msgid "Hide Variants"
 msgstr "Cacher les variantes"
 
-#: webshop/webshop/doctype/override_doctype/item_group.py:115 webshop/www/all-products/index.py:13
+#: webshop/webshop/doctype/override_doctype/item_group.py:115
+#: webshop/www/all-products/index.py:13
 msgid "Home"
 msgstr "Accueil"
 
@@ -637,7 +692,8 @@ msgstr "Produit présenté sur la page d'accueil"
 #. Label of the image (Attach Image) field in DocType 'Homepage Featured
 #. Product'
 #. Label of the image (Attach) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Image"
 msgstr "Image"
 
@@ -661,7 +717,10 @@ msgstr "Vue image"
 msgid "In order to book this resource you need the following badges: {0}"
 msgstr "Pour réserver cette ressource, vous devez disposer des badges suivants : {0}"
 
-#: webshop/public/js/product_ui/list.js:151 webshop/templates/generators/item/item_add_to_cart.html:50 webshop/templates/includes/product_page.js:36 webshop/templates/includes/products_as_grid.html:18
+#: webshop/public/js/product_ui/list.js:151
+#: webshop/templates/generators/item/item_add_to_cart.html:50
+#: webshop/templates/includes/product_page.js:36
+#: webshop/templates/includes/products_as_grid.html:18
 msgid "In stock"
 msgstr "En stock"
 
@@ -703,7 +762,12 @@ msgstr "Redisearch est chargé"
 
 #. Label of the item_code (Link) field in DocType 'Homepage Featured Product'
 #. Label of the item (Link) field in DocType 'Item Review'
-#: webshop/templates/generators/item/item_inquiry.js:47 webshop/templates/pages/cart.html:43 webshop/templates/pages/order.html:107 webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/item_review/item_review.json webshop/webshop/shopping_cart/cart.py:501
+#: webshop/templates/generators/item/item_inquiry.js:47
+#: webshop/templates/pages/cart.html:43
+#: webshop/templates/pages/order.html:107
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/item_review/item_review.json
+#: webshop/webshop/shopping_cart/cart.py:501
 msgid "Item"
 msgstr "Article"
 
@@ -715,7 +779,13 @@ msgstr "Unité de mesure de réservation"
 #. Label of the item_code (Data) field in DocType 'Recommended Items'
 #. Label of the item_code (Link) field in DocType 'Website Item'
 #. Label of the item_code (Link) field in DocType 'Wishlist Item'
-#: webshop/public/js/product_ui/list.js:103 webshop/templates/generators/item/item_details.html:29 webshop/templates/includes/products_as_list.html:14 webshop/webshop/doctype/recommended_items/recommended_items.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist_item/wishlist_item.json webshop/webshop/product_ui/list.js:101
+#: webshop/public/js/product_ui/list.js:103
+#: webshop/templates/generators/item/item_details.html:29
+#: webshop/templates/includes/products_as_list.html:14
+#: webshop/webshop/doctype/recommended_items/recommended_items.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/product_ui/list.js:101
 msgid "Item Code"
 msgstr "Code de l'article"
 
@@ -737,7 +807,9 @@ msgstr "Détails de l'article"
 #. Label of the item_group (Link) field in DocType 'Website Item'
 #. Label of the item_group (Link) field in DocType 'Website Item Group'
 #. Label of the item_group (Link) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/website_item_group/website_item_group.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/website_item_group/website_item_group.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Item Group"
 msgstr "Groupe d'article"
 
@@ -750,7 +822,9 @@ msgstr "Image de l'article (si ce n'est diaporama)"
 #. Label of the item_name (Data) field in DocType 'Homepage Featured Product'
 #. Label of the item_name (Data) field in DocType 'Website Item'
 #. Label of the item_name (Data) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Item Name"
 msgstr "Nom de l'article"
 
@@ -766,7 +840,8 @@ msgid "Item Search Settings"
 msgstr "Paramètres de recherche de l'article"
 
 #. Label of the items (Table) field in DocType 'Wishlist'
-#: webshop/templates/pages/cart.html:38 webshop/webshop/doctype/wishlist/wishlist.json
+#: webshop/templates/pages/cart.html:38
+#: webshop/webshop/doctype/wishlist/wishlist.json
 msgid "Items"
 msgstr "Articles"
 
@@ -791,7 +866,8 @@ msgstr "Dernière"
 
 #. Label of the last_name (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Last Name"
 msgstr "Nom de famille"
 
@@ -829,11 +905,13 @@ msgstr "MRP {0}"
 msgid "Make Purchase Invoice"
 msgstr "Créer une facture"
 
-#: webshop/webshop/doctype/website_item/website_item.py:55 webshop/webshop/shopping_cart/cart.py:855
+#: webshop/webshop/doctype/website_item/website_item.py:55
+#: webshop/webshop/shopping_cart/cart.py:855
 msgid "Mandatory"
 msgstr "Obligatoire"
 
-#: webshop/webshop/doctype/webshop_settings/webshop_settings.js:91 webshop/webshop/doctype/webshop_settings/webshop_settings.js:99
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.js:91
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.js:99
 msgid "Mandatory field: {0}"
 msgstr "Champ obligatoire : {0}"
 
@@ -845,7 +923,8 @@ msgstr "Message"
 msgid "Missing"
 msgstr "Manquant"
 
-#: webshop/webshop/doctype/webshop_settings/webshop_settings.py:121 webshop/webshop/doctype/webshop_settings/webshop_settings.py:125
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.py:121
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.py:125
 msgid "Missing Currency"
 msgstr "Devise manquante"
 
@@ -890,7 +969,8 @@ msgstr "Mon compte"
 #. Label of the naming_series (Select) field in DocType 'Venue Registration
 #. Form'
 #. Label of the naming_series (Select) field in DocType 'Website Item'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/website_item/website_item.json
 msgid "Naming Series"
 msgstr "Masque de numérotation"
 
@@ -910,11 +990,14 @@ msgstr "Nouvelle adresse"
 msgid "New resource booking error"
 msgstr "Erreur lors de la nouvelle réservation de ressource"
 
-#: webshop/public/js/product_ui/views.js:193 webshop/webshop/web_template/hero_slider/hero_slider.html:73
+#: webshop/public/js/product_ui/views.js:193
+#: webshop/webshop/web_template/hero_slider/hero_slider.html:73
 msgid "Next"
 msgstr "Suivant"
 
-#: webshop/templates/generators/item/item_reviews.html:38 webshop/templates/pages/customer_reviews.html:44 webshop/templates/pages/customer_reviews.html:52
+#: webshop/templates/generators/item/item_reviews.html:38
+#: webshop/templates/pages/customer_reviews.html:44
+#: webshop/templates/pages/customer_reviews.html:52
 msgid "No Reviews"
 msgstr "Aucun commentaire"
 
@@ -926,7 +1009,8 @@ msgstr "Aucune finalisation de commande disponible"
 msgid "No pickup locations found"
 msgstr "Aucun point de collecte trouvé"
 
-#: webshop/public/js/product_ui/views.js:538 webshop/www/all-products/not_found.html:1
+#: webshop/public/js/product_ui/views.js:538
+#: webshop/www/all-products/not_found.html:1
 msgid "No products found"
 msgstr "Aucun produit trouvé"
 
@@ -934,11 +1018,13 @@ msgstr "Aucun produit trouvé"
 msgid "No products found."
 msgstr "Aucun produit trouvé."
 
-#: webshop/public/js/product_ui/search.js:196 webshop/webshop/product_ui/search.js:167
+#: webshop/public/js/product_ui/search.js:196
+#: webshop/webshop/product_ui/search.js:167
 msgid "No searches yet."
 msgstr "Aucune recherche pour l'instant."
 
-#: webshop/templates/includes/macros.html:339 webshop/templates/includes/macros.html:372
+#: webshop/templates/includes/macros.html:339
+#: webshop/templates/includes/macros.html:372
 msgid "No values"
 msgstr "Aucune valeur"
 
@@ -954,11 +1040,13 @@ msgstr "Non Applicable"
 msgid "Not Permitted"
 msgstr "Non autorisé"
 
-#: webshop/webshop/doctype/website_item/website_item_list.js:17 webshop/webshop/shopping_cart/booking.py:58
+#: webshop/webshop/doctype/website_item/website_item_list.js:17
+#: webshop/webshop/shopping_cart/booking.py:58
 msgid "Not Published"
 msgstr "Non publié"
 
-#: webshop/templates/includes/product_page.js:33 webshop/templates/includes/products_as_grid.html:20
+#: webshop/templates/includes/product_page.js:33
+#: webshop/templates/includes/products_as_grid.html:20
 msgid "Not in stock"
 msgstr "En rupture de stock"
 
@@ -970,7 +1058,9 @@ msgstr "Note"
 msgid "Nothing more to show."
 msgstr "Rien de plus à montrer."
 
-#: webshop/public/js/product_ui/grid.js:139 webshop/public/js/product_ui/list.js:118 webshop/webshop/product_ui/list.js:116
+#: webshop/public/js/product_ui/grid.js:139
+#: webshop/public/js/product_ui/list.js:118
+#: webshop/webshop/product_ui/list.js:116
 msgid "OFF"
 msgstr "OFF"
 
@@ -1032,7 +1122,12 @@ msgstr "Nom de l'organisation"
 msgid "Out of Stock"
 msgstr "Rupture de stock"
 
-#: webshop/public/js/product_ui/grid.js:162 webshop/public/js/product_ui/list.js:145 webshop/templates/generators/item/item_add_to_cart.html:46 webshop/templates/includes/macros.html:220 webshop/webshop/product_ui/grid.js:159 webshop/webshop/product_ui/list.js:143
+#: webshop/public/js/product_ui/grid.js:162
+#: webshop/public/js/product_ui/list.js:145
+#: webshop/templates/generators/item/item_add_to_cart.html:46
+#: webshop/templates/includes/macros.html:220
+#: webshop/webshop/product_ui/grid.js:159
+#: webshop/webshop/product_ui/list.js:143
 msgid "Out of stock"
 msgstr "Rupture de stock"
 
@@ -1094,7 +1189,8 @@ msgid "Payment Summary"
 msgstr "Récapitulatif de paiement"
 
 #. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
-#: webshop/templates/pages/order.html:80 webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/templates/pages/order.html:80
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 msgid "Pending"
 msgstr "En attente"
 
@@ -1129,11 +1225,14 @@ msgstr "Position"
 
 #. Label of the pincode (Data) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/public/js/shopping_cart.js:405 webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/public/js/shopping_cart.js:405
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Postal Code"
 msgstr "Code postal"
 
-#: webshop/public/js/product_ui/views.js:183 webshop/webshop/web_template/hero_slider/hero_slider.html:65
+#: webshop/public/js/product_ui/views.js:183
+#: webshop/webshop/web_template/hero_slider/hero_slider.html:65
 msgid "Previous"
 msgstr "Précedent"
 
@@ -1173,11 +1272,13 @@ msgstr "Finaliser la commande"
 msgid "Proceed to checkout / shipping"
 msgstr "Finaliser la commande / livraison"
 
-#: webshop/templates/generators/item/item_specifications.html:7 webshop/webshop/doctype/website_item/website_item.py:367
+#: webshop/templates/generators/item/item_specifications.html:7
+#: webshop/webshop/doctype/website_item/website_item.py:367
 msgid "Product Details"
 msgstr "Détails du produit"
 
-#: webshop/templates/pages/product_search.html:3 webshop/templates/pages/product_search.html:5
+#: webshop/templates/pages/product_search.html:3
+#: webshop/templates/pages/product_search.html:5
 msgid "Product Search"
 msgstr "Recherche de produit"
 
@@ -1199,7 +1300,9 @@ msgid "Publish in Website"
 msgstr "Publier sur le site web"
 
 #. Label of the published (Check) field in DocType 'Website Item'
-#: webshop/public/js/override/item.js:27 webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/website_item/website_item_list.js:15
+#: webshop/public/js/override/item.js:27
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/website_item/website_item_list.js:15
 msgid "Published"
 msgstr "Publié"
 
@@ -1216,7 +1319,8 @@ msgstr "Publication en cours..."
 msgid "Qty "
 msgstr "Qté"
 
-#: webshop/templates/pages/cart.html:44 webshop/templates/pages/order.html:110
+#: webshop/templates/pages/cart.html:44
+#: webshop/templates/pages/order.html:110
 msgid "Quantity"
 msgstr "Quantité"
 
@@ -1243,7 +1347,8 @@ msgstr "Prix unitaire:"
 msgid "Rating"
 msgstr "Notation"
 
-#: webshop/public/js/product_ui/search.js:137 webshop/webshop/product_ui/search.js:115
+#: webshop/public/js/product_ui/search.js:137
+#: webshop/webshop/product_ui/search.js:115
 msgid "Recent"
 msgstr "Récent"
 
@@ -1254,7 +1359,8 @@ msgstr "Recommandé"
 #. Name of a DocType
 #. Label of the recommended_items_section (Section Break) field in DocType
 #. 'Website Item'
-#: webshop/webshop/doctype/recommended_items/recommended_items.json webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/recommended_items/recommended_items.json
+#: webshop/webshop/doctype/website_item/website_item.json
 msgid "Recommended Items"
 msgstr "Articles recommandés"
 
@@ -1268,7 +1374,8 @@ msgstr "Articles recommandés/similaires"
 msgid "Redirect on Action"
 msgstr "Redirection en cas d'action"
 
-#: webshop/webshop/redisearch_utils.py:260 webshop/webshop/redisearch_utils.py:264
+#: webshop/webshop/redisearch_utils.py:260
+#: webshop/webshop/redisearch_utils.py:264
 msgid "Redisearch Error"
 msgstr "Erreur Redisearch"
 
@@ -1286,7 +1393,8 @@ msgstr "S'inscrire"
 msgid "Request for Quote"
 msgstr "Demande de devis"
 
-#: webshop/public/js/customer_reviews.js:60 webshop/templates/generators/item/item_reviews.html:74
+#: webshop/public/js/customer_reviews.js:60
+#: webshop/templates/generators/item/item_reviews.html:74
 msgid "Review Submitted"
 msgstr "Votre commentaire a été publié"
 
@@ -1304,7 +1412,10 @@ msgstr "Commentaires"
 #. Label of the route (Small Text) field in DocType 'Recommended Items'
 #. Label of the route (Small Text) field in DocType 'Website Item'
 #. Label of the route (Small Text) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/recommended_items/recommended_items.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/recommended_items/recommended_items.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Route"
 msgstr "Chemin"
 
@@ -1327,11 +1438,13 @@ msgstr "Enregistrer"
 msgid "Save Quotations as Draft"
 msgstr "Enregistrer les devis en brouillon"
 
-#: webshop/templates/includes/order/order_taxes.html:35 webshop/templates/includes/order/order_taxes.html:86
+#: webshop/templates/includes/order/order_taxes.html:35
+#: webshop/templates/includes/order/order_taxes.html:86
 msgid "Savings"
 msgstr "Économies"
 
-#: webshop/templates/includes/macros.html:319 webshop/templates/includes/macros.html:351
+#: webshop/templates/includes/macros.html:319
+#: webshop/templates/includes/macros.html:351
 msgid "Search"
 msgstr "Rechercher"
 
@@ -1370,11 +1483,13 @@ msgstr "Voir vos commandes passées"
 msgid "See past quotations"
 msgstr "Voir vos devis passés"
 
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:19 webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:63
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:19
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:63
 msgid "Select"
 msgstr "Sélectionner"
 
-#: webshop/templates/includes/cart/cart_address.html:35 webshop/templates/includes/cart/cart_address.html:82
+#: webshop/templates/includes/cart/cart_address.html:35
+#: webshop/templates/includes/cart/cart_address.html:82
 msgctxt "Shopping cart address"
 msgid "Select"
 msgstr "Sélectionner"
@@ -1391,7 +1506,8 @@ msgstr "Sélectionnez un point de retrait"
 msgid "Select a shipping method"
 msgstr "Sélectionnez un mode de livraison"
 
-#: webshop/webshop/product_ui/grid.js:213 webshop/webshop/product_ui/list.js:215
+#: webshop/webshop/product_ui/grid.js:213
+#: webshop/webshop/product_ui/list.js:215
 msgid "Select a slot"
 msgstr "Choisir un créneau"
 
@@ -1401,7 +1517,8 @@ msgstr "Sélectionné"
 
 #. Label of the website_item (Link) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Selected Website Item"
 msgstr "Article du site web sélectionné"
 
@@ -1430,20 +1547,26 @@ msgstr "Définir une règle de taxation pour le panier"
 msgid "Shipping"
 msgstr "Livraison"
 
-#: webshop/templates/includes/cart/cart_address.html:9 webshop/templates/includes/cart/cart_address_picker.html:2
+#: webshop/templates/includes/cart/cart_address.html:9
+#: webshop/templates/includes/cart/cart_address_picker.html:2
 msgid "Shipping Address"
 msgstr "Adresse de livraison"
 
 #. Label of the shop_by_category_section (Section Break) field in DocType
 #. 'Webshop Settings'
-#: webshop/webshop/doctype/override_doctype/item_group.py:103 webshop/webshop/doctype/webshop_settings/webshop_settings.json webshop/www/shop-by-category/index.html:2 webshop/www/shop-by-category/index.py:40
+#: webshop/webshop/doctype/override_doctype/item_group.py:103
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.json
+#: webshop/www/shop-by-category/index.html:2
+#: webshop/www/shop-by-category/index.py:40
 msgid "Shop by Category"
 msgstr "Acheter par catégorie"
 
 #. Label of the section_break_18 (Section Break) field in DocType 'Webshop
 #. Settings'
 #. Label of the cart_tab (Tab Break) field in DocType 'Webshop Settings'
-#: webshop/templates/pages/cart.html:3 webshop/templates/pages/cart.html:5 webshop/webshop/doctype/webshop_settings/webshop_settings.json
+#: webshop/templates/pages/cart.html:3
+#: webshop/templates/pages/cart.html:5
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 msgid "Shopping Cart"
 msgstr "Panier"
 
@@ -1525,7 +1648,8 @@ msgstr "Afficher dans la finalisation de commande"
 
 #. Label of the slideshow (Link) field in DocType 'Webshop Settings'
 #. Label of the slideshow (Link) field in DocType 'Website Item'
-#: webshop/webshop/doctype/webshop_settings/webshop_settings.json webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.json
+#: webshop/webshop/doctype/website_item/website_item.json
 msgid "Slideshow"
 msgstr "Diaporama"
 
@@ -1583,7 +1707,8 @@ msgstr "Chargé des stocks"
 msgid "Subject"
 msgstr "Sujet"
 
-#: webshop/public/js/customer_reviews.js:68 webshop/templates/generators/item/item_reviews.html:83
+#: webshop/public/js/customer_reviews.js:68
+#: webshop/templates/generators/item/item_reviews.html:83
 msgid "Submit"
 msgstr "Valider"
 
@@ -1591,7 +1716,8 @@ msgstr "Valider"
 msgid "Submitted"
 msgstr "Validé"
 
-#: webshop/public/js/customer_reviews.js:54 webshop/templates/generators/item/item_reviews.html:69
+#: webshop/public/js/customer_reviews.js:54
+#: webshop/templates/generators/item/item_reviews.html:69
 msgid "Submitting Review ..."
 msgstr "Publication du commentaire..."
 
@@ -1603,7 +1729,8 @@ msgstr "Abonnement"
 #. Label of the subscription_templates (Small Text) field in DocType 'Venue
 #. Registration Form'
 #. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Subscription Templates"
 msgstr "Modèles d'abonnement"
 
@@ -1612,7 +1739,11 @@ msgid "Subtotal"
 msgstr "Sous-total"
 
 #. Name of a role
-#: webshop/webshop/doctype/item_review/item_review.json webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/doctype/webshop_settings/webshop_settings.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist/wishlist.json
+#: webshop/webshop/doctype/item_review/item_review.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist/wishlist.json
 msgid "System Manager"
 msgstr "Responsable Système"
 
@@ -1621,7 +1752,8 @@ msgstr "Responsable Système"
 msgid "Tabs"
 msgstr "Onglets"
 
-#: webshop/webshop/doctype/website_item/website_item_list.js:7 webshop/webshop/doctype/website_item/website_item_list.js:9
+#: webshop/webshop/doctype/website_item/website_item_list.js:7
+#: webshop/webshop/doctype/website_item/website_item_list.js:9
 msgid "Template"
 msgstr "Modèle"
 
@@ -1658,7 +1790,8 @@ msgstr "Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionn
 #. Label of the thumbnail (Attach Image) field in DocType 'Homepage Featured
 #. Product'
 #. Label of the thumbnail (Data) field in DocType 'Website Item'
-#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/website_item/website_item.json
 msgid "Thumbnail"
 msgstr "Vignette"
 
@@ -1682,7 +1815,9 @@ msgstr "Article non publié"
 #. Label of the user (Link) field in DocType 'Item Review'
 #. Label of the user (Link) field in DocType 'Venue Registration Form'
 #. Label of the user (Link) field in DocType 'Wishlist'
-#: webshop/webshop/doctype/item_review/item_review.json webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/doctype/wishlist/wishlist.json
+#: webshop/webshop/doctype/item_review/item_review.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/wishlist/wishlist.json
 msgid "User"
 msgstr "Utilisateur"
 
@@ -1694,7 +1829,8 @@ msgstr "Valable jusqu'au"
 msgid "Validate your selection"
 msgstr "Valider votre sélection"
 
-#: webshop/webshop/doctype/website_item/website_item_list.js:11 webshop/webshop/doctype/website_item/website_item_list.js:13
+#: webshop/webshop/doctype/website_item/website_item_list.js:11
+#: webshop/webshop/doctype/website_item/website_item_list.js:13
 msgid "Variant"
 msgstr "Variante"
 
@@ -1714,12 +1850,16 @@ msgstr "Gestionnaire du lieu"
 
 #. Name of a DocType
 #. Title of the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Venue Registration Form"
 msgstr "Formulaire d'inscription au lieu"
 
 #. Label of the view (Button) field in DocType 'Homepage Featured Product'
-#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json webshop/webshop/doctype/website_item/website_item.js:13 webshop/webshop/doctype/website_item/website_item.js:20 webshop/webshop/doctype/website_item/website_item.js:24
+#: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
+#: webshop/webshop/doctype/website_item/website_item.js:13
+#: webshop/webshop/doctype/website_item/website_item.js:20
+#: webshop/webshop/doctype/website_item/website_item.js:24
 msgid "View"
 msgstr "Vue"
 
@@ -1770,13 +1910,16 @@ msgstr "Valeurs de modèle de bloc web"
 
 #. Label of a Desktop Icon
 #. Title of a Workspace Sidebar
-#: webshop/desktop_icon/webshop.json webshop/workspace_sidebar/webshop.json
+#: webshop/desktop_icon/webshop.json
+#: webshop/workspace_sidebar/webshop.json
 msgid "Webshop"
 msgstr "Webshop"
 
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
-#: webshop/webshop/doctype/webshop_settings/webshop_settings.json webshop/webshop/doctype/website_item/website_item.js:22 webshop/workspace_sidebar/webshop.json
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.json
+#: webshop/webshop/doctype/website_item/website_item.js:22
+#: webshop/workspace_sidebar/webshop.json
 msgid "Webshop Settings"
 msgstr "Paramètres e-commerce"
 
@@ -1808,7 +1951,10 @@ msgstr "L'image du site web {0} attachée à l'article {1} est introuvable"
 #. Label of the website_item (Link) field in DocType 'Recommended Items'
 #. Name of a DocType
 #. Label of the website_item (Link) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/item_review/item_review.json webshop/webshop/doctype/recommended_items/recommended_items.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/item_review/item_review.json
+#: webshop/webshop/doctype/recommended_items/recommended_items.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Website Item"
 msgstr "Article du site web"
 
@@ -1836,7 +1982,9 @@ msgstr "Image de l'article du site web"
 #. Label of the website_item_name (Data) field in DocType 'Recommended Items'
 #. Label of the web_item_name (Data) field in DocType 'Website Item'
 #. Label of the web_item_name (Data) field in DocType 'Wishlist Item'
-#: webshop/webshop/doctype/recommended_items/recommended_items.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/doctype/recommended_items/recommended_items.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Website Item Name"
 msgstr "Nom de l'article du site web"
 
@@ -1868,7 +2016,9 @@ msgid "Website Item {0} has been created."
 msgstr "L'article de site web {0} a été créé."
 
 #. Name of a role
-#: webshop/webshop/doctype/item_review/item_review.json webshop/webshop/doctype/website_item/website_item.json webshop/webshop/doctype/wishlist/wishlist.json
+#: webshop/webshop/doctype/item_review/item_review.json
+#: webshop/webshop/doctype/website_item/website_item.json
+#: webshop/webshop/doctype/wishlist/wishlist.json
 msgid "Website Manager"
 msgstr "Responsable du site web"
 
@@ -1894,7 +2044,9 @@ msgid "Website display name"
 msgstr "Nom d'affichage sur le site web"
 
 #. Name of a DocType
-#: webshop/templates/pages/wishlist.html:3 webshop/templates/pages/wishlist.html:5 webshop/webshop/doctype/wishlist/wishlist.json
+#: webshop/templates/pages/wishlist.html:3
+#: webshop/templates/pages/wishlist.html:5
+#: webshop/webshop/doctype/wishlist/wishlist.json
 msgid "Wishlist"
 msgstr "Liste d'envies"
 
@@ -1911,7 +2063,10 @@ msgstr "La liste d'envies est vide !"
 msgid "Wishlist is empty!"
 msgstr "La liste d'envies est vide !"
 
-#: webshop/public/js/customer_reviews.js:21 webshop/templates/generators/item/item_reviews.html:15 webshop/templates/generators/item/item_reviews.html:51 webshop/templates/pages/customer_reviews.html:20
+#: webshop/public/js/customer_reviews.js:21
+#: webshop/templates/generators/item/item_reviews.html:15
+#: webshop/templates/generators/item/item_reviews.html:51
+#: webshop/templates/pages/customer_reviews.html:20
 msgid "Write a Review"
 msgstr "Rédiger un avis"
 
@@ -1951,7 +2106,9 @@ msgstr "Vos coordonnées"
 msgid "Your subscription"
 msgstr "Votre abonnement"
 
-#: webshop/templates/includes/macros.html:231 webshop/templates/includes/macros.html:255 webshop/templates/includes/macros.html:259
+#: webshop/templates/includes/macros.html:231
+#: webshop/templates/includes/macros.html:255
+#: webshop/templates/includes/macros.html:259
 msgid "out of 5"
 msgstr "sur 5"
 
@@ -1986,3 +2143,111 @@ msgstr "{0} places restantes"
 #: webshop/webshop/product_data_engine/filters.py:169
 msgid "{0}% and below"
 msgstr "{0}% et moins"
+
+msgid "6"
+msgstr "6"
+
+msgid "Card 1"
+msgstr "Carte 1"
+
+msgid "Card 10"
+msgstr "Carte 10"
+
+msgid "Card 11"
+msgstr "Carte 11"
+
+msgid "Card 12"
+msgstr "Carte 12"
+
+msgid "Card 2"
+msgstr "Carte 2"
+
+msgid "Card 3"
+msgstr "Carte 3"
+
+msgid "Card 4"
+msgstr "Carte 4"
+
+msgid "Card 5"
+msgstr "Carte 5"
+
+msgid "Card 6"
+msgstr "Carte 6"
+
+msgid "Card 7"
+msgstr "Carte 7"
+
+msgid "Card 8"
+msgstr "Carte 8"
+
+msgid "Card 9"
+msgstr "Carte 9"
+
+msgid "Content Align"
+msgstr "Alignement du contenu"
+
+msgid "Count Based On"
+msgstr "Compter par"
+
+msgid "Featured"
+msgstr "Mis en avant"
+
+msgid "Group Buy (Cart)"
+msgstr "Achat groupé (Panier)"
+
+msgid "Hero Slider"
+msgstr "Carrousel hero"
+
+msgid "Item Card Group"
+msgstr "Groupe de cartes d'articles"
+
+msgid "Primary Action"
+msgstr "Action principale"
+
+msgid "Primary Action Label"
+msgstr "Libellé de l'action principale"
+
+msgid "Product Card"
+msgstr "Carte produit"
+
+msgid "Product Category Cards"
+msgstr "Cartes de catégories de produits"
+
+msgid "Shipping Rule"
+msgstr "Règle de livraison"
+
+msgid "Show Controls"
+msgstr "Afficher les contrôles"
+
+msgid "Show Indicators"
+msgstr "Afficher les indicateurs"
+
+msgid "Slide 1"
+msgstr "Diapositive 1"
+
+msgid "Slide 2"
+msgstr "Diapositive 2"
+
+msgid "Slide 3"
+msgstr "Diapositive 3"
+
+msgid "Slide 4"
+msgstr "Diapositive 4"
+
+msgid "Slide 5"
+msgstr "Diapositive 5"
+
+msgid "Slide Theme"
+msgstr "Thème de la diapositive"
+
+msgid "Slider Name"
+msgstr "Nom du carrousel"
+
+msgid "Subtitle"
+msgstr "Sous-titre"
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "WEB-ITM-.####"
+msgstr "WEB-ITM-.####"
