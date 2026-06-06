@@ -16,6 +16,11 @@ from frappe.utils.nestedset import get_root_of
 from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.utils.product import get_web_item_qty_in_stock
 
+try:
+	from erpnext.selling.doctype.quotation.quotation import _make_sales_order
+except ImportError:
+	from erpnext.selling.doctype.quotation.mapper import _make_sales_order
+
 
 class WebsitePriceListMissingError(frappe.ValidationError):
 	pass
@@ -262,8 +267,6 @@ def place_order(quotation_name=None):
 
 	if not (quotation.shipping_address_name or quotation.customer_address):
 		frappe.throw(_("Set Shipping Address or Billing Address"))
-
-	from erpnext.selling.doctype.quotation.quotation import _make_sales_order
 
 	sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
 	sales_order.payment_schedule = []
@@ -742,6 +745,7 @@ def _set_price_list(cart_settings, quotation=None):
 def set_taxes(quotation, cart_settings):
 	"""set taxes based on billing territory"""
 	from erpnext.accounts.party import set_taxes
+	from erpnext.accounts.services.taxes import TaxService
 
 	customer_group = frappe.db.get_value("Customer", quotation.party_name, "customer_group")
 
@@ -763,8 +767,9 @@ def set_taxes(quotation, cart_settings):
 	quotation.set("taxes", [])
 
 	# append taxes
-	quotation.append_taxes_from_master()
-	quotation.append_taxes_from_item_tax_template()
+	tax_service = TaxService(quotation)
+	tax_service.append_taxes_from_master()
+	tax_service.append_taxes_from_item_tax_template()
 
 
 def get_party(user=None):
