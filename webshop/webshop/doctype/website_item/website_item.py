@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, List, Union
 
 if TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
-	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -224,25 +223,8 @@ class WebsiteItem(WebsiteGenerator):
 		if self.slideshow:
 			context.update(get_slideshow(self))
 
-		context.skip_cart = self.can_skip_cart()
-		if context.booking_enabled:
-			booking_settings: "BookingSettings" = frappe.get_cached_doc("Booking Settings")  # type: ignore
-			context.booking_can_cancel = booking_settings.allow_event_cancellation or 0
-			context.booking_cancellation_delay = booking_settings.cancellation_delay or 0
-			context.uom_infos = booking_settings.get_uom_infos()
-
 		self.set_metatags(context)
 		self.set_shopping_cart_data(context)
-
-		# if (
-		# 	self.calendar_display == "Only show calendar to logged in users"
-		# 	and frappe.session.user == "Guest"
-		# ):
-		# 	context.hide_booking_calendar = True
-		# 	context.hide_booking_calendar_because_guest = True
-
-		# if self.calendar_display == "Do not show calendar":
-		# 	context.hide_booking_calendar = True
 
 		settings = context.shopping_cart.cart_settings
 
@@ -266,13 +248,6 @@ class WebsiteItem(WebsiteGenerator):
 			context.recommended_items = self.get_recommended_items(settings)
 
 		return context
-
-	def can_skip_cart(self, uom=None, **kwargs) -> bool | None:
-		if not frappe.db.exists("DocType", "Booking Settings"):
-			return
-		skip_cart_role = frappe.db.get_single_value("Booking Settings", "role_allowed_to_skip_cart")
-		if skip_cart_role in frappe.get_roles():
-			return True
 
 	def set_selected_attributes(self, variants, context, attribute_values_available):
 		for variant in variants:

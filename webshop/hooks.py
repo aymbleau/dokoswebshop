@@ -21,7 +21,6 @@ on_session_creation = [
 ]
 update_website_context = [
 	"webshop.webshop.shopping_cart.utils.update_website_context",
-	"webshop.webshop.doctype.override_doctype.booking_settings.update_website_context",
 ]
 
 website_generators = ["Website Item", "Item Group"]
@@ -29,7 +28,6 @@ website_generators = ["Website Item", "Item Group"]
 override_doctype_class = {
 	"Item Group": "webshop.webshop.doctype.override_doctype.item_group.WebshopItemGroup",
 	"Item": "webshop.webshop.doctype.override_doctype.item.WebshopItem",
-	"Quotation": "webshop.webshop.doctype.override_doctype.quotation.WebshopQuotation",
 	"Sales Order": "webshop.controllers.sales_order.WebshopSalesOrder",
 }
 
@@ -71,8 +69,6 @@ doc_events = {
 	},
 }
 
-
-override_webshop_settings = ["webshop.webshop.overrides.override_webshop_settings"]
 
 authorized_modes_of_payment = (
 	"webshop.webshop.doctype.override_doctype.mode_of_payment.get_authorized_modes_of_payment"
