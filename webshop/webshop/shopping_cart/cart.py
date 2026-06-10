@@ -79,13 +79,6 @@ def get_cart_quotation(doc=None):
 	if route == "checkout":
 		add_context_for_checkout(doc, context)
 
-	if route == "cart":
-		if any(item.is_free_item and item.resource_booking for item in doc.items):
-			from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
-			from bookings.bookings.utils.customer import get_customer
-
-			context["credits_balance"] = get_balance(get_customer())
-
 	add_context_for_custom_blocks(doc, route, context)
 
 	for hook in frappe.get_hooks("override_cart_quotation_context"):
@@ -328,9 +321,6 @@ def update_cart(
 	additional_notes=None,
 	with_items=False,
 	uom=None,
-	booking=None,
-	event_registration=None,
-	recurrence_period=None,
 ):
 	quotation = _get_cart_quotation()
 
@@ -340,31 +330,13 @@ def update_cart(
 		"additional_notes": additional_notes,
 		"with_items": with_items,
 		"uom": uom,
-		"booking": booking,
-		"event_registration": event_registration,
-		"recurrence_period": recurrence_period,
 	}
 
 	empty_card = False
 	qty = flt(qty)
 
 	if qty == 0:
-		if booking:
-			quotation_items = quotation.get("items", filters={"resource_booking": ["!=", booking]})
-			was_in_cart = bool(quotation.get("items", filters={"resource_booking": booking}))
-			if not was_in_cart:
-				vals = frappe.db.get_value("Resource Booking", booking, ["status", "user"])
-				if vals == ("In cart", frappe.session.user):
-					frappe.delete_doc("Resource Booking", booking, ignore_permissions=True, force=True)
-		elif event_registration:
-			quotation_items = quotation.get(
-				"items", filters={"event_registration": ["!=", event_registration]}
-			)
-		else:
-			quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
-			quotation_items += quotation.get(
-				"items", filters={"item_code": ["=", item_code], "resource_booking": ["!=", None]}
-			)
+		quotation_items = quotation.get("items", filters={"item_code": ["!=", item_code]})
 
 		for hook in frappe.get_hooks("on_cart_item_removal"):
 			frappe.get_attr(hook)(quotation, quotation_items, request_args)
@@ -379,8 +351,6 @@ def update_cart(
 		_keys = {
 			"item_code": item_code,
 			"uom": uom,
-			"resource_booking": booking,
-			"event_registration": event_registration,
 		}
 		for key in _keys:
 			if _keys[key]:
@@ -400,7 +370,6 @@ def update_cart(
 					"qty": qty,
 					"additional_notes": additional_notes,
 					"uom": uom,
-					"resource_booking": booking,
 					"warehouse": warehouse,
 				},
 			)
@@ -413,9 +382,6 @@ def update_cart(
 
 		for hook in frappe.get_hooks("on_cart_item_update"):
 			frappe.get_attr(hook)(quotation, quotation_items, request_args)
-
-		if recurrence_period and recurrence_period != "None":
-			quotation.recurrence_period = recurrence_period
 
 	apply_cart_settings(quotation=quotation)
 
