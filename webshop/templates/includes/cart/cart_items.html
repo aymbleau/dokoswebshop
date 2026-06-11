@@ -1,5 +1,4 @@
 {% from "webshop/templates/includes/macros.html" import product_image %}
-{% set dataAttributes = "" %}
 
 {% macro item_subtotal(item) %}
 <div class="text-nowrap">
@@ -24,6 +23,10 @@
 {% endmacro %}
 
 {% for d in doc.items %}
+{% set dataAttributes = {
+"data-item-code": d.item_code,
+"data-event-registration": d.event_registration
+} | xmlattr %}
 <tr data-name="{{ d.name }}">
 	<td style="width: 60%;">
 		<div class="d-flex">
@@ -73,7 +76,7 @@
 					{{ '–' if not d.is_free_item else ''}}
 				</button>
 
-				<input class="form-control text-center cart-qty" value="{{ d.get_formatted('qty') }}" {{ dataAttributes }}" style="max-width: 70px;" {{ disabled }}>
+				<input class="form-control text-center cart-qty" value="{{ d.get_formatted('qty') }}" {{ dataAttributes }} style="max-width: 70px;" {{ disabled }}>
 
 				<button class="input-group-append btn btn-md cart-btn" data-dir="up" {{ disabled }}>
 					{{ '+' if not d.is_free_item else ''}}
