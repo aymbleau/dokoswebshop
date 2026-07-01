@@ -461,6 +461,14 @@ def add_new_address(doc):
 	address = frappe.new_doc("Address")
 	address.update(frappe.parse_json(doc))
 	address.link_address()
+
+	# Ensure the new address belongs to the current cart party. link_address() only
+	# auto-links via the owner's Contact, which can be missing/incomplete for a brand-new
+	# portal user, leaving the address unlinked and failing PartyValidator at checkout.
+	party = get_party()
+	if party and not address.has_link(party.doctype, party.name):
+		address.append("links", {"link_doctype": party.doctype, "link_name": party.name})
+
 	address.save(ignore_permissions=True)
 
 	return address
