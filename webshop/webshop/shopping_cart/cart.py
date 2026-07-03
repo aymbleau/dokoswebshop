@@ -779,6 +779,12 @@ def get_party(user=None):
 	if not user:
 		user = frappe.session.user
 
+	# A booking organization must never represent the Administrator account: resolving the cart
+	# under the Administrator session used to mint a Customer named get_fullname("Administrator")
+	# and expose it to real users (see bookings#185).
+	if user == "Administrator":
+		return None
+
 	contact_name = get_contact_name(user)
 	party = None
 
