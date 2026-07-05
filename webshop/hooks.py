@@ -10,6 +10,15 @@ app_version = _version
 
 required_apps = ["payments", "erpnext"]
 
+add_to_apps_screen = [
+	{
+		"name": "webshop",
+		"logo": "/assets/webshop/images/webshop_logo.svg",
+		"title": "Webshop",
+		"route": "/all-products",
+	}
+]
+
 web_include_css = "webshop-web.bundle.css"
 
 web_include_js = "web.bundle.js"
