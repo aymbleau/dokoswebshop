@@ -730,7 +730,14 @@ def _set_price_list(cart_settings, quotation=None):
 	"""Set price list based on customer or shopping cart default"""
 	from erpnext.accounts.party import get_default_price_list
 
-	party_name = quotation.get("party_name") if quotation else get_party().get("name")
+	if quotation:
+		party_name = quotation.get("party_name")
+	else:
+		# get_party() returns None when there is no resolvable party (e.g. the Administrator
+		# session, which must never own a webshop party — see get_party). Display paths such as
+		# product listing and price fetching still need to run, so fall back to the cart default.
+		party = get_party()
+		party_name = party.name if party else None
 	selling_price_list = None
 
 	# check if default customer price list exists
