@@ -140,6 +140,9 @@ class TestShoppingCart(WebshopTestSuite):
 	@WebshopTestSuite.change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
 	def test_cart_without_checkout_and_draft_quotation(self):
 		"Test impact of 'save_quotations_as_draft' checkbox."
+		# The Administrator can no longer own a webshop party (see get_party), so a cart must be
+		# built under a real portal customer.
+		self.login_as_customer()
 		frappe.local.shopping_cart_settings = None
 
 		# add item to cart
@@ -223,6 +226,10 @@ class TestShoppingCart(WebshopTestSuite):
 			
 		if not frappe.db.exists("Website Item", {"item_code": "Test-Tshirt-Temp"}):
 			make_website_item(template_item)  # publish template not variant
+
+		# The Administrator can no longer own a webshop party (see get_party), so a cart must be
+		# built under a real portal customer.
+		self.login_as_customer()
 
 		update_cart("Test-Tshirt-Temp-S-R", 1)
 

@@ -730,7 +730,14 @@ def _set_price_list(cart_settings, quotation=None):
 	"""Set price list based on customer or shopping cart default"""
 	from erpnext.accounts.party import get_default_price_list
 
-	party_name = quotation.get("party_name") if quotation else get_party().get("name")
+	if quotation:
+		party_name = quotation.get("party_name")
+	else:
+		# get_party() returns None when there is no resolvable party (e.g. the Administrator
+		# session, which must never own a webshop party — see get_party). Display paths such as
+		# product listing and price fetching still need to run, so fall back to the cart default.
+		party = get_party()
+		party_name = party.name if party else None
 	selling_price_list = None
 
 	# check if default customer price list exists
@@ -779,6 +786,12 @@ def get_party(user=None):
 	if not user:
 		user = frappe.session.user
 
+	# A booking organization must never represent the Administrator account: resolving the cart
+	# under the Administrator session used to mint a Customer named get_fullname("Administrator")
+	# and expose it to real users (see bookings#185).
+	if user == "Administrator":
+		return None
+
 	contact_name = get_contact_name(user)
 	party = None
 
@@ -798,11 +811,17 @@ def get_party(user=None):
 	# if cart_settings.enable_checkout: # @dokos
 	# 	debtors_account = get_debtors_account(cart_settings) # @dokos
 
-	try:
-		if forced_customer := _handle_multi_customer():  # @dokos
-			party_doctype, party = forced_customer
-	except Exception:
-		pass
+	# The org switcher (X-Webshop-Customer header / webshop_customer cookie) is scoped to the
+	# current session. When get_party() resolves a *different* user server-side — e.g. a console
+	# or batch script filling a document's customer for each member via get_customer(member) —
+	# honoring the session's selection would bind every member to the operator's org and misfile
+	# their documents. Only consult it when resolving the session user.
+	if user == frappe.session.user:
+		try:
+			if forced_customer := _handle_multi_customer():  # @dokos
+				party_doctype, party = forced_customer
+		except Exception:
+			pass
 
 	if party:
 		doc = frappe.get_doc(party_doctype, party)
