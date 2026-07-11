@@ -179,7 +179,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Status",
-   "options": "Initiated\nPayment Method Registered\nPending\nAbandonned\nCompleted",
+   "options": "Initiated\nPayment Method Registered\nPending\nFailed\nAbandonned\nCompleted",
    "read_only": 1
   },
   {

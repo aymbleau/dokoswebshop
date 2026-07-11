@@ -160,6 +160,66 @@ class VenueRegistrationForm(Document):
 		self.flags.ignore_permissions = True
 		self.submit()
 
+	# ------------------------------------------------------------------
+	# payments v2: PaymentReferenceDocument protocol
+	#
+	# Registered in webshop/hooks.py under `payment_reference_doctypes`. Before this, webshop's
+	# participation in the payment flow was discovered only by duck typing on `on_payment_authorized`
+	# — invisible to payments, and impossible to reason about. The registration is now explicit and
+	# appears only when webshop is installed, which is what keeps webshop an addon rather than a
+	# dependency of payments.
+	# ------------------------------------------------------------------
+	def get_tx_data(self):
+		"""A registration authorises a payment *method*; it does not charge.
+
+		The subscription created on submit is what bills later, so there is no amount here — the
+		gateway is asked to set up a mandate (`amount=0` -> FlowType.MANDATE_SETUP), which is exactly
+		what the existing "Payment Method Registered" status describes.
+		"""
+		from payments.types import TxData
+
+		return TxData(
+			amount=0,
+			currency=frappe.defaults.get_global_default("currency"),
+			reference_doctype=self.doctype,
+			reference_docname=self.name,
+			payer_contact={"email": self.get("email")},
+		)
+
+	def on_payment_paid(self, psl):
+		"""Settle the registration. Returns no Payment Entry: nothing is charged, so nothing is booked."""
+		if reference := (psl.get("gateway_reference") if psl else None):
+			self.db_set("payment_reference", reference)
+
+		if self.docstatus == 0:
+			self.set_as_completed_and_submit()
+		return None
+
+	def on_payment_failed(self, psl):
+		"""Make a failed registration visible.
+
+		Previously the duck-typed callback had no failure branch at all, so a registration whose
+		payment-method setup failed sat in "Initiated" forever, indistinguishable from one still in
+		progress.
+		"""
+		if self.docstatus == 0 and self.status != "Completed":
+			self.db_set("status", "Failed")
+
+	def on_payment_refunded(self, psl, amount=None):
+		# Nothing is charged at registration, so there is nothing to refund here; a subscription
+		# refund is booked against the Sales Invoice / Payment Entry it belongs to.
+		pass
+
+	def get_redirection(self, psl=None):
+		from payments.types import Proceeded
+
+		paid = psl and psl.get("status") == "Paid"
+		return Proceeded(
+			redirect_to="/me" if paid else "/payment-failed",
+			psl_name=psl.name if psl else None,
+		)
+
+	# v1 compatibility shim: gateways not yet on v2 still call this duck-typed callback.
 	def on_payment_authorized(self, status=None, reference_no=None):
 		if reference_no:
 			self.db_set("payment_reference", reference_no)
