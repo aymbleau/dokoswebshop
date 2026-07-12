@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from contextlib import contextmanager
 from typing import Literal
 from urllib.parse import quote
 
@@ -24,6 +25,28 @@ except ImportError:
 
 class WebsitePriceListMissingError(frappe.ValidationError):
 	pass
+
+
+@contextmanager
+def ignore_account_permission():
+	"""Let a cart write resolve the party account without an Account read/select permission.
+
+	The cart runs as an unprivileged Website user, but the receivable account is resolved
+	*server-side* from company/party defaults — never from anything the shopper supplies. ERPNext's
+	`party.account_perm_check` (added by upstream PR #56745) rejects that read, and its own comment
+	names the Shopping Cart checkout as a flow that must not trip it. The escape hatch it offers is a
+	**frappe** flag, though, and the cart only ever set a *document* flag
+	(`quotation.flags.ignore_permissions`), which the check cannot see — so every cart write failed
+	with "User don't have permissions to select/read this account."
+
+	Scoped and restored, so it cannot leak into unrelated code on the same request.
+	"""
+	previous = frappe.flags.ignore_account_permission
+	frappe.flags.ignore_account_permission = True
+	try:
+		yield
+	finally:
+		frappe.flags.ignore_account_permission = previous
 
 
 def set_cart_count(quotation=None):
@@ -252,7 +275,8 @@ def place_order(quotation_name=None):
 	validate_shipping_rule(quotation, cart_settings, throw_exception=True)
 
 	quotation.flags.ignore_permissions = True
-	quotation.submit()
+	with ignore_account_permission():
+		quotation.submit()
 
 	if quotation.quotation_to == "Lead" and quotation.party_name:
 		# company used to create customer accounts
@@ -261,7 +285,8 @@ def place_order(quotation_name=None):
 	if not (quotation.shipping_address_name or quotation.customer_address):
 		frappe.throw(_("Set Shipping Address or Billing Address"))
 
-	sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
+	with ignore_account_permission():
+		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
 	sales_order.payment_schedule = []
 
 	if not cint(cart_settings.allow_items_not_in_stock):
@@ -280,8 +305,9 @@ def place_order(quotation_name=None):
 
 	try:
 		sales_order.flags.ignore_permissions = True
-		sales_order.insert()
-		sales_order.submit()
+		with ignore_account_permission():
+			sales_order.insert()
+			sales_order.submit()
 	except Exception:
 		frappe.clear_last_message()
 		frappe.db.rollback()
@@ -306,10 +332,11 @@ def request_for_quotation():
 	quotation = _get_cart_quotation()
 	quotation.flags.ignore_permissions = True
 
-	if get_shopping_cart_settings().save_quotations_as_draft:
-		quotation.save()
-	else:
-		quotation.submit()
+	with ignore_account_permission():
+		if get_shopping_cart_settings().save_quotations_as_draft:
+			quotation.save()
+		else:
+			quotation.submit()
 
 	return quotation.name
 
@@ -387,11 +414,12 @@ def update_cart(
 
 	quotation.flags.ignore_permissions = True
 	quotation.payment_schedule = []
-	if not empty_card:
-		quotation.save()
-	else:
-		quotation.delete()
-		quotation = None
+	with ignore_account_permission():
+		if not empty_card:
+			quotation.save()
+		else:
+			quotation.delete()
+			quotation = None
 
 	set_cart_count(quotation)
 
@@ -533,7 +561,8 @@ def update_cart_address(
 	apply_cart_settings(quotation=quotation)
 
 	quotation.flags.ignore_permissions = True
-	quotation.save()
+	with ignore_account_permission():
+		quotation.save()
 
 	if not no_render:
 		return render_quotation(get_cart_quotation(quotation))
@@ -918,7 +947,8 @@ def apply_shipping_rule(shipping_rule):
 	apply_cart_settings(quotation=quotation)
 
 	quotation.flags.ignore_permissions = True
-	quotation.save()
+	with ignore_account_permission():
+		quotation.save()
 
 	return render_quotation(get_cart_quotation(quotation))
 

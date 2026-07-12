@@ -83,6 +83,13 @@ authorized_modes_of_payment = (
 	"webshop.webshop.doctype.override_doctype.mode_of_payment.get_authorized_modes_of_payment"
 )
 
+# Documents in this app that a payment can be *for*. payments resolves the handler through this hook
+# instead of duck-typing on `on_payment_authorized`, so webshop's participation in the payment flow
+# is explicit and appears only when webshop is installed — an addon, never a dependency of payments.
+payment_reference_doctypes = {
+	"Venue Registration Form": "webshop.webshop.doctype.venue_registration_form.venue_registration_form.VenueRegistrationForm"
+}
+
 has_website_permission = {
 	"Website Item": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_website_item",
 	"Item Group": "webshop.webshop.doctype.website_item.website_item.has_website_permission_for_item_group",
