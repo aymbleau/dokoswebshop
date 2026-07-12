@@ -269,5 +269,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "hidden": 1,
+ "description": "Deprecated in v6. Superseded by the standard Payment Request / payments v2 flow: a registration is a mandate setup on a Payment Session Log, and the subscription bills from there. Retained so existing registrations keep working and can still settle; do not build anything new on it."
 }

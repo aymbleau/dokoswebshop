@@ -10,6 +10,17 @@ from frappe.model.mapper import get_mapped_doc
 
 
 class VenueRegistrationForm(Document):
+	"""DEPRECATED in v6.
+
+	Superseded by the standard Payment Request / payments v2 flow: a registration is simply a mandate
+	setup (`FlowType.MANDATE_SETUP`) on a Payment Session Log, and the subscription bills from there —
+	which is what `get_tx_data` below already expresses.
+
+	It is kept, and kept working, so existing registrations can still settle: it implements the
+	`PaymentReferenceDocument` protocol and is registered in `payment_reference_doctypes`. The doctype
+	is hidden and should not be built on. Removal is a follow-up once existing sites have migrated.
+	"""
+
 	def on_submit(self):
 		self.create_customer()
 		self.create_contact()
