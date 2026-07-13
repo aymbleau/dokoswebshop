@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Webshop VERSION\n"
 "Report-Msgid-Bugs-To: contact@frappe.io\n"
-"POT-Creation-Date: 2026-04-20 06:44+0000\n"
+"POT-Creation-Date: 2026-07-13 01:39+0000\n"
 "PO-Revision-Date: 2024-08-20 15:28+0200\n"
 "Last-Translator: contact@frappe.io\n"
 "Language-Team: contact@frappe.io\n"
@@ -16,9 +16,9 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Generated-By: Babel 2.16.0\n"
+"Generated-By: Babel 2.18.0\n"
 
-#: webshop/webshop/crud_events/tax_rule/validate_use_for_cart.py:28
+#: webshop/webshop/crud_events/tax_rule/validate_use_for_cart.py:29
 msgid ""
 "\n"
 "\t\t\tEnabling 'Use for Shopping Cart', as Shopping Cart is enabled\n"
@@ -29,6 +29,12 @@ msgstr ""
 "\t\t\tActivation automatiquement de 'Utiliser pour Panier', car le Panier est activé\n"
 "\t\t\tet qu'il devrait y avoir au moins une règle de taxation pour le panier\n"
 "\t\t\t"
+
+#. Default value of the products_per_page (Int) field in DocType 'Webshop
+#. Settings'
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.json
+msgid "6"
+msgstr "6"
 
 #. Content of the 'Redisearch Warning' (HTML) field in DocType 'Webshop
 #. Settings'
@@ -56,7 +62,7 @@ msgstr "Ajouter une section avec onglets"
 msgid "Add a new address"
 msgstr "Ajouter une nouvelle adresse"
 
-#: webshop/templates/includes/cart/cart_items.html:59
+#: webshop/templates/includes/cart/cart_items.html:62
 msgid "Add notes"
 msgstr "Ajouter une note"
 
@@ -155,8 +161,8 @@ msgstr "Autoriser les articles hors boutique dans le devis du panier"
 msgid "Allow items not in stock to be added to cart"
 msgstr "Autoriser l'ajout au panier d'articles non disponibles en stock"
 
-#: webshop/webshop/doctype/website_item/website_item.py:90
-#: webshop/webshop/doctype/website_item/website_item.py:487
+#: webshop/webshop/doctype/website_item/website_item.py:89
+#: webshop/webshop/doctype/website_item/website_item.py:462
 msgid "Already Published"
 msgstr "Déjà publié"
 
@@ -169,7 +175,8 @@ msgstr "Document original"
 msgid "Amount"
 msgstr "Montant"
 
-#: webshop/webshop/shopping_cart/cart.py:294
+#: webshop/webshop/shopping_cart/cart.py:317
+#, python-brace-format
 msgid "An error prevented the submission of your order. Please contact us with reference {0}."
 msgstr "Une erreur a empêché la soumission de votre commande. Veuillez nous contacter en indiquant la référence {0}."
 
@@ -245,8 +252,69 @@ msgid "Cannot Merge"
 msgstr "Impossible de fusionner"
 
 #: webshop/templates/includes/product_page.js:103
+#, python-brace-format
 msgid "Cannot find a matching Item. Please select some other value for {0}."
 msgstr "Impossible de trouver un article similaire. Veuillez sélectionner une autre valeur pour {0}."
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 1"
+msgstr "Carte 1"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 10"
+msgstr "Carte 10"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 11"
+msgstr "Carte 11"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 12"
+msgstr "Carte 12"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 2"
+msgstr "Carte 2"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 3"
+msgstr "Carte 3"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 4"
+msgstr "Carte 4"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 5"
+msgstr "Carte 5"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 6"
+msgstr "Carte 6"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 7"
+msgstr "Carte 7"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 8"
+msgstr "Carte 8"
+
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Card 9"
+msgstr "Carte 9"
 
 #: webshop/public/js/shopping_cart.js:184
 msgid "Cart is Empty"
@@ -323,6 +391,7 @@ msgid "Configure"
 msgstr "Configurer"
 
 #: webshop/templates/generators/item/item_configure.js:31
+#, python-brace-format
 msgid "Configure {0}"
 msgstr "Configurer {0}"
 
@@ -342,6 +411,11 @@ msgstr "Contactez-nous"
 msgid "Content"
 msgstr "Contenu"
 
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Content Align"
+msgstr "Alignement du contenu"
+
 #: webshop/templates/generators/item/item_configure.js:366
 msgid "Continue Selection"
 msgstr "Continuer la sélection"
@@ -356,6 +430,11 @@ msgstr "Continuer les achats"
 #: webshop/webshop/doctype/website_item/website_item.json
 msgid "Copy From Item Group"
 msgstr "Copier depuis le groupe d'articles"
+
+#. Label of a field in the Group Buy (Cart) web template
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
+msgid "Count Based On"
+msgstr "Compter par"
 
 #. Label of the country (Link) field in DocType 'Venue Registration Form'
 #. Label of a field in the venue-registration-form Web Form
@@ -419,7 +498,8 @@ msgstr "Commentaires du client"
 msgid "Customization"
 msgstr "Personnalisations"
 
-#: webshop/webshop/shopping_cart/cart.py:861
+#: webshop/webshop/shopping_cart/cart.py:869
+#, python-brace-format
 msgid "Debtors ({0})"
 msgstr "Débiteurs ({0})"
 
@@ -428,6 +508,11 @@ msgstr "Débiteurs ({0})"
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 msgid "Default Customer Group"
 msgstr "Groupe de clients par défaut"
+
+#. Description of a DocType
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+msgid "Deprecated in v6. Superseded by the standard Payment Request / payments v2 flow: a registration is a mandate setup on a Payment Session Log, and the subscription bills from there. Retained so existing registrations keep working and can still settle; do not build anything new on it."
+msgstr "Obsolète depuis la v6. Remplacé par le flux standard de Demande de Paiement / paiements v2 : un enregistrement est un mandat configuré sur un Journal de Session de Paiement, et l'abonnement facture à partir de là. Conservé pour que les enregistrements existants continuent de fonctionner et puissent encore être réglés ; ne pas construire de nouvelles fonctionnalités sur cette base."
 
 #. Label of the description (Text Editor) field in DocType 'Homepage Featured
 #. Product'
@@ -479,6 +564,7 @@ msgid "Do you accept the terms and conditions of this quotation ?"
 msgstr "Acceptez-vous les termes et conditions de ce devis ?"
 
 #: webshop/www/shop-by-category/index.py:96
+#, python-brace-format
 msgid "DocType {} not found"
 msgstr "DocType {} introuvable"
 
@@ -577,12 +663,27 @@ msgstr "HT"
 msgid "Explore"
 msgstr "Explorer"
 
-#: webshop/webshop/doctype/webshop_settings/webshop_settings.py:67
+#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
+#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
+msgid "Failed"
+msgstr "Échoué"
+
+#. Label of a field in the Item Card Group web template
+#. Label of a field in the Product Card web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+#: webshop/webshop/web_template/product_card/product_card.json
+msgid "Featured"
+msgstr "Mis en avant"
+
+#: webshop/webshop/doctype/webshop_settings/webshop_settings.py:68
+#, python-brace-format
 msgid "Filter Fields Row #{0}: Fieldname {1} must be of type 'Link' or 'Table MultiSelect'"
 msgstr "Filtrez les champs de la rangée #{0} : Le nom du champ {1} doit être de type 'Link' ou 'Table MultiSelect'."
 
+#. Label of a field in the Group Buy (Cart) web template
 #: webshop/templates/generators/item_group.html:43
 #: webshop/templates/generators/item_group.html:51
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
 #: webshop/www/all-products/index.html:18
 #: webshop/www/all-products/index.html:26
 msgid "Filters"
@@ -610,8 +711,8 @@ msgstr "Prénom"
 msgid "Follow these steps to create a landing page for your store"
 msgstr "Suivez ces étapes pour créer une page d'accueil pour votre magasin"
 
-#: webshop/templates/includes/cart/cart_items.html:12
-#: webshop/webshop/shopping_cart/cart.py:1046
+#: webshop/templates/includes/cart/cart_items.html:11
+#: webshop/webshop/shopping_cart/cart.py:1055
 msgid "Free"
 msgstr "Gratuit"
 
@@ -648,6 +749,11 @@ msgstr "Total TTC"
 msgid "Group Buy"
 msgstr "Achats groupés"
 
+#. Name of a web template
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
+msgid "Group Buy (Cart)"
+msgstr "Achat groupé (Panier)"
+
 #. Label of the guest_display_settings_section (Section Break) field in DocType
 #. 'Webshop Settings'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
@@ -662,6 +768,11 @@ msgstr "A des variantes"
 #: webshop/templates/generators/item/item_reviews.html:53
 msgid "Headline"
 msgstr "Titre de l'avis"
+
+#. Name of a web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Hero Slider"
+msgstr "Carrousel hero"
 
 #. Label of the hide_price (Check) field in DocType 'Website Item'
 #: webshop/webshop/doctype/website_item/website_item.json
@@ -692,8 +803,10 @@ msgstr "Produit présenté sur la page d'accueil"
 #. Label of the image (Attach Image) field in DocType 'Homepage Featured
 #. Product'
 #. Label of the image (Attach) field in DocType 'Wishlist Item'
+#. Label of a field in the Hero Slider web template
 #: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
 #: webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
 msgid "Image"
 msgstr "Image"
 
@@ -712,10 +825,6 @@ msgstr "Description de l'image"
 #: webshop/webshop/doctype/wishlist_item/wishlist_item.json
 msgid "Image View"
 msgstr "Vue image"
-
-#: webshop/webshop/shopping_cart/booking.py:212
-msgid "In order to book this resource you need the following badges: {0}"
-msgstr "Pour réserver cette ressource, vous devez disposer des badges suivants : {0}"
 
 #: webshop/public/js/product_ui/list.js:151
 #: webshop/templates/generators/item/item_add_to_cart.html:50
@@ -736,6 +845,8 @@ msgid "Indicate that Item is available on backorder and not usually pre-stocked"
 msgstr "Indique que l'article est disponible en réapprovisionnement et n'est généralement pas pré-stocké"
 
 #. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
+#. Default value of the status (Select) field in DocType 'Venue Registration
+#. Form'
 #: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 msgid "Initiated"
 msgstr "Initié"
@@ -743,10 +854,6 @@ msgstr "Initié"
 #: webshop/templates/generators/item/item_inquiry.js:81
 msgid "Inquiry about"
 msgstr "Demande concernant"
-
-#: webshop/webshop/shopping_cart/booking.py:120
-msgid "Invalid Start Date"
-msgstr "Date de début invalide"
 
 #. Option for the 'Payment Success Url' (Select) field in DocType 'Webshop
 #. Settings'
@@ -762,19 +869,23 @@ msgstr "Redisearch est chargé"
 
 #. Label of the item_code (Link) field in DocType 'Homepage Featured Product'
 #. Label of the item (Link) field in DocType 'Item Review'
+#. Label of a field in the Group Buy (Cart) web template
+#. Label of a field in the Product Card web template
 #: webshop/templates/generators/item/item_inquiry.js:47
 #: webshop/templates/pages/cart.html:43
 #: webshop/templates/pages/order.html:107
 #: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
 #: webshop/webshop/doctype/item_review/item_review.json
-#: webshop/webshop/shopping_cart/cart.py:501
+#: webshop/webshop/shopping_cart/cart.py:506
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
+#: webshop/webshop/web_template/product_card/product_card.json
 msgid "Item"
 msgstr "Article"
 
-#. Name of a DocType
-#: webshop/webshop/doctype/item_booking_uom/item_booking_uom.json
-msgid "Item Booking UOM"
-msgstr "Unité de mesure de réservation"
+#. Name of a web template
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Item Card Group"
+msgstr "Groupe de cartes d'articles"
 
 #. Label of the item_code (Data) field in DocType 'Recommended Items'
 #. Label of the item_code (Link) field in DocType 'Website Item'
@@ -789,7 +900,7 @@ msgstr "Unité de mesure de réservation"
 msgid "Item Code"
 msgstr "Code de l'article"
 
-#: webshop/webshop/doctype/website_item/website_item.py:55
+#: webshop/webshop/doctype/website_item/website_item.py:54
 msgid "Item Code is required"
 msgstr "Le code de l'article est requis"
 
@@ -807,9 +918,11 @@ msgstr "Détails de l'article"
 #. Label of the item_group (Link) field in DocType 'Website Item'
 #. Label of the item_group (Link) field in DocType 'Website Item Group'
 #. Label of the item_group (Link) field in DocType 'Wishlist Item'
+#. Label of a field in the Product Category Cards web template
 #: webshop/webshop/doctype/website_item/website_item.json
 #: webshop/webshop/doctype/website_item_group/website_item_group.json
 #: webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/web_template/product_category_cards/product_category_cards.json
 msgid "Item Group"
 msgstr "Groupe d'article"
 
@@ -855,7 +968,9 @@ msgid "Items)"
 msgstr "Articles)"
 
 #. Label of the label (Data) field in DocType 'Website Item Tabbed Section'
+#. Label of a field in the Group Buy (Cart) web template
 #: webshop/webshop/doctype/website_item_tabbed_section/website_item_tabbed_section.json
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
 msgid "Label"
 msgstr "Libellé"
 
@@ -898,6 +1013,7 @@ msgid "Loyalty Points"
 msgstr "Points de fidélité"
 
 #: webshop/templates/generators/item/item_add_to_cart.html:24
+#, python-brace-format
 msgid "MRP {0}"
 msgstr "MRP {0}"
 
@@ -905,13 +1021,14 @@ msgstr "MRP {0}"
 msgid "Make Purchase Invoice"
 msgstr "Créer une facture"
 
-#: webshop/webshop/doctype/website_item/website_item.py:55
-#: webshop/webshop/shopping_cart/cart.py:855
+#: webshop/webshop/doctype/website_item/website_item.py:54
+#: webshop/webshop/shopping_cart/cart.py:863
 msgid "Mandatory"
 msgstr "Obligatoire"
 
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.js:91
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.js:99
+#, python-brace-format
 msgid "Mandatory field: {0}"
 msgstr "Champ obligatoire : {0}"
 
@@ -928,7 +1045,8 @@ msgstr "Manquant"
 msgid "Missing Currency"
 msgstr "Devise manquante"
 
-#: webshop/webshop/shopping_cart/cart.py:884
+#: webshop/webshop/shopping_cart/cart.py:892
+#, python-brace-format
 msgid "Missing group for debtors account for company '{0}' and currency '{1}'"
 msgstr "Groupe pour les comptes débiteurs manquant pour la société '{0}' et la devise '{1}'"
 
@@ -986,10 +1104,6 @@ msgstr "Total net ("
 msgid "New Address"
 msgstr "Nouvelle adresse"
 
-#: webshop/webshop/shopping_cart/booking.py:101
-msgid "New resource booking error"
-msgstr "Erreur lors de la nouvelle réservation de ressource"
-
 #: webshop/public/js/product_ui/views.js:193
 #: webshop/webshop/web_template/hero_slider/hero_slider.html:73
 msgid "Next"
@@ -1041,7 +1155,6 @@ msgid "Not Permitted"
 msgstr "Non autorisé"
 
 #: webshop/webshop/doctype/website_item/website_item_list.js:17
-#: webshop/webshop/shopping_cart/booking.py:58
 msgid "Not Published"
 msgstr "Non publié"
 
@@ -1094,7 +1207,8 @@ msgstr "Offres à afficher"
 msgid "On Backorder"
 msgstr "En réapprovisionnement"
 
-#: webshop/webshop/shopping_cart/cart.py:283
+#: webshop/webshop/shopping_cart/cart.py:304
+#, python-brace-format
 msgid "Only {0} in Stock for item {1}"
 msgstr "Seulement {0} en stock pour l'article {1}"
 
@@ -1109,6 +1223,8 @@ msgid "Order this quotation"
 msgstr "Commander ce devis"
 
 #. Option for the 'Payment Success Url' (Select) field in DocType 'Webshop
+#. Settings'
+#. Default value of the payment_success_url (Select) field in DocType 'Webshop
 #. Settings'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 msgid "Orders"
@@ -1163,7 +1279,7 @@ msgstr "Paiement"
 msgid "Payment Gateway"
 msgstr "Passerelle de paiement"
 
-#: webshop/webshop/shopping_cart/cart.py:855
+#: webshop/webshop/shopping_cart/cart.py:863
 msgid "Payment Gateway Account not set"
 msgstr "Le compte de la passerelle de paiement n'est pas défini"
 
@@ -1206,15 +1322,15 @@ msgstr "N° de téléphone"
 msgid "Place Order"
 msgstr "Passer la commande"
 
-#: webshop/webshop/shopping_cart/cart.py:1003
+#: webshop/webshop/shopping_cart/cart.py:1012
 msgid "Please enter a coupon code"
 msgstr "Veuillez entrer un code de réduction"
 
-#: webshop/webshop/shopping_cart/cart.py:1007
+#: webshop/webshop/shopping_cart/cart.py:1016
 msgid "Please enter a valid coupon code"
 msgstr "Veuillez entrer un code de réduction valide"
 
-#: webshop/webshop/shopping_cart/cart.py:1063
+#: webshop/webshop/shopping_cart/cart.py:1072
 msgid "Please select a shipping method"
 msgstr "Veuillez sélectionner un mode de livraison"
 
@@ -1260,6 +1376,20 @@ msgstr "Prix"
 msgid "Prices will not be shown if Price List is not set"
 msgstr "Les prix ne seront pas affichés si la liste de prix n'est pas définie"
 
+#. Label of a field in the Hero Slider web template
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Primary Action"
+msgstr "Action principale"
+
+#. Label of a field in the Hero Slider web template
+#. Label of a field in the Item Card Group web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+msgid "Primary Action Label"
+msgstr "Libellé de l'action principale"
+
 #: webshop/templates/pages/order.html:33
 msgid "Print"
 msgstr "Imprimer"
@@ -1272,8 +1402,18 @@ msgstr "Finaliser la commande"
 msgid "Proceed to checkout / shipping"
 msgstr "Finaliser la commande / livraison"
 
+#. Name of a web template
+#: webshop/webshop/web_template/product_card/product_card.json
+msgid "Product Card"
+msgstr "Carte produit"
+
+#. Name of a web template
+#: webshop/webshop/web_template/product_category_cards/product_category_cards.json
+msgid "Product Category Cards"
+msgstr "Cartes de catégories de produits"
+
 #: webshop/templates/generators/item/item_specifications.html:7
-#: webshop/webshop/doctype/website_item/website_item.py:367
+#: webshop/webshop/doctype/website_item/website_item.py:342
 msgid "Product Details"
 msgstr "Détails du produit"
 
@@ -1319,8 +1459,10 @@ msgstr "Publication en cours..."
 msgid "Qty "
 msgstr "Qté"
 
+#. Label of a field in the Group Buy (Cart) web template
 #: webshop/templates/pages/cart.html:44
 #: webshop/templates/pages/order.html:110
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
 msgid "Quantity"
 msgstr "Quantité"
 
@@ -1338,7 +1480,7 @@ msgstr "Classement"
 msgid "Rate"
 msgstr "Prix unitaire"
 
-#: webshop/templates/includes/cart/cart_items.html:17
+#: webshop/templates/includes/cart/cart_items.html:16
 msgid "Rate:"
 msgstr "Prix unitaire:"
 
@@ -1420,6 +1562,7 @@ msgid "Route"
 msgstr "Chemin"
 
 #: webshop/webshop/crud_events/quotation/validate_shopping_cart_items.py:23
+#, python-brace-format
 msgid "Row #{0}: Item {1} must have a Website Item for Shopping Cart Quotations"
 msgstr "Ligne #{0} : L'article {1} doit être associé à un article du site Web pour les devis du panier d'achat."
 
@@ -1535,7 +1678,7 @@ msgstr "Sélectionner une adresse"
 msgid "Set Meta Tags"
 msgstr "Définir des meta tags"
 
-#: webshop/webshop/shopping_cart/cart.py:264
+#: webshop/webshop/shopping_cart/cart.py:286
 msgid "Set Shipping Address or Billing Address"
 msgstr "Veuillez définir une adresse de livraison ou une adresse de facturation"
 
@@ -1551,6 +1694,11 @@ msgstr "Livraison"
 #: webshop/templates/includes/cart/cart_address_picker.html:2
 msgid "Shipping Address"
 msgstr "Adresse de livraison"
+
+#. Label of a field in the Group Buy (Cart) web template
+#: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).json
+msgid "Shipping Rule"
+msgstr "Règle de livraison"
 
 #. Label of the shop_by_category_section (Section Break) field in DocType
 #. 'Webshop Settings'
@@ -1570,7 +1718,7 @@ msgstr "Acheter par catégorie"
 msgid "Shopping Cart"
 msgstr "Panier"
 
-#: webshop/webshop/shopping_cart/cart.py:691
+#: webshop/webshop/shopping_cart/cart.py:697
 msgid "Shopping Cart is disabled. Please enable it in the Webshop settings."
 msgstr "Le panier est désactivé. Veuillez l'activer dans les paramètres du site web."
 
@@ -1596,6 +1744,16 @@ msgstr "Afficher l'encart de code promotionnel"
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 msgid "Show Contact Us Button"
 msgstr "Afficher le bouton de contact"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Show Controls"
+msgstr "Afficher les contrôles"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Show Indicators"
+msgstr "Afficher les indicateurs"
 
 #. Label of the show_price (Check) field in DocType 'Webshop Settings'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
@@ -1646,6 +1804,41 @@ msgstr "Afficher sur le panier"
 msgid "Show on Checkout"
 msgstr "Afficher dans la finalisation de commande"
 
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slide 1"
+msgstr "Diapositive 1"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slide 2"
+msgstr "Diapositive 2"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slide 3"
+msgstr "Diapositive 3"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slide 4"
+msgstr "Diapositive 4"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slide 5"
+msgstr "Diapositive 5"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slide Theme"
+msgstr "Thème de la diapositive"
+
+#. Label of a field in the Hero Slider web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+msgid "Slider Name"
+msgstr "Nom du carrousel"
+
 #. Label of the slideshow (Link) field in DocType 'Webshop Settings'
 #. Label of the slideshow (Link) field in DocType 'Website Item'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
@@ -1658,6 +1851,7 @@ msgid "Something went wrong!"
 msgstr "Une erreur s'est produite."
 
 #: webshop/webshop/redisearch_utils.py:264
+#, python-brace-format
 msgid "Something went wrong. Check {0}"
 msgstr "Un problème est survenu. Vérifiez {0}"
 
@@ -1734,6 +1928,15 @@ msgstr "Abonnement"
 msgid "Subscription Templates"
 msgstr "Modèles d'abonnement"
 
+#. Label of a field in the Hero Slider web template
+#. Label of a field in the Item Card Group web template
+#. Label of a field in the Product Category Cards web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+#: webshop/webshop/web_template/product_category_cards/product_category_cards.json
+msgid "Subtitle"
+msgstr "Sous-titre"
+
 #: webshop/templates/pages/cart.html:46
 msgid "Subtotal"
 msgstr "Sous-total"
@@ -1775,17 +1978,9 @@ msgstr "Merci pour votre avis"
 msgid "The field filters will also work as categories in the <b>Shop by Category</b> page."
 msgstr "Les filtres de champ sont utilisés comme catégories dans la page <b>Achats par catégorie</b>"
 
-#: webshop/webshop/shopping_cart/cart.py:1071
+#: webshop/webshop/shopping_cart/cart.py:1080
 msgid "The shipping method is no longer applicable"
 msgstr "Le mode de livraison n'est plus applicable"
-
-#: webshop/webshop/doctype/override_doctype/quotation.py:39
-msgid "The shopping cart has been emptied because none of the items are available in the selected company."
-msgstr "Le panier a été vidé car aucun des articles n'est disponible dans l'entreprise sélectionnée."
-
-#: webshop/webshop/doctype/override_doctype/quotation.py:46
-msgid "This item cannot be added to this shopping cart. Please select another company."
-msgstr "Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionner une autre société."
 
 #. Label of the thumbnail (Attach Image) field in DocType 'Homepage Featured
 #. Product'
@@ -1795,6 +1990,15 @@ msgstr "Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionn
 msgid "Thumbnail"
 msgstr "Vignette"
 
+#. Label of a field in the Hero Slider web template
+#. Label of a field in the Item Card Group web template
+#. Label of a field in the Product Category Cards web template
+#: webshop/webshop/web_template/hero_slider/hero_slider.json
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
+#: webshop/webshop/web_template/product_category_cards/product_category_cards.json
+msgid "Title"
+msgstr "Titre"
+
 #: webshop/templates/includes/cart/cart_items_total.html:4
 msgid "Total"
 msgstr "Total"
@@ -1802,11 +2006,6 @@ msgstr "Total"
 #: webshop/templates/includes/order/order_taxes.html:55
 msgid "Total Amount"
 msgstr "Montant total"
-
-#. Label of the uom (Link) field in DocType 'Item Booking UOM'
-#: webshop/webshop/doctype/item_booking_uom/item_booking_uom.json
-msgid "Unit of Measure"
-msgstr "Unité de mesure"
 
 #: webshop/webshop/crud_events/quotation/validate_shopping_cart_items.py:26
 msgid "Unpublished Item"
@@ -1839,7 +2038,7 @@ msgstr "Variante"
 msgid "Variant Of"
 msgstr "Variante de"
 
-#: webshop/templates/includes/cart/cart_items.html:51
+#: webshop/templates/includes/cart/cart_items.html:54
 msgid "Variant of"
 msgstr "Variante de"
 
@@ -1883,6 +2082,11 @@ msgstr "Voir le panier"
 msgid "View in Quote"
 msgstr "Afficher dans le devis"
 
+#. Default value of the naming_series (Select) field in DocType 'Website Item'
+#: webshop/webshop/doctype/website_item/website_item.json
+msgid "WEB-ITM-.####"
+msgstr "WEB-ITM-.####"
+
 #. Label of the warehouse_section (Section Break) field in DocType 'Wishlist
 #. Item'
 #. Label of the warehouse (Link) field in DocType 'Wishlist Item'
@@ -1890,11 +2094,13 @@ msgstr "Afficher dans le devis"
 msgid "Warehouse"
 msgstr "Entrepôt"
 
-#: webshop/webshop/doctype/website_item/website_item.py:185
+#: webshop/webshop/doctype/website_item/website_item.py:184
+#, python-brace-format
 msgid "Warning: Invalid SSL certificate on attachment {0}"
 msgstr "Attention : certificat SSL non valide sur la pièce jointe {0}"
 
-#: webshop/webshop/doctype/website_item/website_item.py:180
+#: webshop/webshop/doctype/website_item/website_item.py:179
+#, python-brace-format
 msgid "Warning: Invalid attachment {0}"
 msgstr "Attention: Pièce jointe {0} invalide"
 
@@ -1939,11 +2145,12 @@ msgstr "Description du Site Web"
 msgid "Website Image"
 msgstr "Image du site web"
 
-#: webshop/webshop/doctype/website_item/website_item.py:147
+#: webshop/webshop/doctype/website_item/website_item.py:146
 msgid "Website Image should be a public file or website URL"
 msgstr "L'image du site web doit être un fichier public ou l'URL d'un site web"
 
-#: webshop/webshop/doctype/website_item/website_item.py:139
+#: webshop/webshop/doctype/website_item/website_item.py:138
+#, python-brace-format
 msgid "Website Image {0} attached to Item {1} cannot be found"
 msgstr "L'image du site web {0} attachée à l'article {1} est introuvable"
 
@@ -1951,10 +2158,12 @@ msgstr "L'image du site web {0} attachée à l'article {1} est introuvable"
 #. Label of the website_item (Link) field in DocType 'Recommended Items'
 #. Name of a DocType
 #. Label of the website_item (Link) field in DocType 'Wishlist Item'
+#. Label of a field in the Item Card Group web template
 #: webshop/webshop/doctype/item_review/item_review.json
 #: webshop/webshop/doctype/recommended_items/recommended_items.json
 #: webshop/webshop/doctype/website_item/website_item.json
 #: webshop/webshop/doctype/wishlist_item/wishlist_item.json
+#: webshop/webshop/web_template/item_card_group/item_card_group.json
 msgid "Website Item"
 msgstr "Article du site web"
 
@@ -1999,11 +2208,13 @@ msgstr "Section à onglet de l'article du site web"
 msgid "Website Item Thumbnail"
 msgstr "Vignette d'article du site web"
 
-#: webshop/webshop/doctype/website_item/website_item.py:89
+#: webshop/webshop/doctype/website_item/website_item.py:88
+#, python-brace-format
 msgid "Website Item already exists against Item {0}"
 msgstr "L'article du site web existe déjà pour l'article {0}"
 
-#: webshop/webshop/doctype/website_item/website_item.py:486
+#: webshop/webshop/doctype/website_item/website_item.py:461
+#, python-brace-format
 msgid "Website Item already exists against {0}"
 msgstr "Un article du site web existe déjà pour {0}"
 
@@ -2012,6 +2223,7 @@ msgid "Website Item not found"
 msgstr "Article du site web introuvable"
 
 #: webshop/public/js/override/item.js:22
+#, python-brace-format
 msgid "Website Item {0} has been created."
 msgstr "L'article de site web {0} a été créé."
 
@@ -2116,138 +2328,37 @@ msgstr "sur 5"
 msgid "ratings"
 msgstr "notations"
 
-#: webshop/webshop/shopping_cart/cart.py:281
+#: webshop/webshop/shopping_cart/cart.py:302
+#, python-brace-format
 msgid "{0} Not in Stock"
 msgstr "{0} n'est pas en stock"
 
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.py:100
+#, python-brace-format
 msgid "{0} are not valid options for Search Index Field."
 msgstr "{0} ne sont pas des options valides pour le champ d'indexation de recherche."
 
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.py:104
+#, python-brace-format
 msgid "{0} is not a valid option for Search Index Field."
 msgstr "{0} n'est pas une option valide pour le champ d'indexation de recherche."
 
 #: webshop/templates/generators/item/item_configure.js:229
+#, python-brace-format
 msgid "{0} item found."
 msgstr "{0} article trouvé."
 
 #: webshop/templates/generators/item/item_configure.js:230
+#, python-brace-format
 msgid "{0} items found."
 msgstr "{0} articles trouvés"
 
 #: webshop/webshop/web_template/group_buy_(cart)/group_buy_(cart).html:55
+#, python-brace-format
 msgid "{0} places remaining"
 msgstr "{0} places restantes"
 
-#: webshop/webshop/product_data_engine/filters.py:169
+#: webshop/webshop/product_data_engine/filters.py:164
+#, python-brace-format
 msgid "{0}% and below"
 msgstr "{0}% et moins"
-
-msgid "6"
-msgstr "6"
-
-msgid "Card 1"
-msgstr "Carte 1"
-
-msgid "Card 10"
-msgstr "Carte 10"
-
-msgid "Card 11"
-msgstr "Carte 11"
-
-msgid "Card 12"
-msgstr "Carte 12"
-
-msgid "Card 2"
-msgstr "Carte 2"
-
-msgid "Card 3"
-msgstr "Carte 3"
-
-msgid "Card 4"
-msgstr "Carte 4"
-
-msgid "Card 5"
-msgstr "Carte 5"
-
-msgid "Card 6"
-msgstr "Carte 6"
-
-msgid "Card 7"
-msgstr "Carte 7"
-
-msgid "Card 8"
-msgstr "Carte 8"
-
-msgid "Card 9"
-msgstr "Carte 9"
-
-msgid "Content Align"
-msgstr "Alignement du contenu"
-
-msgid "Count Based On"
-msgstr "Compter par"
-
-msgid "Featured"
-msgstr "Mis en avant"
-
-msgid "Group Buy (Cart)"
-msgstr "Achat groupé (Panier)"
-
-msgid "Hero Slider"
-msgstr "Carrousel hero"
-
-msgid "Item Card Group"
-msgstr "Groupe de cartes d'articles"
-
-msgid "Primary Action"
-msgstr "Action principale"
-
-msgid "Primary Action Label"
-msgstr "Libellé de l'action principale"
-
-msgid "Product Card"
-msgstr "Carte produit"
-
-msgid "Product Category Cards"
-msgstr "Cartes de catégories de produits"
-
-msgid "Shipping Rule"
-msgstr "Règle de livraison"
-
-msgid "Show Controls"
-msgstr "Afficher les contrôles"
-
-msgid "Show Indicators"
-msgstr "Afficher les indicateurs"
-
-msgid "Slide 1"
-msgstr "Diapositive 1"
-
-msgid "Slide 2"
-msgstr "Diapositive 2"
-
-msgid "Slide 3"
-msgstr "Diapositive 3"
-
-msgid "Slide 4"
-msgstr "Diapositive 4"
-
-msgid "Slide 5"
-msgstr "Diapositive 5"
-
-msgid "Slide Theme"
-msgstr "Thème de la diapositive"
-
-msgid "Slider Name"
-msgstr "Nom du carrousel"
-
-msgid "Subtitle"
-msgstr "Sous-titre"
-
-msgid "Title"
-msgstr "Titre"
-
-msgid "WEB-ITM-.####"
-msgstr "WEB-ITM-.####"
