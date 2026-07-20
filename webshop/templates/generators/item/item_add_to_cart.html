@@ -106,8 +106,8 @@
 					<button
 						data-item-code="{{item_code}}"
 						data-item-qty=1
-						data-item-uom="{{ recurrence_info["uom"] if recurrence_info else product_info.sales_uom }}"
-						{% if doc.is_recurring_item %} data-recurrence-period="{{ default_recurrence }}"{% endif %}
+						data-item-uom="{{ product_info.sales_uom }}"
+						{% if default_recurrence %} data-recurrence-period="{{ default_recurrence }}"{% endif %}
 						class="btn btn-primary btn-add-to-cart mr-2"
 					>
 						<span class="mr-2">

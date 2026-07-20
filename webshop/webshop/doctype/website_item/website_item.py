@@ -248,6 +248,19 @@ class WebsiteItem(WebsiteGenerator):
 
 		self.get_product_details_section(context)
 
+		# The storefront dropped its recurrence-period selector, so the add-to-cart button
+		# falls back to the item's first configured period. This must always be defined:
+		# Frappe's Jinja uses DebugUndefined, so an undefined variable would render the raw
+		# "{{ default_recurrence }}" into the button and fail Quotation link validation on
+		# add-to-cart. The Item owns the recurrence config; take its first period, matching
+		# how the selector used to default before it was removed.
+		item = frappe.get_cached_doc("Item", self.item_code)
+		context.default_recurrence = (
+			item.recurrence_periods[0].recurrence_period
+			if item.is_recurring_item and item.recurrence_periods
+			else None
+		)
+
 		if settings.get("enable_reviews"):
 			reviews_data = get_item_reviews(self.name)
 			context.update(reviews_data)
