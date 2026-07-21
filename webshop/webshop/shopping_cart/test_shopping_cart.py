@@ -255,6 +255,23 @@ class TestShoppingCart(WebshopTestSuite):
 		from erpnext.selling.doctype.quotation.quotation import _make_sales_order
 		from erpnext.stock.doctype.item.test_item import make_item
 
+		# A clean test database has no Recurrence Period masters -- ERPNext's test bootstrap
+		# never seeds them (only the setup wizard or the bookings suite does), so create the
+		# one this test links, or item.save() below fails link validation in CI. Mirrors the
+		# setUp of erpnext's own subscription test suite.
+		if not frappe.db.exists("UOM", "Month"):
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Recurrence Period", "Monthly"):
+			frappe.get_doc(
+				{
+					"doctype": "Recurrence Period",
+					"title": "Monthly",
+					"billing_interval": "Month",
+					"periodicity": "Month",
+					"billing_interval_count": 1,
+				}
+			).insert(ignore_if_duplicate=True)
+
 		if not frappe.db.exists("Item", "_Test Recurring Subscription"):
 			make_item("_Test Recurring Subscription", {"is_stock_item": 0})
 		item = frappe.get_doc("Item", "_Test Recurring Subscription")
