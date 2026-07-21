@@ -241,6 +241,63 @@ class TestShoppingCart(WebshopTestSuite):
 		# test if items are rendered without error
 		frappe.render_template("templates/includes/cart/cart_items.html", cart)
 
+	def test_recurring_item_carries_recurrence_period_into_order(self):
+		"""A recurring item added from the storefront must reach the cart and the Sales Order
+		with a valid recurrence period.
+
+		Regression (dokos/webshop): the venue->bookings migration removed the block that defined
+		``default_recurrence`` but left ``{{ default_recurrence }}`` in the add-to-cart button.
+		``WebsiteItem.get_context`` no longer exposed a recurrence period, so recurring items
+		reached the cart without one -- and on sites exposing ``is_recurring_item`` on the Website
+		Item, with the raw ``{{ default_recurrence }}`` placeholder, failing link validation on
+		``Quotation`` save.
+		"""
+		from erpnext.selling.doctype.quotation.quotation import _make_sales_order
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		if not frappe.db.exists("Item", "_Test Recurring Subscription"):
+			make_item("_Test Recurring Subscription", {"is_stock_item": 0})
+		item = frappe.get_doc("Item", "_Test Recurring Subscription")
+		item.is_recurring_item = 1
+		if not any(r.recurrence_period == "Monthly" for r in item.get("recurrence_periods") or []):
+			item.append("recurrence_periods", {"recurrence_period": "Monthly"})
+		item.save()
+
+		if not frappe.db.exists("Website Item", {"item_code": item.name}):
+			make_website_item(item)
+		website_item = frappe.get_doc("Website Item", {"item_code": item.name})
+
+		self.login_as_customer(
+			"test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer"
+		)
+		create_address_and_contact(
+			address_title="_Test Address for Customer 2",
+			first_name="_Test Contact for Customer 2",
+			email="test_contact_two_customer@example.com",
+			customer="_Test Customer 2",
+		)
+
+		# The product page context must expose the item's recurrence period to the add-to-cart
+		# button. Without the fix this key is absent, so the button posts nothing (or the raw
+		# Jinja placeholder) as the recurrence period.
+		frappe.utils.set_request(method="GET", path="/" + website_item.route)
+		context = frappe._dict(route=website_item.route)
+		website_item.get_context(context)
+		self.assertEqual(context.default_recurrence, "Monthly")
+
+		# The recurrence period survives the cart round-trip that originally raised
+		# LinkValidationError...
+		self.clear_existing_quotations()
+		update_cart(item.name, 1, recurrence_period=context.default_recurrence)
+		quotation = _get_cart_quotation()
+		self.assertEqual(quotation.recurrence_period, "Monthly")
+
+		# ...and propagates to the Sales Order created from the cart.
+		quotation.flags.ignore_permissions = True
+		quotation.submit()
+		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
+		self.assertEqual(sales_order.recurrence_period, "Monthly")
+
 	def create_tax_rule(self):
 		tax_rule = frappe.get_test_records("Tax Rule")[0]
 		try:
