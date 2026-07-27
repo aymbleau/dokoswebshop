@@ -25,7 +25,8 @@
 {% for d in doc.items %}
 {% set dataAttributes = {
 "data-item-code": d.item_code,
-"data-event-registration": d.event_registration
+"data-event-registration": d.event_registration,
+"data-booking": d.resource_booking
 } | xmlattr %}
 <tr data-name="{{ d.name }}">
 	<td style="width: 60%;">
