@@ -530,10 +530,13 @@ def get_terms_and_conditions(terms_name):
 @frappe.whitelist()
 def update_cart_address(
 	address_type,
-	address_name,
+	address_name=None,
 	billing_address_is_same_as_shipping_address: str = "0",
 	no_render=False,
 ):
+	if not address_name:
+		frappe.throw(_("Please select a {0} address.").format(_(cstr(address_type).title())))
+
 	billing_address_is_same_as_shipping_address = cint(billing_address_is_same_as_shipping_address)
 
 	quotation = _get_cart_quotation()

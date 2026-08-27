@@ -123,7 +123,8 @@ frappe.ready(() => {
 			const current_shipping_address = $(`[data-fieldname="shipping_address_name"] [data-address-type="shipping"]`).attr("data-address-name");
 			const current_billing_address = $(`[data-fieldname="customer_address"] [data-address-type="billing"]`).attr("data-address-name");
 
-			if (current_shipping_address && current_shipping_address == current_billing_address) {
+			// Nothing to copy over when no shipping address has been picked yet
+			if (!current_shipping_address || current_shipping_address == current_billing_address) {
 				return;
 			}
 			shopping_cart.update_cart_address("billing", current_shipping_address)
