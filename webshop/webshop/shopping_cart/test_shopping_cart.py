@@ -15,6 +15,7 @@ from webshop.webshop.shopping_cart.cart import (
 	get_party,
 	request_for_quotation,
 	update_cart,
+	update_cart_address,
 )
 
 
@@ -136,6 +137,11 @@ class TestShoppingCart(WebshopTestSuite):
 		self.assertEqual(quotation.get("items")[0].amount, 20)
 		self.assertEqual(quotation.net_total, 20)
 		self.assertEqual(len(quotation.get("items")), 1)
+
+	def test_update_cart_address_without_address_name(self):
+		"""Checkout posts no address name when the cart has no shipping address to copy from."""
+		with self.assertRaises(frappe.ValidationError):
+			update_cart_address(address_type="billing")
 
 	@WebshopTestSuite.change_settings("Webshop Settings", {"save_quotations_as_draft": 1})
 	def test_cart_without_checkout_and_draft_quotation(self):
