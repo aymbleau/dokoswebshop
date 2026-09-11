@@ -696,6 +696,10 @@ def apply_cart_settings(party=None, quotation=None):
 	if not cart_settings.enabled:
 		frappe.throw(_("Shopping Cart is disabled. Please enable it in the Webshop settings."))
 
+	# The cart runs as a Website user: ERPNext's `get_item_details` only skips its Item read check
+	# for a Document flagged `ignore_permissions`, so flag it before the price-list refetch below.
+	quotation.flags.ignore_permissions = True
+
 	set_price_list_and_rate(quotation, cart_settings)
 
 	set_taxes(quotation, cart_settings)
