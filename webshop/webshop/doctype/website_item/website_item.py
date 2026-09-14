@@ -2,11 +2,6 @@
 # For license information, please see license.txt
 
 import json
-from typing import TYPE_CHECKING, List, Union
-
-if TYPE_CHECKING:
-	from erpnext.stock.doctype.item.item import Item
-	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -25,7 +20,7 @@ from webshop.webshop.redisearch_utils import (
 	insert_item_to_index,
 	update_index_for_item,
 )
-from webshop.webshop.shopping_cart.cart import _set_price_list
+from webshop.webshop.shopping_cart.cart import _set_price_list, get_party
 from webshop.webshop.variant_selector.item_variants_cache import ItemVariantsCacheManager
 
 
