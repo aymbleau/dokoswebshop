@@ -55,9 +55,7 @@ def get_item_codes_by_attributes(attribute_filters, template_item_code=None):
 				t1.parent
 			ORDER BY
 				NULL
-		""".format(
-			attribute_query=attribute_query, variant_of_query=variant_of_query
-		)
+		""".format(attribute_query=attribute_query, variant_of_query=variant_of_query)
 
 		item_codes = {r[0] for r in frappe.db.sql(query, query_values)}  # nosemgrep
 		items.append(item_codes)
@@ -187,9 +185,7 @@ def get_next_attribute_and_values(item_code, selected_attributes):
 			product_id = list(filtered_items)[0]
 
 	if product_id:
-		warehouse = frappe.get_cached_value(
-			"Website Item", {"item_code": product_id}, "website_warehouse"
-		)
+		warehouse = frappe.get_cached_value("Website Item", {"item_code": product_id}, "website_warehouse")
 
 	available_qty = 0.0
 	if warehouse and frappe.get_cached_value("Warehouse", warehouse, "is_group") == 1:
