@@ -80,8 +80,12 @@ class TestWebsiteItem(WebshopTestSuite):
 
 		on_doctype_update()
 
-		expected_columns = {"route_index", "item_group", "brand"}  # add_index in on_doctype_update adds "_index" to "route" for its index name
-		missing = {col for col in expected_columns if not frappe.db.has_index("tabWebsite Item", col)}
+		# @dokos: check by column, not index name — Dodock's postgres backend qualifies index
+		# names with the table (`<table>_<field>_index`), so has_index("route_index") is MariaDB-only.
+		expected_columns = {"route", "item_group", "brand"}
+		missing = {
+			col for col in expected_columns if not frappe.db.get_column_index("tabWebsite Item", col)
+		}
 
 		if missing:
 			self.fail(f"Expected db index on these columns: {', '.join(missing)}")
@@ -427,9 +431,7 @@ class TestWebsiteItem(WebshopTestSuite):
 		web_item = create_regular_web_item(item_code)
 
 		# price visible to guests
-		setup_webshop_settings(
-			{"enable_recommendations": 1, "show_price": 1, "hide_price_for_guest": 0}
-		)
+		setup_webshop_settings({"enable_recommendations": 1, "show_price": 1, "hide_price_for_guest": 0})
 
 		# create recommended web item and price for it
 		recommended_web_item = create_regular_web_item("Test Mobile Phone 1")

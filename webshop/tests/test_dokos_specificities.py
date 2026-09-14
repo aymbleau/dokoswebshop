@@ -1,0 +1,60 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Regression guard for Dokos-specific (``@dokos`` / ``@lne``) customizations in webshop.
+
+This module asserts the *behaviour* of fork customizations directly, so a future
+upstream port or refactor cannot drop them again without a red test.
+
+Coverage catalog — every identified specificity and where it is guarded.
+"HERE" = a test in this module; otherwise the existing test file that exercises it,
+or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
+
+Database portability
+- Indexes are checked by column (``frappe.db.get_column_index``), never by name:
+  Dodock's postgres backend qualifies index names with the table
+  (``<table>_<field>_index``), so a bare ``has_index(table, "route_index")``
+  only matches on MariaDB (ft-pr-370)                      -> HERE (TestDokosIndexChecksByColumn)
+"""
+
+import ast
+from pathlib import Path
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+WEBSHOP_ROOT = Path(frappe.get_app_path("webshop"))
+
+
+class TestDokosIndexChecksByColumn(FrappeTestCase):
+	"""@dokos: webshop index checks must be db-agnostic (Dodock names postgres indexes per table)."""
+
+	def test_website_item_indexes_exist_by_column(self):
+		from webshop.webshop.doctype.website_item.website_item import on_doctype_update
+
+		on_doctype_update()
+		missing = [
+			column
+			for column in ("route", "item_group", "brand")
+			if not frappe.db.get_column_index("tabWebsite Item", column)
+		]
+		self.assertFalse(missing, f"Expected db index on these columns: {', '.join(missing)}")
+
+	def test_no_index_lookup_by_name(self):
+		this_file = Path(__file__).resolve()
+		offenders = []
+		for path in WEBSHOP_ROOT.rglob("*.py"):
+			if path.resolve() == this_file:
+				continue
+			tree = ast.parse(path.read_text(), filename=str(path))
+			offenders.extend(
+				f"{path.relative_to(WEBSHOP_ROOT)}:{node.lineno}"
+				for node in ast.walk(tree)
+				if isinstance(node, ast.Call)
+				and isinstance(node.func, ast.Attribute)
+				and node.func.attr == "has_index"
+			)
+		self.assertFalse(
+			offenders,
+			"db.has_index() matches a default index name, which differs on Dodock postgres "
+			f"(table-qualified); use frappe.db.get_column_index() instead: {offenders}",
+		)
