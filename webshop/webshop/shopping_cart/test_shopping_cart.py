@@ -2,12 +2,12 @@
 # License: GNU General Public License v3. See license.txt
 
 import unittest
-from webshop.tests.utils import WebshopTestSuite
 
 import frappe
+from erpnext.accounts.doctype.tax_rule.tax_rule import ConflictingTaxRule
 from frappe.utils import add_months, cint, nowdate
 
-from erpnext.accounts.doctype.tax_rule.tax_rule import ConflictingTaxRule
+from webshop.tests.utils import WebshopTestSuite
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
@@ -40,7 +40,7 @@ class TestShoppingCart(WebshopTestSuite):
 
 	@classmethod
 	def tearDownClass(cls):
-		frappe.db.sql("delete from `tabTax Rule`")
+		frappe.db.delete("Tax Rule")
 
 	def test_get_cart_new_user(self):
 		self.login_as_customer(
@@ -204,8 +204,9 @@ class TestShoppingCart(WebshopTestSuite):
 	def test_add_item_variant_without_web_item_to_cart(self):
 		"Test adding Variants having no Website Items in cart via Template Web Item."
 		from erpnext.controllers.item_variant import create_variant
-		from webshop.webshop.doctype.website_item.website_item import make_website_item
 		from erpnext.stock.doctype.item.test_item import make_item
+
+		from webshop.webshop.doctype.website_item.website_item import make_website_item
 
 		template_item = make_item(
 			"Test-Tshirt-Temp",
@@ -218,7 +219,7 @@ class TestShoppingCart(WebshopTestSuite):
 		if not frappe.db.exists("Item", "Test-Tshirt-Temp-S-R"):
 			variant = create_variant("Test-Tshirt-Temp", {"Test Size": "Small", "Test Colour": "Red"})
 			variant.save()
-			
+
 		if not frappe.db.exists("Website Item", {"item_code": "Test-Tshirt-Temp"}):
 			make_website_item(template_item)  # publish template not variant
 
