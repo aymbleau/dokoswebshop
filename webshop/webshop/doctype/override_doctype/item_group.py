@@ -1,11 +1,14 @@
-import frappe
-from frappe import _
 from urllib.parse import quote
-from frappe.utils import get_url, cint
-from frappe.website.website_generator import WebsiteGenerator
+
+import frappe
 from erpnext.setup.doctype.item_group.item_group import ItemGroup
+from frappe import _
+from frappe.utils import cint, get_url
 from frappe.website.utils import clear_cache
+from frappe.website.website_generator import WebsiteGenerator
+
 from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
+
 
 class WebshopItemGroup(ItemGroup, WebsiteGenerator):
 	nsm_parent_field = "parent_item_group"
@@ -85,6 +88,7 @@ class WebshopItemGroup(ItemGroup, WebsiteGenerator):
 	def has_website_permission(self, ptype, user, verbose=False):
 		return ptype == "read"
 
+
 def get_item_for_list_in_html(context):
 	# add missing absolute link in files
 	# user may forget it during upload
@@ -120,13 +124,15 @@ def get_parent_item_groups(item_group_name, from_item=False):
 		return base_parents
 
 	item_group = frappe.db.get_value("Item Group", item_group_name, ["lft", "rgt"], as_dict=1)
-	parent_groups = frappe.db.sql(
-		"""select name, route from `tabItem Group`
-		where lft <= %s and rgt >= %s
-		and show_in_website=1
-		order by lft asc""",
-		(item_group.lft, item_group.rgt),
-		as_dict=True,
+	parent_groups = frappe.get_all(
+		"Item Group",
+		filters=[
+			["lft", "<=", item_group.lft],
+			["rgt", ">=", item_group.rgt],
+			["show_in_website", "=", 1],
+		],
+		fields=["name", "route"],
+		order_by="lft asc",
 	)
 
 	return base_parents + parent_groups
@@ -140,6 +146,7 @@ def invalidate_cache_for(doc, item_group=None):
 		item_group_name = frappe.db.get_value("Item Group", d.get("name"))
 		if item_group_name:
 			clear_cache(frappe.db.get_value("Item Group", item_group_name, "route"))
+
 
 def get_child_groups_for_website(item_group_name, immediate=False, include_self=False):
 	"""Returns child item groups *excluding* passed group."""

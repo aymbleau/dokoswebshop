@@ -3,19 +3,15 @@
 # See license.txt
 
 import frappe
-from webshop.tests.utils import WebshopTestSuite
-
 from erpnext.controllers.item_variant import create_variant
-from webshop.webshop.doctype.webshop_settings.webshop_settings import (
-	get_shopping_cart_settings,
-)
-from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
-	setup_webshop_settings,
-)
+from erpnext.stock.doctype.item.test_item import make_item
+
+from webshop.tests.utils import WebshopTestSuite
+from webshop.webshop.doctype.override_doctype.item import DataValidationError
+from webshop.webshop.doctype.webshop_settings.test_webshop_settings import setup_webshop_settings
+from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
-from webshop.webshop.doctype.override_doctype.item import DataValidationError
-from erpnext.stock.doctype.item.test_item import make_item
 
 WEBITEM_DESK_TESTS = ("test_website_item_desk_item_sync", "test_publish_variant_and_template")
 WEBITEM_PRICE_TESTS = (
@@ -84,13 +80,15 @@ class TestWebsiteItem(WebshopTestSuite):
 
 		on_doctype_update()
 
-		indices = frappe.db.sql("show index from `tabWebsite Item`", as_dict=1)
+		# @dokos: check by column, not index name — Dodock's postgres backend qualifies index
+		# names with the table (`<table>_<field>_index`), so has_index("route_index") is MariaDB-only.
 		expected_columns = {"route", "item_group", "brand"}
-		for index in indices:
-			expected_columns.discard(index.get("Column_name"))
+		missing = {
+			col for col in expected_columns if not frappe.db.get_column_index("tabWebsite Item", col)
+		}
 
-		if expected_columns:
-			self.fail(f"Expected db index on these columns: {', '.join(expected_columns)}")
+		if missing:
+			self.fail(f"Expected db index on these columns: {', '.join(missing)}")
 
 	def test_website_item_desk_item_sync(self):
 		"Check creation/updation/deletion of Website Item and its impact on Item master."
@@ -433,9 +431,7 @@ class TestWebsiteItem(WebshopTestSuite):
 		web_item = create_regular_web_item(item_code)
 
 		# price visible to guests
-		setup_webshop_settings(
-			{"enable_recommendations": 1, "show_price": 1, "hide_price_for_guest": 0}
-		)
+		setup_webshop_settings({"enable_recommendations": 1, "show_price": 1, "hide_price_for_guest": 0})
 
 		# create recommended web item and price for it
 		recommended_web_item = create_regular_web_item("Test Mobile Phone 1")
