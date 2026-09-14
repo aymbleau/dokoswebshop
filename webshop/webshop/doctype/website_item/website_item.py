@@ -2,10 +2,6 @@
 # For license information, please see license.txt
 
 import json
-from typing import TYPE_CHECKING, List, Union
-
-if TYPE_CHECKING:
-	from erpnext.stock.doctype.item.item import Item
 
 import frappe
 from erpnext.utilities.product import get_price
