@@ -14,6 +14,13 @@ Database portability
   Dodock's postgres backend qualifies index names with the table
   (``<table>_<field>_index``), so a bare ``has_index(table, "route_index")``
   only matches on MariaDB (ft-pr-370)                      -> HERE (TestDokosIndexChecksByColumn)
+
+Webshop Settings
+- Territory-based tax master / shipping rule lookups were removed: carts use
+  Tax Rule (``use_for_shopping_cart``) and ``cart.get_shipping_rules``. Upstream's
+  ``get_tax_master`` / ``get_shipping_rules`` call ``get_name_from_territory``,
+  which no longer exists, and were resurrected by a conflict resolution
+  (ft-commit-5da8bd0ea38213)                               -> HERE (TestDokosWebshopSettingsNoTerritoryLookups)
 """
 
 import ast
@@ -57,4 +64,22 @@ class TestDokosIndexChecksByColumn(FrappeTestCase):
 			offenders,
 			"db.has_index() matches a default index name, which differs on Dodock postgres "
 			f"(table-qualified); use frappe.db.get_column_index() instead: {offenders}",
+		)
+
+
+class TestDokosWebshopSettingsNoTerritoryLookups(FrappeTestCase):
+	"""@dokos: Webshop Settings has no territory-based tax/shipping lookup (fields and helper removed)."""
+
+	def test_no_upstream_territory_methods(self):
+		from webshop.webshop.doctype.webshop_settings.webshop_settings import WebshopSettings
+
+		resurrected = [
+			method
+			for method in ("get_tax_master", "get_shipping_rules", "get_name_from_territory")
+			if hasattr(WebshopSettings, method)
+		]
+		self.assertFalse(
+			resurrected,
+			"Dokos resolves cart taxes via Tax Rule and shipping rules via cart.get_shipping_rules; "
+			f"these upstream territory lookups reference removed fields: {resurrected}",
 		)
