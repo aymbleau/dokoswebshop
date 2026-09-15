@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+
 from webshop.tests.utils import WebshopTestSuite
 
 

@@ -62,19 +62,11 @@ webshop.ProductView = class {
 						me.render_no_products_section();
 					} else {
 						// Add discount filters
-						me.re_render_discount_filters(
-							result.message["filters"].discount_filters
-						);
+						me.re_render_discount_filters(result.message["filters"].discount_filters);
 
 						// Render views
-						me.render_list_view(
-							result.message["items"],
-							result.message["settings"]
-						);
-						me.render_grid_view(
-							result.message["items"],
-							result.message["settings"]
-						);
+						me.render_list_view(result.message["items"], result.message["settings"]);
+						me.render_grid_view(result.message["items"], result.message["settings"]);
 
 						me.products = result.message["items"];
 						me.product_count = result.message["items_count"];
@@ -172,9 +164,7 @@ webshop.ProductView = class {
 			return;
 		}
 
-		const paging = $('<div class="product-paging-area mt-5">').appendTo(
-			this.products_section
-		);
+		const paging = $('<div class="product-paging-area mt-5">').appendTo(this.products_section);
 
 		if (has_prev_btn) {
 			const prev_page = Math.max(start - page_length, 0); // clamp to positive number
@@ -186,9 +176,7 @@ webshop.ProductView = class {
 
 		if (has_next_btn) {
 			const next_page = start + page_length;
-			const next = $(
-				'<button class="btn btn-default btn-next" style="float: right">'
-			)
+			const next = $('<button class="btn btn-default btn-next" style="float: right">')
 				.attr("data-start", next_page)
 				.text(__("Next"));
 			paging.append(next);
@@ -285,9 +273,7 @@ webshop.ProductView = class {
 			let query_params = frappe.utils.get_query_params();
 			query_params.start = start;
 			let path =
-				window.location.pathname +
-				"?" +
-				frappe.utils.get_url_from_dict(query_params);
+				window.location.pathname + "?" + frappe.utils.get_url_from_dict(query_params);
 			window.location.href = path;
 		});
 	}
@@ -392,10 +378,8 @@ webshop.ProductView = class {
 			const is_checked = $checkbox.is(":checked");
 
 			if ($checkbox.is(".attribute-filter")) {
-				const {
-					attributeName: attribute_name,
-					attributeValue: attribute_value,
-				} = $checkbox.data();
+				const { attributeName: attribute_name, attributeValue: attribute_value } =
+					$checkbox.data();
 
 				if (is_checked) {
 					this.attribute_filters[attribute_name] =
@@ -412,29 +396,23 @@ webshop.ProductView = class {
 				if (this.attribute_filters[attribute_name].length === 0) {
 					delete this.attribute_filters[attribute_name];
 				}
-			} else if (
-				$checkbox.is(".field-filter") ||
-				$checkbox.is(".discount-filter")
-			) {
-				const { filterName: filter_name, filterValue: filter_value } =
-					$checkbox.data();
+			} else if ($checkbox.is(".field-filter") || $checkbox.is(".discount-filter")) {
+				const { filterName: filter_name, filterValue: filter_value } = $checkbox.data();
 
 				if ($checkbox.is(".discount-filter")) {
 					// clear previous discount filter to accomodate new
 					delete this.field_filters["discount"];
 				}
 				if (is_checked) {
-					this.field_filters[filter_name] =
-						this.field_filters[filter_name] || [];
+					this.field_filters[filter_name] = this.field_filters[filter_name] || [];
 					if (!in_list(this.field_filters[filter_name], filter_value)) {
 						this.field_filters[filter_name].push(filter_value);
 					}
 				} else {
-					this.field_filters[filter_name] =
-						this.field_filters[filter_name] || [];
-					this.field_filters[filter_name] = this.field_filters[
-						filter_name
-					].filter((v) => v !== filter_value);
+					this.field_filters[filter_name] = this.field_filters[filter_name] || [];
+					this.field_filters[filter_name] = this.field_filters[filter_name].filter(
+						(v) => v !== filter_value
+					);
 				}
 
 				if (this.field_filters[filter_name].length === 0) {
@@ -476,15 +454,9 @@ webshop.ProductView = class {
 		const query_string = this.get_query_string({
 			start: start,
 			field_filters: JSON.stringify(this.if_key_exists(this.field_filters)),
-			attribute_filters: JSON.stringify(
-				this.if_key_exists(this.attribute_filters)
-			),
+			attribute_filters: JSON.stringify(this.if_key_exists(this.attribute_filters)),
 		});
-		window.history.pushState(
-			"filters",
-			"",
-			`${location.pathname}?` + query_string
-		);
+		window.history.pushState("filters", "", `${location.pathname}?` + query_string);
 
 		$(".page_content input").prop("disabled", true);
 

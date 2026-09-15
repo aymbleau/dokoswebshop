@@ -4,5 +4,6 @@
 # import frappe
 from webshop.tests.utils import WebshopTestSuite
 
+
 class TestVenueRegistrationForm(WebshopTestSuite):
 	pass

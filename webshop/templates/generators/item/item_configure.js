@@ -48,9 +48,7 @@ class ItemConfigure {
 		this.append_status_area();
 		this.dialog.show();
 
-		this.dialog.set_values(
-			JSON.parse(localStorage.getItem(this.get_cache_key()))
-		);
+		this.dialog.set_values(JSON.parse(localStorage.getItem(this.get_cache_key())));
 
 		$(".btn-configure").prop("disabled", false);
 	}
@@ -122,10 +120,7 @@ class ItemConfigure {
 				const control = frappe.ui.form.make_control({
 					df: {
 						fieldtype: "Int",
-						label: __("Enter value betweeen {0} and {1}", [
-							numbers[0],
-							numbers[1],
-						]),
+						label: __("Enter value betweeen {0} and {1}", [numbers[0], numbers[1]]),
 						change: () => {
 							const value = control.get_value();
 							if (value < numbers[0] || value > numbers[1]) {
@@ -236,9 +231,7 @@ class ItemConfigure {
 				<div><div>
 					${one_item}
 					${
-						product_info &&
-						product_info.price &&
-						!$.isEmptyObject(product_info.price)
+						product_info && product_info.price && !$.isEmptyObject(product_info.price)
 							? "(" + product_info.price.formatted_price_sales_uom + ")"
 							: ""
 					}
@@ -325,22 +318,16 @@ class ItemConfigure {
 	}
 
 	get_next_attribute_and_values(selected_attributes) {
-		return this.call(
-			"webshop.webshop.variant_selector.utils.get_next_attribute_and_values",
-			{
-				item_code: this.item_code,
-				selected_attributes,
-			}
-		);
+		return this.call("webshop.webshop.variant_selector.utils.get_next_attribute_and_values", {
+			item_code: this.item_code,
+			selected_attributes,
+		});
 	}
 
 	get_attributes_and_values() {
-		return this.call(
-			"webshop.webshop.variant_selector.utils.get_attributes_and_values",
-			{
-				item_code: this.item_code,
-			}
-		);
+		return this.call("webshop.webshop.variant_selector.utils.get_attributes_and_values", {
+			item_code: this.item_code,
+		});
 	}
 
 	get_cache_key() {

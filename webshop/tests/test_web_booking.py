@@ -1,6 +1,6 @@
-from webshop.tests.utils import WebshopTestSuite
 from frappe.utils import getdate as D
 
+from webshop.tests.utils import WebshopTestSuite
 from webshop.webshop.shopping_cart.booking import get_period_for_date as G
 
 

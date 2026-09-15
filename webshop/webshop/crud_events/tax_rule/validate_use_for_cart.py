@@ -15,9 +15,7 @@ def execute(doc, method=None):
 	if not is_enabled:
 		return
 
-	use_for_cart = frappe.db.get_value(
-		"Tax Rule", {"use_for_shopping_cart": 1, "name": ["!=", doc.name]}
-	)
+	use_for_cart = frappe.db.get_value("Tax Rule", {"use_for_shopping_cart": 1, "name": ["!=", doc.name]})
 
 	if use_for_cart:
 		return

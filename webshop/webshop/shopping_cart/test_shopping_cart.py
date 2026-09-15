@@ -46,9 +46,7 @@ class TestShoppingCart(WebshopTestSuite):
 		frappe.db.delete("Tax Rule")
 
 	def test_get_cart_new_user(self):
-		self.login_as_customer(
-			"test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer"
-		)
+		self.login_as_customer("test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer")
 		create_address_and_contact(
 			address_title="_Test Address for Customer 2",
 			first_name="_Test Contact for Customer 2",
@@ -81,9 +79,7 @@ class TestShoppingCart(WebshopTestSuite):
 		return quotation
 
 	def test_add_to_cart(self):
-		self.login_as_customer(
-			"test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer"
-		)
+		self.login_as_customer("test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer")
 		create_address_and_contact(
 			address_title="_Test Address for Customer 2",
 			first_name="_Test Contact for Customer 2",
@@ -170,9 +166,7 @@ class TestShoppingCart(WebshopTestSuite):
 	def test_tax_rule(self):
 		self.create_tax_rule()
 
-		self.login_as_customer(
-			"test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer"
-		)
+		self.login_as_customer("test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer")
 		create_address_and_contact(
 			address_title="_Test Address for Customer 2",
 			first_name="_Test Contact for Customer 2",
@@ -291,9 +285,7 @@ class TestShoppingCart(WebshopTestSuite):
 			make_website_item(item)
 		website_item = frappe.get_doc("Website Item", {"item_code": item.name})
 
-		self.login_as_customer(
-			"test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer"
-		)
+		self.login_as_customer("test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer")
 		create_address_and_contact(
 			address_title="_Test Address for Customer 2",
 			first_name="_Test Contact for Customer 2",

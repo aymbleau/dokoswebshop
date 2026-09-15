@@ -36,33 +36,29 @@ $.extend(shopping_cart, {
 			shopping_cart.shopping_cart_update({ item_code, qty: newVal });
 		});
 
-		$(".cart-container").on(
-			"click",
-			".cart-items .number-spinner button",
-			function () {
-				var btn = $(this),
-					input = btn.closest(".number-spinner").find("input"),
-					oldValue = input.val().trim(),
-					newVal = 0;
+		$(".cart-container").on("click", ".cart-items .number-spinner button", function () {
+			var btn = $(this),
+				input = btn.closest(".number-spinner").find("input"),
+				oldValue = input.val().trim(),
+				newVal = 0;
 
-				if (btn.attr("data-dir") == "up") {
-					newVal = parseInt(oldValue) + 1;
-				} else {
-					if (oldValue > 1) {
-						newVal = parseInt(oldValue) - 1;
-					}
+			if (btn.attr("data-dir") == "up") {
+				newVal = parseInt(oldValue) + 1;
+			} else {
+				if (oldValue > 1) {
+					newVal = parseInt(oldValue) - 1;
 				}
-				input.val(newVal);
-
-				let notes = input.closest("td").siblings().find(".notes").text().trim();
-				var item_code = input.attr("data-item-code");
-				shopping_cart.shopping_cart_update({
-					item_code,
-					qty: newVal,
-					additional_notes: notes,
-				});
 			}
-		);
+			input.val(newVal);
+
+			let notes = input.closest("td").siblings().find(".notes").text().trim();
+			var item_code = input.attr("data-item-code");
+			shopping_cart.shopping_cart_update({
+				item_code,
+				qty: newVal,
+				additional_notes: notes,
+			});
+		});
 	},
 
 	bind_change_notes: function () {
@@ -83,8 +79,7 @@ $.extend(shopping_cart, {
 		$(".cart-container").on("click", ".cart-items .remove-cart-item", (e) => {
 			const $remove_cart_item_btn = $(e.currentTarget);
 			const item_code = $remove_cart_item_btn.data("item-code");
-			const event_registration =
-				$remove_cart_item_btn.data("event-registration");
+			const event_registration = $remove_cart_item_btn.data("event-registration");
 			const booking = $remove_cart_item_btn.data("booking");
 
 			shopping_cart.shopping_cart_update({
@@ -139,10 +134,7 @@ $.extend(shopping_cart, {
 });
 
 frappe.ready(function () {
-	if (
-		window.location.pathname === "/cart" ||
-		window.location.pathname === "/checkout"
-	) {
+	if (window.location.pathname === "/cart" || window.location.pathname === "/checkout") {
 		$(".cart-icon").hide();
 	}
 	shopping_cart.parent = $(".cart-container");

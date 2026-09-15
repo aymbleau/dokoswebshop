@@ -1,8 +1,10 @@
-
-
+from typing import TYPE_CHECKING
 
 import frappe
 
+if TYPE_CHECKING:
+	# @dokos: BookingSettings comes from the dokos bookings app (multi-company portal)
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
 
 MULTICOMPANY_COOKIE_NAME = "company"
 MULTICOMPANY_FLAG_NAME = "multicompany_current_company"

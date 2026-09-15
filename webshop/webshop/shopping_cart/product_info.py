@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import frappe
+from erpnext.utilities.product import get_price
 from frappe.utils import cint
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
@@ -10,11 +11,9 @@ from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
 	_set_price_list,
+	get_party,
 	get_shopping_cart_settings,
-	get_party
 )
-from erpnext.utilities.product import get_price
-
 from webshop.webshop.utils.product import (
 	get_non_stock_item_status,
 	get_web_item_qty_in_stock,
@@ -35,9 +34,7 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False):
 		cart_quotation = _get_cart_quotation()
 
 	selling_price_list = (
-		cart_quotation.get("selling_price_list")
-		if cart_quotation
-		else _set_price_list(cart_settings, None)
+		cart_quotation.get("selling_price_list") if cart_quotation else _set_price_list(cart_settings, None)
 	)
 
 	item_info = frappe.db.get_value(
@@ -63,7 +60,7 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False):
 				cart_settings.default_customer_group,
 				cart_settings.company,
 				uom=(base_uom),
-				party=party
+				party=party,
 			)
 
 	stock_status = None
@@ -121,4 +118,3 @@ def set_product_info_for_website(item):
 		else:
 			item["price_stock_uom"] = ""
 			item["price_sales_uom"] = ""
-

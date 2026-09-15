@@ -28,9 +28,7 @@ webshop.ProductSearch = class {
 		// Click can happen anywhere on the page
 		$("body").on("click", (e) => {
 			let searchEvent = $(e.target).closest(this.search_box_id).length;
-			let resultsEvent = $(e.target).closest(
-				"#search-results-container"
-			).length;
+			let resultsEvent = $(e.target).closest("#search-results-container").length;
 			let isResultHidden = this.search_dropdown.hasClass("hidden");
 
 			if (!searchEvent && !resultsEvent && !isResultHidden) {
@@ -64,17 +62,12 @@ webshop.ProductSearch = class {
 
 					// Populate categories
 					if (me.category_container) {
-						category_results = data.message
-							? data.message.category_results
-							: null;
+						category_results = data.message ? data.message.category_results : null;
 						me.populateCategoriesList(category_results);
 					}
 
 					// Populate recent search chips only on successful queries
-					if (
-						!$.isEmptyObject(product_results) ||
-						!$.isEmptyObject(category_results)
-					) {
+					if (!$.isEmptyObject(product_results) || !$.isEmptyObject(category_results)) {
 						me.setRecentSearches(query);
 					}
 				},
@@ -227,8 +220,7 @@ webshop.ProductSearch = class {
 		let html = "";
 
 		product_results.forEach((res) => {
-			let thumbnail =
-				res.thumbnail || "/assets/webshop/images/cart-empty-state.png";
+			let thumbnail = res.thumbnail || "/assets/webshop/images/cart-empty-state.png";
 			html += `
 				<div class="dropdown-item" style="display: flex;">
 					<img class="item-thumb col-2" src=${encodeURI(thumbnail)} />
