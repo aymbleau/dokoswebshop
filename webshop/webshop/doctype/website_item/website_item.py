@@ -2,10 +2,7 @@
 # For license information, please see license.txt
 
 import json
-from typing import TYPE_CHECKING, List, Union
-
-if TYPE_CHECKING:
-	from erpnext.stock.doctype.item.item import Item
+from typing import TYPE_CHECKING
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -26,6 +23,9 @@ from webshop.webshop.redisearch_utils import (
 )
 from webshop.webshop.shopping_cart.cart import _set_price_list
 from webshop.webshop.variant_selector.item_variants_cache import ItemVariantsCacheManager
+
+if TYPE_CHECKING:
+	from erpnext.stock.doctype.item.item import Item
 
 
 class WebsiteItem(WebsiteGenerator):
@@ -448,7 +448,7 @@ def check_if_user_is_customer(user=None):
 
 
 @frappe.whitelist()
-def make_website_item(doc: "Item", save: bool = True) -> Union["WebsiteItem", list[str]]:
+def make_website_item(doc: "Item", save: bool = True) -> "WebsiteItem | list[str]":
 	"Make Website Item from Item. Used via Form UI or patch."
 
 	if not doc:

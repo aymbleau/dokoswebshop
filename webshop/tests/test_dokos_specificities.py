@@ -21,9 +21,17 @@ Webshop Settings
   ``get_tax_master`` / ``get_shipping_rules`` call ``get_name_from_territory``,
   which no longer exists, and were resurrected by a conflict resolution
   (ft-commit-5da8bd0ea38213)                               -> HERE (TestDokosWebshopSettingsNoTerritoryLookups)
+
+Type annotations
+- Dokos annotations evaluated at import time (``make_website_item`` return type,
+  ``convert_to_website_item_in_item_card_group_template`` helpers) must not rely on
+  ``typing`` names that upstream "drop unused imports" ports remove
+  (ft-commit-57fe06881731ea)                               -> HERE (TestDokosModulesImport)
 """
 
 import ast
+import importlib
+import inspect
 from pathlib import Path
 
 import frappe
@@ -83,3 +91,25 @@ class TestDokosWebshopSettingsNoTerritoryLookups(FrappeTestCase):
 			"Dokos resolves cart taxes via Tax Rule and shipping rules via cart.get_shipping_rules; "
 			f"these upstream territory lookups reference removed fields: {resurrected}",
 		)
+
+
+class TestDokosModulesImport(FrappeTestCase):
+	"""@dokos: modules whose annotations diverge from upstream must still import (no dangling typing names)."""
+
+	def test_modules_import(self):
+		modules = ["webshop.webshop.doctype.website_item.website_item"] + [
+			f"webshop.patches.{path.stem}"
+			for path in (WEBSHOP_ROOT / "patches").glob("*.py")
+			if path.stem != "__init__"
+		]
+		failures = []
+		for module in modules:
+			try:
+				# Python < 3.14 evaluates annotations at import; 3.14 defers them (PEP 649),
+				# so read them explicitly to surface dangling names on every version.
+				for obj in vars(importlib.import_module(module)).values():
+					if inspect.isfunction(obj) and obj.__module__ == module:
+						inspect.get_annotations(obj)
+			except NameError as e:
+				failures.append(f"{module}: {e}")
+		self.assertFalse(failures, f"Modules have unresolvable annotations: {failures}")
