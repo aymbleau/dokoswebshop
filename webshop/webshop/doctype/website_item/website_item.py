@@ -2,11 +2,12 @@
 # For license information, please see license.txt
 
 import json
-from typing import TYPE_CHECKING, List, Union
+from typing import TYPE_CHECKING, Union  # Union is evaluated in make_website_item's annotations
 
 if TYPE_CHECKING:
-	from erpnext.stock.doctype.item.item import Item
+	# @dokos: BookingSettings comes from the dokos bookings app (website item booking flow)
 	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
+	from erpnext.stock.doctype.item.item import Item
 
 import frappe
 from erpnext.utilities.product import get_price
