@@ -3,12 +3,12 @@
 # See license.txt
 
 import frappe
-from webshop.tests.utils import WebshopTestSuite
+from erpnext.stock.doctype.item.test_item import make_item
 from frappe.core.doctype.user_permission.test_user_permission import create_user
 
+from webshop.tests.utils import WebshopTestSuite
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.doctype.wishlist.wishlist import add_to_wishlist, remove_from_wishlist
-from erpnext.stock.doctype.item.test_item import make_item
 
 
 class TestWishlist(WebshopTestSuite):
@@ -47,17 +47,13 @@ class TestWishlist(WebshopTestSuite):
 
 		# add second item to wishlist
 		add_to_wishlist("Test Phone Series Y")
-		wishlist_length = frappe.db.count(
-			"Wishlist Item", {"parent": frappe.session.user},
-		)
+		wishlist_length = frappe.db.count("Wishlist Item", {"parent": frappe.session.user})
 		self.assertEqual(wishlist_length, 2)
 
 		remove_from_wishlist("Test Phone Series X")
 		remove_from_wishlist("Test Phone Series Y")
 
-		wishlist_length = frappe.db.count(
-			"Wishlist Item", {"parent": frappe.session.user},
-		)
+		wishlist_length = frappe.db.count("Wishlist Item", {"parent": frappe.session.user})
 		self.assertIsNone(frappe.db.exists("Wishlist Item", {"parent": frappe.session.user}))
 		self.assertEqual(wishlist_length, 0)
 
