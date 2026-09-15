@@ -769,7 +769,6 @@ def set_taxes(quotation, cart_settings):
 		use_for_shopping_cart=1,
 		doctype="Quotation",
 	)
-
 	# clear table
 	quotation.set("taxes", [])
 
