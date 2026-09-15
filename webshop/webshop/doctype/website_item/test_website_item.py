@@ -3,19 +3,15 @@
 # See license.txt
 
 import frappe
-from webshop.tests.utils import WebshopTestSuite
-
 from erpnext.controllers.item_variant import create_variant
-from webshop.webshop.doctype.webshop_settings.webshop_settings import (
-	get_shopping_cart_settings,
-)
-from webshop.webshop.doctype.webshop_settings.test_webshop_settings import (
-	setup_webshop_settings,
-)
+from erpnext.stock.doctype.item.test_item import make_item
+
+from webshop.tests.utils import WebshopTestSuite
+from webshop.webshop.doctype.override_doctype.item import DataValidationError
+from webshop.webshop.doctype.webshop_settings.test_webshop_settings import setup_webshop_settings
+from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 from webshop.webshop.doctype.website_item.website_item import make_website_item
 from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
-from webshop.webshop.doctype.override_doctype.item import DataValidationError
-from erpnext.stock.doctype.item.test_item import make_item
 
 WEBITEM_DESK_TESTS = ("test_website_item_desk_item_sync", "test_publish_variant_and_template")
 WEBITEM_PRICE_TESTS = (
@@ -582,3 +578,6 @@ def create_user_and_customer_if_not_exists(email, first_name=None):
 	link.link_name = "_Test Customer"
 	link.link_title = "_Test Customer"
 	contact.save()
+
+
+test_dependencies = ["Price List", "Customer", "Contact", "Item"]

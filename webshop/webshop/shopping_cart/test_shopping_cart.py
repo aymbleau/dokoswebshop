@@ -473,3 +473,17 @@ def create_address_and_contact(**kwargs):
 		contact.add_phone(kwargs.get("phone") or "+91 0000000000", is_primary_phone=True)
 		contact.insert()
 
+
+test_dependencies = [
+	"Sales Taxes and Charges Template",
+	"Price List",
+	"Shipping Rule",
+	"Currency Exchange",
+	"Customer Group",
+	"Lead",
+	"Customer",
+	"Contact",
+	"Address",
+	"Item",
+	"Tax Rule",
+]
