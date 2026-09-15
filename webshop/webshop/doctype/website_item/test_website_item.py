@@ -558,3 +558,6 @@ def create_user_and_customer_if_not_exists(email, first_name=None):
 	link.link_name = "_Test Customer"
 	link.link_title = "_Test Customer"
 	contact.save()
+
+
+test_dependencies = ["Price List", "Customer", "Contact", "Item"]
