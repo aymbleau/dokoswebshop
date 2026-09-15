@@ -28,25 +28,30 @@ class WebsitePriceListMissingError(frappe.ValidationError):
 
 
 @contextmanager
-def ignore_account_permission():
-	"""Let a cart write resolve the party account without an Account read/select permission.
+def system_permissions():
+	"""Run cart writes with system permissions.
 
-	The cart runs as an unprivileged Website user, but the receivable account is resolved
-	*server-side* from company/party defaults — never from anything the shopper supplies. ERPNext's
-	`party.account_perm_check` (added by upstream PR #56745) rejects that read, and its own comment
-	names the Shopping Cart checkout as a flow that must not trip it. The escape hatch it offers is a
-	**frappe** flag, though, and the cart only ever set a *document* flag
-	(`quotation.flags.ignore_permissions`), which the check cannot see — so every cart write failed
-	with "User don't have permissions to select/read this account."
+	The cart is edited by website users, who have no read access on Item, Account
+	and the like. erpnext checks those while pricing and validating the Quotation,
+	so only the party lookups may run as the website user.
 
-	Scoped and restored, so it cannot leak into unrelated code on the same request.
+	`frappe.set_user` can't be used here, as it also resets `form_dict`,
+	`session.data` and `session.sid`. So swap the user along with the caches that
+	are scoped to it, and put the previous ones back afterwards.
 	"""
-	previous = frappe.flags.ignore_account_permission
-	frappe.flags.ignore_account_permission = True
+	user = frappe.session.user
+	user_perms = frappe.local.user_perms
+	new_doc_templates = frappe.local.new_doc_templates
+
+	frappe.session.user = "Administrator"
+	frappe.local.user_perms = None
+	frappe.local.new_doc_templates = {}
 	try:
 		yield
 	finally:
-		frappe.flags.ignore_account_permission = previous
+		frappe.session.user = user
+		frappe.local.user_perms = user_perms
+		frappe.local.new_doc_templates = new_doc_templates
 
 
 def set_cart_count(quotation=None):
