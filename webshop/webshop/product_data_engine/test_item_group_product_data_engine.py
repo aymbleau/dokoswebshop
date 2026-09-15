@@ -2,10 +2,11 @@
 # For license information, please see license.txt
 
 import frappe
-from webshop.tests.utils import WebshopTestSuite
 
+from webshop.tests.utils import WebshopTestSuite
 from webshop.webshop.api import get_product_filter_data
 from webshop.webshop.doctype.website_item.test_website_item import create_regular_web_item
+
 
 class TestItemGroupProductDataEngine(WebshopTestSuite):
 	"Test Products & Sub-Category Querying for Product Listing on Item Group Page."
@@ -26,7 +27,7 @@ class TestItemGroupProductDataEngine(WebshopTestSuite):
 
 		frappe.db.set_value("Item Group", "_Test Item Group B - 1", "show_in_website", 1)
 		frappe.db.set_value("Item Group", "_Test Item Group B - 2", "show_in_website", 1)
-		
+
 		frappe.db.set_single_value("Webshop Settings", "products_per_page", 20)
 
 	def tearDown(self):

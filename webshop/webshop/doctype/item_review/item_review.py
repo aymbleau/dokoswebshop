@@ -87,7 +87,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 		filters={"website_item": web_item},
 		# fields=["avg(rating*5) as average, count(*) as total"],
 		fields=[
-			functions.Avg(review.rating).as_("average"), # @dokos
+			functions.Avg(review.rating).as_("average"),  # @dokos
 			{"COUNT": "*", "as": "total"},
 		],
 	)[0]
@@ -133,7 +133,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 	# Then, for each group, we compute the percentage
 	# and append it the output array
 	reviews_per_rating = []
-	for rating, count in sorted(reviews_per_rating_grouped.items()):
+	for _rating, count in sorted(reviews_per_rating_grouped.items()):
 		percent = flt((count / rating_data.total or 1) * 100, 0) if count else 0
 		reviews_per_rating.append(percent)
 

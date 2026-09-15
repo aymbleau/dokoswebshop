@@ -29,8 +29,12 @@ class WebshopQuotation(Quotation):
 						kept_items.append(item)
 					else:
 						if item.resource_booking:
-							item.delete(ignore_permissions=True)  # delete the row first to avoid a foreign key error
-							frappe.delete_doc("Resource Booking", item.resource_booking, ignore_permissions=True)
+							item.delete(
+								ignore_permissions=True
+							)  # delete the row first to avoid a foreign key error
+							frappe.delete_doc(
+								"Resource Booking", item.resource_booking, ignore_permissions=True
+							)
 						deleted_items.append(item)
 
 				self.items = kept_items

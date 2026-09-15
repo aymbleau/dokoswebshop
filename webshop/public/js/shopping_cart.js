@@ -7,12 +7,12 @@ var shopping_cart = webshop.webshop.shopping_cart;
 
 var getParams = function (url) {
 	var params = [];
-	var parser = document.createElement('a');
+	var parser = document.createElement("a");
 	parser.href = url;
 	var query = parser.search.substring(1);
-	var vars = query.split('&');
+	var vars = query.split("&");
 	for (var i = 0; i < vars.length; i++) {
-		var pair = vars[i].split('=');
+		var pair = vars[i].split("=");
 		params[pair[0]] = decodeURIComponent(pair[1]);
 	}
 	return params;
@@ -22,25 +22,28 @@ frappe.ready(function () {
 	var full_name = frappe.session && frappe.session.user_fullname;
 	// update user
 	if (full_name) {
-		$('.navbar li[data-label="User"] a')
-			.html('<i class="fa fa-fixed-width fa fa-user"></i> ' + full_name);
+		$('.navbar li[data-label="User"] a').html(
+			'<i class="fa fa-fixed-width fa fa-user"></i> ' + full_name
+		);
 	}
 	// set coupon code and sales partner code
 
 	var url_args = getParams(window.location.href);
 
-	var referral_coupon_code = url_args['cc'];
-	var referral_sales_partner = url_args['sp'];
+	var referral_coupon_code = url_args["cc"];
+	var referral_sales_partner = url_args["sp"];
 
 	var d = new Date();
 	// expires within 30 minutes
-	d.setTime(d.getTime() + (0.02 * 24 * 60 * 60 * 1000));
+	d.setTime(d.getTime() + 0.02 * 24 * 60 * 60 * 1000);
 	var expires = "expires=" + d.toUTCString();
 	if (referral_coupon_code) {
-		document.cookie = "referral_coupon_code=" + referral_coupon_code + ";" + expires + ";path=/";
+		document.cookie =
+			"referral_coupon_code=" + referral_coupon_code + ";" + expires + ";path=/";
 	}
 	if (referral_sales_partner) {
-		document.cookie = "referral_sales_partner=" + referral_sales_partner + ";" + expires + ";path=/";
+		document.cookie =
+			"referral_sales_partner=" + referral_sales_partner + ";" + expires + ";path=/";
 	}
 	referral_coupon_code = frappe.get_cookie("referral_coupon_code");
 	referral_sales_partner = frappe.get_cookie("referral_sales_partner");
@@ -63,7 +66,7 @@ $.extend(shopping_cart, {
 			if (localStorage) {
 				localStorage.setItem("last_visited", window.location.pathname);
 			}
-			frappe.call('webshop.webshop.api.get_guest_redirect_on_action').then((res) => {
+			frappe.call("webshop.webshop.api.get_guest_redirect_on_action").then((res) => {
 				window.location.href = res.message || "/login";
 			});
 		} else {
@@ -75,14 +78,15 @@ $.extend(shopping_cart, {
 					item_code: opts.item_code,
 					qty: opts.qty,
 					booking: opts.booking,
-					additional_notes: opts.additional_notes !== undefined ? opts.additional_notes : undefined,
+					additional_notes:
+						opts.additional_notes !== undefined ? opts.additional_notes : undefined,
 					with_items: opts.with_items || 0,
 					uom: opts.uom,
 					event_registration: opts.event_registration,
-					recurrence_period: opts.recurrence_period
+					recurrence_period: opts.recurrence_period,
 				},
 				btn: opts.btn,
-				always: function(r) {
+				always: function (r) {
 					shopping_cart.unfreeze();
 					shopping_cart.set_cart_count(true);
 
@@ -90,17 +94,17 @@ $.extend(shopping_cart, {
 					if (opts.callback) {
 						opts.callback(r);
 					}
-				}
+				},
 			});
 		}
 	},
 
-	bind_place_order: function() {
-		$(".cart-container").on("click", ".btn-place-order", async function() {
+	bind_place_order: function () {
+		$(".cart-container").on("click", ".btn-place-order", async function () {
 			const address = await frappe.call({
-				method: 'webshop.webshop.shopping_cart.cart.get_customer_address',
+				method: "webshop.webshop.shopping_cart.cart.get_customer_address",
 				freeze: true,
-			})
+			});
 
 			if (!address.message) {
 				try {
@@ -114,13 +118,13 @@ $.extend(shopping_cart, {
 		});
 	},
 
-	bind_request_quotation: function() {
-		$(".cart-container").on('click', '.btn-request-for-quotation', function() {
+	bind_request_quotation: function () {
+		$(".cart-container").on("click", ".btn-request-for-quotation", function () {
 			shopping_cart.request_quotation(this);
 		});
 	},
 
-	place_order: function(btn) {
+	place_order: function (btn) {
 		shopping_cart.freeze();
 
 		return frappe.call({
@@ -139,7 +143,7 @@ $.extend(shopping_cart, {
 		});
 	},
 
-	request_quotation: function(btn) {
+	request_quotation: function (btn) {
 		shopping_cart.freeze();
 
 		return frappe.call({
@@ -152,13 +156,13 @@ $.extend(shopping_cart, {
 					shopping_cart._show_error_after_action(r);
 				} else {
 					$(btn).hide();
-					window.location.href = '/quotations/' + encodeURIComponent(r.message);
+					window.location.href = "/quotations/" + encodeURIComponent(r.message);
 				}
-			}
+			},
 		});
 	},
 
-	set_cart_count: function(animate=false) {
+	set_cart_count: function (animate = false) {
 		$(".intermediate-empty-cart").remove();
 
 		var cart_count = frappe.get_cookie("cart_count");
@@ -167,10 +171,10 @@ $.extend(shopping_cart, {
 		}
 
 		if (cart_count) {
-			$(".shopping-cart").toggleClass('hidden', false);
+			$(".shopping-cart").toggleClass("hidden", false);
 		}
 
-		var $cart = $('.cart-icon');
+		var $cart = $(".cart-icon");
 		var $badge = $cart.find("#cart-count");
 
 		if (parseInt(cart_count) === 0 || cart_count === undefined) {
@@ -181,12 +185,11 @@ $.extend(shopping_cart, {
 
 			let intermediate_empty_cart_msg = `
 				<div class="text-center w-100 intermediate-empty-cart mt-4 mb-4 text-muted">
-					${ __("Cart is Empty") }
+					${__("Cart is Empty")}
 				</div>
 			`;
 			$(".cart-table").after(intermediate_empty_cart_msg);
-		}
-		else {
+		} else {
 			$cart.css("display", "inline");
 			$("#cart-count").text(cart_count);
 		}
@@ -223,7 +226,8 @@ $.extend(shopping_cart, {
 		}
 
 		for (const [key, value] of Object.entries(values)) {
-			if (key === "items" || key === "total" || key === "summary" || key === "cart_address") continue;
+			if (key === "items" || key === "total" || key === "summary" || key === "cart_address")
+				continue;
 			shopping_cart[key] = value;
 		}
 
@@ -250,7 +254,7 @@ $.extend(shopping_cart, {
 
 			path = path ? " > " + path : "";
 			if (element.id) {
-				return `[id=${JSON.stringify(element.id)}]${path}`
+				return `[id=${JSON.stringify(element.id)}]${path}`;
 			} else {
 				let selector = tag + classes;
 				// const idx = Array.from(element.parentElement?.children ?? [])?.indexOf(element) ?? -1;
@@ -273,7 +277,7 @@ $.extend(shopping_cart, {
 					shopping_cart.render_from_server_side(r.message);
 					// shopping_cart.set_cart_count();
 				}
-			}
+			},
 		});
 	},
 
@@ -299,8 +303,8 @@ $.extend(shopping_cart, {
 			let msg = __("Something went wrong!");
 			try {
 				if (response._server_messages) {
-					msg = JSON.parse(response._server_messages).map(m => JSON.parse(m))
-					msg = msg.map(m => typeof m === 'object' ? m.message : m)
+					msg = JSON.parse(response._server_messages).map((m) => JSON.parse(m));
+					msg = msg.map((m) => (typeof m === "object" ? m.message : m));
 					msg = msg.join("<br>");
 				}
 			} catch (e) {
@@ -314,7 +318,15 @@ $.extend(shopping_cart, {
 		}
 	},
 
-	shopping_cart_update: function ({ item_code, qty, cart_dropdown, additional_notes, uom, booking, event_registration }) {
+	shopping_cart_update: function ({
+		item_code,
+		qty,
+		cart_dropdown,
+		additional_notes,
+		uom,
+		booking,
+		event_registration,
+	}) {
 		if (frappe.freeze_count) return;
 		frappe.freeze();
 		return shopping_cart.update_cart({
@@ -326,7 +338,7 @@ $.extend(shopping_cart, {
 			uom: uom,
 			booking: booking,
 			event_registration: event_registration,
-			callback: function(r) {
+			callback: function (r) {
 				frappe.unfreeze();
 				shopping_cart._request_callback(r);
 				if (!r.exc) {
@@ -343,73 +355,73 @@ $.extend(shopping_cart, {
 	show_cart_navbar: function () {
 		frappe.call({
 			method: "webshop.webshop.doctype.webshop_settings.webshop_settings.is_cart_enabled",
-			callback: function(r) {
-				$(".shopping-cart").toggleClass('hidden', r.message ? false : true);
-			}
+			callback: function (r) {
+				$(".shopping-cart").toggleClass("hidden", r.message ? false : true);
+			},
 		});
 	},
 
 	cart_address_fields: [
 		{
-			label: __('Address Title'),
-			fieldname: 'address_title',
-			fieldtype: 'Data',
-			reqd: 1
-		},
-		{
-			label: __('Address Line 1'),
-			fieldname: 'address_line1',
-			fieldtype: 'Data',
-			reqd: 1
-		},
-		{
-			label: __('Address Line 2'),
-			fieldname: 'address_line2',
-			fieldtype: 'Data'
-		},
-		{
-			label: __('City/Town'),
-			fieldname: 'city',
-			fieldtype: 'Data',
-			reqd: 1
-		},
-		{
-			label: __('State'),
-			fieldname: 'state',
-			fieldtype: 'Data'
-		},
-		{
-			label: __('Country'),
-			fieldname: 'country',
-			fieldtype: 'Link',
-			options: 'Country',
+			label: __("Address Title"),
+			fieldname: "address_title",
+			fieldtype: "Data",
 			reqd: 1,
-			only_select: 1
+		},
+		{
+			label: __("Address Line 1"),
+			fieldname: "address_line1",
+			fieldtype: "Data",
+			reqd: 1,
+		},
+		{
+			label: __("Address Line 2"),
+			fieldname: "address_line2",
+			fieldtype: "Data",
+		},
+		{
+			label: __("City/Town"),
+			fieldname: "city",
+			fieldtype: "Data",
+			reqd: 1,
+		},
+		{
+			label: __("State"),
+			fieldname: "state",
+			fieldtype: "Data",
+		},
+		{
+			label: __("Country"),
+			fieldname: "country",
+			fieldtype: "Link",
+			options: "Country",
+			reqd: 1,
+			only_select: 1,
 		},
 		{
 			fieldname: "column_break0",
 			fieldtype: "Column Break",
-			width: "50%"
+			width: "50%",
 		},
 		{
-			label: __('Address Type'),
-			fieldname: 'address_type',
-			fieldtype: 'Select',
+			label: __("Address Type"),
+			fieldname: "address_type",
+			fieldtype: "Select",
 			options: [
-				{ label: __('Billing'), value: 'Billing' },
-				{ label: __('Shipping'), value: 'Shipping' }
+				{ label: __("Billing"), value: "Billing" },
+				{ label: __("Shipping"), value: "Shipping" },
 			],
-			reqd: 1
+			reqd: 1,
 		},
 		{
-			label: __('Postal Code'),
-			fieldname: 'pincode',
-			fieldtype: 'Data'
+			label: __("Postal Code"),
+			fieldname: "pincode",
+			fieldtype: "Data",
 		},
 		{
 			fieldname: "phone",
 			fieldtype: "Data",
-			label: __("Phone")
+			label: __("Phone"),
 		},
 	],
 
@@ -421,15 +433,21 @@ $.extend(shopping_cart, {
 		}
 		return new Promise((resolve, reject) => {
 			const d = new frappe.ui.Dialog({
-				title: __('New Address'),
+				title: __("New Address"),
 				fields: this.cart_address_fields,
-				primary_action_label: __('Save'),
+				primary_action_label: __("Save"),
 				primary_action: async (values) => {
 					shopping_cart.freeze();
 
 					try {
-						const r = await frappe.call('webshop.webshop.shopping_cart.cart.add_new_address', { doc: values })
-						const r2 = await shopping_cart.update_cart_address(r.message.address_type, r.message.name)
+						const r = await frappe.call(
+							"webshop.webshop.shopping_cart.cart.add_new_address",
+							{ doc: values }
+						);
+						const r2 = await shopping_cart.update_cart_address(
+							r.message.address_type,
+							r.message.name
+						);
 
 						resolve();
 						d.hide();
@@ -440,8 +458,8 @@ $.extend(shopping_cart, {
 					} finally {
 						shopping_cart.unfreeze();
 					}
-				}
-			})
+				},
+			});
 			d.$wrapper.find(".modal-content").addClass("frappe-card");
 			d.on_hide = () => reject(); // reject the promise when closing the modal, if not resolved first
 			d.show();
@@ -469,33 +487,32 @@ $.extend(shopping_cart, {
 	},
 
 	bind_add_to_cart_action() {
-		$('.page_content').on('click', '.btn-add-to-cart-list', (e) => {
+		$(".page_content").on("click", ".btn-add-to-cart-list", (e) => {
 			const $btn = $(e.currentTarget);
-			$btn.prop('disabled', true);
+			$btn.prop("disabled", true);
 
-			if (frappe.session.user==="Guest") {
+			if (frappe.session.user === "Guest") {
 				if (localStorage) {
 					localStorage.setItem("last_visited", window.location.pathname);
 				}
-				frappe.call('webshop.webshop.api.get_guest_redirect_on_action').then((res) => {
+				frappe.call("webshop.webshop.api.get_guest_redirect_on_action").then((res) => {
 					window.location.href = res.message || "/login";
 				});
 				return;
 			}
 
-			$btn.addClass('hidden');
-			$btn.closest('.cart-action-container').addClass('d-flex');
-			$btn.parent().find('.go-to-cart').removeClass('hidden');
-			$btn.parent().find('.go-to-cart-grid').removeClass('hidden');
-			$btn.parent().find('.cart-indicator').removeClass('hidden');
+			$btn.addClass("hidden");
+			$btn.closest(".cart-action-container").addClass("d-flex");
+			$btn.parent().find(".go-to-cart").removeClass("hidden");
+			$btn.parent().find(".go-to-cart-grid").removeClass("hidden");
+			$btn.parent().find(".cart-indicator").removeClass("hidden");
 
-			const item_code = $btn.data('item-code');
+			const item_code = $btn.data("item-code");
 			webshop.webshop.shopping_cart.update_cart({
 				item_code,
 				qty: 1,
-				cart_dropdown: true
+				cart_dropdown: true,
 			});
-
 		});
 	},
 
@@ -504,11 +521,10 @@ $.extend(shopping_cart, {
 			return;
 		}
 
-		if (!$('#freeze').length) {
-			let freeze = $('<div id="freeze" class="modal-backdrop fade"></div>')
-				.appendTo("body");
+		if (!$("#freeze").length) {
+			let freeze = $('<div id="freeze" class="modal-backdrop fade"></div>').appendTo("body");
 
-			setTimeout(function() {
+			setTimeout(function () {
 				freeze.addClass("in");
 			}, 1);
 		} else {
@@ -517,11 +533,11 @@ $.extend(shopping_cart, {
 	},
 
 	unfreeze() {
-		if ($('#freeze').length) {
-			let freeze = $('#freeze').removeClass("in");
-			setTimeout(function() {
+		if ($("#freeze").length) {
+			let freeze = $("#freeze").removeClass("in");
+			setTimeout(function () {
 				freeze.remove();
 			}, 1);
 		}
-	}
+	},
 });

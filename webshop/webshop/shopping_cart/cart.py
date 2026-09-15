@@ -2,6 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 
 from contextlib import contextmanager
+from typing import Literal
+from urllib.parse import quote
 
 import frappe
 import frappe.defaults
@@ -235,7 +237,6 @@ def get_filtered_addresses(
 	party=None,
 	doc=None,
 ):
-
 	# Retrieve the addresses for the given party
 	if not party:
 		party = get_party()
@@ -289,6 +290,8 @@ def place_order(quotation_name=None):
 
 	if not (quotation.shipping_address_name or quotation.customer_address):
 		frappe.throw(_("Set Shipping Address or Billing Address"))
+
+	from erpnext.selling.doctype.quotation.quotation import _make_sales_order
 
 	with system_permissions():
 		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
@@ -401,9 +404,7 @@ def update_cart(
 			if _keys[key]:
 				filters.update({key: _keys[key]})
 
-		warehouse = frappe.get_cached_value(
-			"Website Item", {"item_code": item_code}, "website_warehouse"
-		)
+		warehouse = frappe.get_cached_value("Website Item", {"item_code": item_code}, "website_warehouse")
 
 		quotation_items = quotation.get("items", filters)
 		if not quotation_items:
@@ -468,9 +469,7 @@ def render_quotation(context=None):
 		out["total"] = frappe.render_template("templates/includes/cart/cart_items_total.html", context)
 
 	if route == "checkout":
-		out["cart_address"] = frappe.render_template(
-			"templates/includes/cart/cart_address.html", context
-		)
+		out["cart_address"] = frappe.render_template("templates/includes/cart/cart_address.html", context)
 
 	return out
 
@@ -525,7 +524,7 @@ def create_lead_for_item_inquiry(lead, subject, message, item=None):
 	item_code_and_name = ""
 	if item:
 		item_name = frappe.db.get_value("Item", item, "item_name")
-		item_code_and_name = f'<h6>{_("Item")}: {item_name or ""} ({item})</h6>'
+		item_code_and_name = f"<h6>{_('Item')}: {item_name or ''} ({item})</h6>"
 
 	lead_doc.add_comment(
 		"Comment",
@@ -736,9 +735,9 @@ def set_price_list_and_rate(quotation, cart_settings):
 	_set_price_list(cart_settings, quotation)
 
 	# reset values
-	quotation.price_list_currency = (
-		quotation.currency
-	) = quotation.plc_conversion_rate = quotation.conversion_rate = None
+	quotation.price_list_currency = quotation.currency = quotation.plc_conversion_rate = (
+		quotation.conversion_rate
+	) = None
 	for item in quotation.get("items"):
 		item.price_list_rate = item.discount_percentage = item.rate = item.amount = None
 
@@ -905,9 +904,7 @@ def get_debtors_account(cart_settings):
 	if not cart_settings.no_payment_gateway and not cart_settings.authorized_modes_of_payment:
 		frappe.throw(_("Payment Gateway Account not set"), _("Mandatory"))
 
-	payment_gateway_account_currency = frappe.db.get_value(
-		"Price List", cart_settings.price_list, "currency"
-	)
+	payment_gateway_account_currency = frappe.db.get_value("Price List", cart_settings.price_list, "currency")
 
 	account_name = _("Debtors ({0})").format(payment_gateway_account_currency)
 
@@ -956,9 +953,7 @@ def get_debtors_account(cart_settings):
 		return debtors_account_name
 
 
-def get_address_docs(
-	doctype=None, txt=None, filters=None, limit_start=0, limit_page_length=20, party=None
-):
+def get_address_docs(doctype=None, txt=None, filters=None, limit_start=0, limit_page_length=20, party=None):
 	if not party:
 		party = get_party()
 

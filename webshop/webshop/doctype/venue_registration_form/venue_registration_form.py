@@ -142,10 +142,13 @@ class VenueRegistrationForm(Document):
 				sales_order.delivery_date = recurrence_doc.get_start_date()
 				sales_order.recurrence_period = recurrence_doc.name
 				sales_order.skip_delivery_note = True
-				sales_order.append("items", {
-					"qty": 1,
-					"item_code": item.item_code,
-				})
+				sales_order.append(
+					"items",
+					{
+						"qty": 1,
+						"item_code": item.item_code,
+					},
+				)
 
 				sales_order.run_method("set_missing_values")
 				sales_order.run_method("set_taxes")

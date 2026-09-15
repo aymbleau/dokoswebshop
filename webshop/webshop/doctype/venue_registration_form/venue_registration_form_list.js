@@ -1,5 +1,5 @@
-frappe.listview_settings['Venue Registration Form'] = {
-	get_indicator: function(doc) {
+frappe.listview_settings["Venue Registration Form"] = {
+	get_indicator: function (doc) {
 		let color = "blue";
 		if (doc.status == "Pending") {
 			color = "orange";
@@ -11,4 +11,4 @@ frappe.listview_settings['Venue Registration Form'] = {
 		return [__(doc.status), color, `status,=,${doc.status}`];
 	},
 	has_indicator_for_draft: true,
-}
+};

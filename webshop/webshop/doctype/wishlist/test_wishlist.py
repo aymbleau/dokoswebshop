@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
@@ -76,9 +75,7 @@ class TestWishlist(WebshopTestSuite):
 		# check wishlist and its content for users
 		self.assertTrue(frappe.db.exists("Wishlist", {"user": test_user.name}))
 		self.assertTrue(
-			frappe.db.exists(
-				"Wishlist Item", {"item_code": "Test Phone Series X", "parent": test_user.name}
-			)
+			frappe.db.exists("Wishlist Item", {"item_code": "Test Phone Series X", "parent": test_user.name})
 		)
 
 		self.assertTrue(frappe.db.exists("Wishlist", {"user": test_user_1.name}))
@@ -98,18 +95,14 @@ class TestWishlist(WebshopTestSuite):
 			)
 		)
 		self.assertTrue(
-			frappe.db.exists(
-				"Wishlist Item", {"item_code": "Test Phone Series X", "parent": test_user.name}
-			)
+			frappe.db.exists("Wishlist Item", {"item_code": "Test Phone Series X", "parent": test_user.name})
 		)
 
 		# remove item for first user
 		frappe.set_user(test_user.name)
 		remove_from_wishlist("Test Phone Series X")
 		self.assertFalse(
-			frappe.db.exists(
-				"Wishlist Item", {"item_code": "Test Phone Series X", "parent": test_user.name}
-			)
+			frappe.db.exists("Wishlist Item", {"item_code": "Test Phone Series X", "parent": test_user.name})
 		)
 
 		# tear down

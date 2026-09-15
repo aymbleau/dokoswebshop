@@ -18,6 +18,7 @@ except ImportError:
 
 def get_shopping_cart_settings():
 	from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
 	return get_shopping_cart_settings()
 
 
@@ -99,7 +100,7 @@ def create_website_items_index():
 
 	# TODO: sortable?
 	index.create_index(
-		[TextField("web_item_name", sortable=True)] + idx_fields,
+		[TextField("web_item_name", sortable=True), *idx_fields],
 		definition=idx_def,
 	)
 
@@ -196,9 +197,7 @@ def create_items_autocomplete_dict():
 	"Add items as suggestions in Autocompleter."
 
 	ac = frappe.cache().ft()
-	items = frappe.get_all(
-		"Website Item", fields=["web_item_name", "item_group"], filters={"published": 1}
-	)
+	items = frappe.get_all("Website Item", fields=["web_item_name", "item_group"], filters={"published": 1})
 	for item in items:
 		ac.sugadd(WEBSITE_ITEM_NAME_AUTOCOMPLETE, Suggestion(item.web_item_name))
 
@@ -260,6 +259,4 @@ def raise_redisearch_error():
 	log = frappe.log_error(frappe._("Redisearch Error"))
 	log_link = frappe.utils.get_link_to_form("Error Log", log.name)
 
-	frappe.throw(
-		msg=_("Something went wrong. Check {0}").format(log_link), title=_("Redisearch Error")
-	)
+	frappe.throw(msg=_("Something went wrong. Check {0}").format(log_link), title=_("Redisearch Error"))

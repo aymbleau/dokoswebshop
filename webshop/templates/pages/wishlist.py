@@ -1,9 +1,9 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 import frappe
+from erpnext.utilities.product import get_price
 
 from webshop.webshop.shopping_cart.cart import _set_price_list, get_shopping_cart_settings
-from erpnext.utilities.product import get_price
 
 
 def get_context(context):

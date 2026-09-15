@@ -6,8 +6,7 @@ frappe.ui.form.on("Item", {
 					__("Publish in Website"),
 					function () {
 						frappe.call({
-							method:
-								"webshop.webshop.doctype.website_item.website_item.make_website_item",
+							method: "webshop.webshop.doctype.website_item.website_item.make_website_item",
 							args: {
 								doc: frm.doc,
 							},
@@ -19,7 +18,9 @@ frappe.ui.form.on("Item", {
 										repl(
 											'<a href="/app/website-item/%(item_encoded)s" class="strong">%(item)s</a>',
 											{
-												item_encoded: encodeURIComponent(result.message[0]),
+												item_encoded: encodeURIComponent(
+													result.message[0]
+												),
 												item: result.message[1],
 											}
 										),
