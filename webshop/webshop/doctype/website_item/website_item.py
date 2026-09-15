@@ -2,6 +2,12 @@
 # For license information, please see license.txt
 
 import json
+from typing import TYPE_CHECKING, Union  # Union is evaluated in make_website_item's annotations
+
+if TYPE_CHECKING:
+	# @dokos: BookingSettings comes from the dokos bookings app (website item booking flow)
+	from bookings.bookings.doctype.booking_settings.booking_settings import BookingSettings
+	from erpnext.stock.doctype.item.item import Item
 
 import frappe
 from erpnext.utilities.product import get_price
@@ -20,7 +26,7 @@ from webshop.webshop.redisearch_utils import (
 	insert_item_to_index,
 	update_index_for_item,
 )
-from webshop.webshop.shopping_cart.cart import _set_price_list, get_party
+from webshop.webshop.shopping_cart.cart import _set_price_list
 from webshop.webshop.variant_selector.item_variants_cache import ItemVariantsCacheManager
 
 
