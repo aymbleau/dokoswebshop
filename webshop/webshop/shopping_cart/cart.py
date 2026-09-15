@@ -2,6 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 
 from contextlib import contextmanager
+from typing import Literal  # @dokos: used by the fork's type annotations below
+from urllib.parse import quote  # @dokos: used by place_order's redirect URL
 
 import frappe
 import frappe.defaults
@@ -32,6 +34,14 @@ def system_permissions():
 	The cart is edited by website users, who have no read access on Item, Account
 	and the like. erpnext checks those while pricing and validating the Quotation,
 	so only the party lookups may run as the website user.
+
+	@dokos: this supersedes the fork's two earlier flag-based workarounds — the
+	``ignore_account_permission()`` manager (3822853ce8, for erpnext's
+	``party.account_perm_check``) and the ``quotation.flags.ignore_permissions`` hoist in
+	``apply_cart_settings`` (6c90dfc142, for ``get_item_details``' Item read check). Both
+	checks end in a session-based ``has_permission``/``check_permission``, which
+	Administrator passes, so do not re-add them — but do keep every erpnext-facing cart
+	write inside this manager.
 	"""
 	user = frappe.session.user
 	frappe.session.user = "Administrator"
@@ -297,10 +307,22 @@ def place_order(quotation_name=None):
 				if item.qty > item_stock.stock_qty:
 					throw(_("Only {0} in Stock for item {1}").format(item_stock.stock_qty, item.item_code))
 
-	sales_order.flags.ignore_permissions = True
-	with system_permissions():
-		sales_order.insert()
-		sales_order.submit()
+	# @dokos: never surface a raw traceback to a shopper — roll back, log it server-side and
+	# hand back a reference they can quote to support (see 4bfd0470e9).
+	try:
+		sales_order.flags.ignore_permissions = True
+		with system_permissions():
+			sales_order.insert()
+			sales_order.submit()
+	except Exception:
+		frappe.clear_last_message()
+		frappe.db.rollback()
+		sales_order.log_error()
+		frappe.throw(
+			_(
+				"An error prevented the submission of your order. Please contact us with reference {0}."
+			).format(quotation.name)
+		)
 
 	if hasattr(frappe.local, "cookie_manager"):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
@@ -367,9 +389,7 @@ def update_cart(
 			if _keys[key]:
 				filters.update({key: _keys[key]})
 
-		warehouse = frappe.get_cached_value(
-			"Website Item", {"item_code": item_code}, "website_warehouse"
-		)
+		warehouse = frappe.get_cached_value("Website Item", {"item_code": item_code}, "website_warehouse")
 
 		quotation_items = quotation.get("items", filters)
 		if not quotation_items:
@@ -430,9 +450,7 @@ def render_quotation(context=None):
 		out["total"] = frappe.render_template("templates/includes/cart/cart_items_total.html", context)
 
 	if route == "checkout":
-		out["cart_address"] = frappe.render_template(
-			"templates/includes/cart/cart_address.html", context
-		)
+		out["cart_address"] = frappe.render_template("templates/includes/cart/cart_address.html", context)
 
 	return out
 
@@ -487,7 +505,7 @@ def create_lead_for_item_inquiry(lead, subject, message, item=None):
 	item_code_and_name = ""
 	if item:
 		item_name = frappe.db.get_value("Item", item, "item_name")
-		item_code_and_name = f'<h6>{_("Item")}: {item_name or ""} ({item})</h6>'
+		item_code_and_name = f"<h6>{_('Item')}: {item_name or ''} ({item})</h6>"
 
 	lead_doc.add_comment(
 		"Comment",
@@ -548,11 +566,12 @@ def update_cart_address(
 	with system_permissions():
 		quotation.save()
 
-	context = get_cart_quotation(quotation)
-	context["address"] = address_doc
-
+	# @dokos: the fork renders on demand only (`no_render`), so the context is built inside the
+	# branch — upstream rebuilds it unconditionally, which costs a full cart refetch per call.
 	if not no_render:
-		return render_quotation(get_cart_quotation(quotation))
+		context = get_cart_quotation(quotation)
+		context["address"] = address_doc
+		return render_quotation(context)
 
 
 def guess_territory():
@@ -682,12 +701,17 @@ def apply_cart_settings(party=None, quotation=None):
 
 	cart_settings = get_shopping_cart_settings()
 
+	# @dokos: a disabled cart must fail loudly instead of silently pricing a Quotation.
+	if not cart_settings.enabled:
+		frappe.throw(_("Shopping Cart is disabled. Please enable it in the Webshop settings."))
+
 	with system_permissions():
 		set_price_list_and_rate(quotation, cart_settings)
 
-		quotation.run_method("calculate_taxes_and_totals")
-
+		# @dokos: taxes template first, totals after — upstream computes then applies the
+		# template, which leaves the in-memory totals stale for the caller.
 		set_taxes(quotation, cart_settings)
+		quotation.run_method("calculate_taxes_and_totals")
 
 		_apply_shipping_rule(party, quotation, cart_settings)
 
@@ -698,9 +722,9 @@ def set_price_list_and_rate(quotation, cart_settings):
 	_set_price_list(cart_settings, quotation)
 
 	# reset values
-	quotation.price_list_currency = (
-		quotation.currency
-	) = quotation.plc_conversion_rate = quotation.conversion_rate = None
+	quotation.price_list_currency = quotation.currency = quotation.plc_conversion_rate = (
+		quotation.conversion_rate
+	) = None
 	for item in quotation.get("items"):
 		item.price_list_rate = item.discount_percentage = item.rate = item.amount = None
 
@@ -850,9 +874,7 @@ def get_debtors_account(cart_settings):
 	if not cart_settings.no_payment_gateway and not cart_settings.authorized_modes_of_payment:
 		frappe.throw(_("Payment Gateway Account not set"), _("Mandatory"))
 
-	payment_gateway_account_currency = frappe.db.get_value(
-		"Price List", cart_settings.price_list, "currency"
-	)
+	payment_gateway_account_currency = frappe.db.get_value("Price List", cart_settings.price_list, "currency")
 
 	account_name = _("Debtors ({0})").format(payment_gateway_account_currency)
 
@@ -901,9 +923,7 @@ def get_debtors_account(cart_settings):
 		return debtors_account_name
 
 
-def get_address_docs(
-	doctype=None, txt=None, filters=None, limit_start=0, limit_page_length=20, party=None
-):
+def get_address_docs(doctype=None, txt=None, filters=None, limit_start=0, limit_page_length=20, party=None):
 	if not party:
 		party = get_party()
 
