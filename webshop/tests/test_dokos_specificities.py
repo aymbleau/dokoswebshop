@@ -43,15 +43,20 @@ Lint / build configuration
   is not shadowed by a second ``.eslintrc.json``                      -> HERE (TestDokosLintConfig)
 - ``webshop/templates/pages/checkout.js`` is jinja-templated and stays
   excluded from the prettier and eslint hooks                         -> HERE (TestDokosLintConfig)
+- ``[tool.bench.frappe-dependencies]`` payments bound admits Dokos
+  payments (3.x), not upstream's 0.x: Dokos Cloud rejects the build
+  otherwise ("Incompatible app version found")                        -> HERE (TestDokosPyprojectDependencies)
 """
 
 import ast
 import importlib
 import inspect
+import tomllib
 from pathlib import Path
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from packaging.specifiers import SpecifierSet
 
 APP_ROOT = Path(frappe.get_app_path("webshop"))
 REPO_ROOT = APP_ROOT.parent
@@ -274,4 +279,19 @@ class TestDokosLintConfig(FrappeTestCase):
 			config.count("webshop/templates/pages/checkout.js"),
 			2,
 			"checkout.js must stay excluded from both the prettier and the eslint hooks",
+		)
+
+
+class TestDokosPyprojectDependencies(FrappeTestCase):
+	"""@dokos: the declared payments bound must admit the fork's payments version."""
+
+	def test_payments_bound_admits_installed_payments(self):
+		import payments
+
+		pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+		spec = pyproject["tool"]["bench"]["frappe-dependencies"]["payments"]
+		self.assertIn(
+			payments.__version__,
+			SpecifierSet(spec),
+			f"payments {payments.__version__} is outside {spec}: Dokos Cloud pre-build validation will fail",
 		)
