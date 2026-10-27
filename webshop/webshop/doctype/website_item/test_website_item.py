@@ -558,9 +558,17 @@ def make_web_pricing_rule(**kwargs):
 
 
 def create_user_and_customer_if_not_exists(email, first_name=None):
-	if frappe.db.exists("User", email):
-		return
+	if not frappe.db.exists("User", email):
+		create_user_with_customer_contact(email, first_name)
 
+	# A contact link no longer grants portal access: add the user explicitly.
+	customer = frappe.get_doc("Customer", "_Test Customer")
+	if not any(row.user == email for row in customer.portal_users):
+		customer.append("portal_users", {"user": email})
+		customer.save(ignore_permissions=True)
+
+
+def create_user_with_customer_contact(email, first_name=None):
 	frappe.get_doc(
 		{
 			"doctype": "User",
