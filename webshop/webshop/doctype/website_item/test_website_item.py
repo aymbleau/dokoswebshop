@@ -82,9 +82,7 @@ class TestWebsiteItem(WebshopTestSuite):
 		# @dokos: check by column, not index name — Dodock's postgres backend qualifies index
 		# names with the table (`<table>_<field>_index`), so has_index("route_index") is MariaDB-only.
 		expected_columns = {"route", "item_group", "brand"}
-		missing = {
-			col for col in expected_columns if not frappe.db.get_column_index("tabWebsite Item", col)
-		}
+		missing = {col for col in expected_columns if not frappe.db.get_column_index("tabWebsite Item", col)}
 
 		if missing:
 			self.fail(f"Expected db index on these columns: {', '.join(missing)}")
@@ -348,9 +346,7 @@ class TestWebsiteItem(WebshopTestSuite):
 		)
 
 		# stock up item
-		stock_entry = make_stock_entry(
-			item_code=item_code, target="_Test Warehouse - _TC", qty=2, rate=100
-		)
+		stock_entry = make_stock_entry(item_code=item_code, target="_Test Warehouse - _TC", qty=2, rate=100)
 
 		# check if stock details are fetched and item is in stock with warehouse set
 		data = get_product_info_for_website(item_code, skip_quotation_creation=True)
@@ -538,9 +534,17 @@ def make_web_pricing_rule(**kwargs):
 
 
 def create_user_and_customer_if_not_exists(email, first_name=None):
-	if frappe.db.exists("User", email):
-		return
+	if not frappe.db.exists("User", email):
+		create_user_with_customer_contact(email, first_name)
 
+	# A contact link no longer grants portal access: add the user explicitly.
+	customer = frappe.get_doc("Customer", "_Test Customer")
+	if not any(row.user == email for row in customer.portal_users):
+		customer.append("portal_users", {"user": email})
+		customer.save(ignore_permissions=True)
+
+
+def create_user_with_customer_contact(email, first_name=None):
 	frappe.get_doc(
 		{
 			"doctype": "User",
