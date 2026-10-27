@@ -199,13 +199,12 @@ def get_webform_context(context):
 	if frappe.session.user == "Guest":
 		return
 
-	existing_values = frappe._dict()
+	existing_values = frappe._dict(email=frappe.session.user)
 	if contact := frappe.db.get_value("Contact", dict(email_id=frappe.session.user), "name"):
 		contact_doc = frappe.get_doc("Contact", contact)
-		if customer := contact_doc.get_link_for("Customer"):
-			customer_doc = frappe.get_doc("Customer", customer)
-			existing_values.update(customer_doc.as_dict())
-			if address := get_preferred_address("Customer", customer):
+		if customer := _get_portal_customer(contact_doc):
+			existing_values.update(customer.as_dict())
+			if address := get_preferred_address("Customer", customer.name):
 				address_doc = frappe.get_doc("Address", address)
 				existing_values.update(address_doc.as_dict())
 
@@ -215,6 +214,20 @@ def get_webform_context(context):
 	for field in meta.fields:
 		if field.fieldname in existing_values:
 			context.reference_doc[field.fieldname] = existing_values[field.fieldname]
+
+
+def _get_portal_customer(contact):
+	"""Return the Customer the session user is a portal user of, if any.
+
+	A contact link alone is not enough: it can come from an import, a merge or a wrong
+	manual entry, and would show another customer's data in the form.
+	This never creates a customer, unlike `get_party()`.
+	"""
+	from webshop.webshop.shopping_cart.cart import _get_portal_party
+
+	party = _get_portal_party(frappe.session.user, contact)
+	if party and party.doctype == "Customer":
+		return party
 
 
 @frappe.whitelist(allow_guest=True)
