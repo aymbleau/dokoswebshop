@@ -34,6 +34,16 @@ class VenueRegistrationForm(Document):
 		frappe.flags.mute_messages = False
 
 		frappe.db.set_value("Contact", self.contact, "user", user.name)
+		self.add_portal_user(user.name)
+
+	def add_portal_user(self, user):
+		# The webshop no longer infers portal access from contact links.
+		customer = frappe.get_doc("Customer", self.customer)
+		if not customer.get("portal_users", {"user": user}):
+			customer.append("portal_users", {"user": user})
+			customer.flags.ignore_permissions = True
+			customer.flags.ignore_mandatory = True
+			customer.save()
 
 	def create_contact(self):
 		if self.contact:

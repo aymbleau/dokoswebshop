@@ -806,6 +806,11 @@ def set_taxes(quotation, cart_settings):
 
 
 def get_party(user=None):
+	"""Return the Customer (or Supplier) the user acts for on the portal.
+
+	Only `portal_users` grants access. A contact link is a CRM relation and is never
+	enough on its own: it may come from an import, a merge or a wrong manual entry.
+	"""
 	if not user:
 		user = frappe.session.user
 
@@ -816,13 +821,9 @@ def get_party(user=None):
 		return None
 
 	contact_name = get_contact_name(user)
-	party = None
 
 	if contact_name:
 		contact = frappe.get_doc("Contact", contact_name)
-		if contact.links:
-			party_doctype = contact.links[0].link_doctype
-			party = contact.links[0].link_name
 	else:
 		contact = frappe.new_doc("Contact")
 		first_name, last_name = frappe.db.get_value("User", user, ["first_name", "last_name"])
@@ -834,30 +835,10 @@ def get_party(user=None):
 	# if cart_settings.enable_checkout: # @dokos
 	# 	debtors_account = get_debtors_account(cart_settings) # @dokos
 
-	# The org switcher (X-Webshop-Customer header / webshop_customer cookie) is scoped to the
-	# current session. When get_party() resolves a *different* user server-side — e.g. a console
-	# or batch script filling a document's customer for each member via get_customer(member) —
-	# honoring the session's selection would bind every member to the operator's org and misfile
-	# their documents. Only consult it when resolving the session user.
-	if user == frappe.session.user:
-		try:
-			if forced_customer := _handle_multi_customer():  # @dokos
-				party_doctype, party = forced_customer
-		except Exception:
-			pass
+	if party := _get_portal_party(user, contact):
+		return party
 
-	if party:
-		doc = frappe.get_doc(party_doctype, party)
-		if doc.doctype in ["Customer", "Supplier"]:
-			if not frappe.db.exists("Portal User", {"parent": doc.name, "user": user}):
-				doc.append("portal_users", {"user": user})
-				doc.flags.ignore_permissions = True
-				doc.flags.ignore_mandatory = True
-				doc.save()
-
-		return doc
-
-	elif not frappe.db.exists("Portal User", {"user": user}):
+	if not frappe.db.exists("Portal User", {"user": user}):
 		if not cart_settings.enabled:
 			frappe.local.flags.redirect_location = "/contact"
 			raise frappe.Redirect
@@ -887,17 +868,44 @@ def get_party(user=None):
 		customer.insert(ignore_permissions=True)
 		if contact:
 			contact.reload()  # Avoid timestamp mismatch error
-			contact.update({"email_ids": [{"email_id": user, "is_primary": 1}]})
+			# Keep the other addresses of a contact that already existed.
+			if not contact.get("email_ids", {"email_id": user}):
+				contact.append("email_ids", {"email_id": user, "is_primary": 1})
 			contact.append("links", dict(link_doctype="Customer", link_name=customer.name))
 			contact.flags.ignore_mandatory = True
 			contact.save(ignore_permissions=True)
 
 		return customer
-	else:
-		customer = frappe.db.get_value("Portal User", {"user": user}, ["parent"])
 
-		if frappe.db.exists("Customer", customer):
-			return frappe.get_doc("Customer", customer)
+
+def _get_portal_party(user, contact):
+	"""Return the party the user is a portal user of, preferring the session selection,
+	then the parties linked to their contact, then any customer."""
+	# The org switcher belongs to the session: never apply it to another user.
+	if user == frappe.session.user and (forced_customer := _get_forced_customer()):
+		return frappe.get_doc(*forced_customer)
+
+	for link in contact.get("links") or []:
+		if link.link_doctype in ("Customer", "Supplier") and _is_portal_user(
+			user, link.link_doctype, link.link_name
+		):
+			return frappe.get_doc(link.link_doctype, link.link_name)
+
+	customer = frappe.db.get_value("Portal User", {"user": user, "parenttype": "Customer"}, "parent")
+	if customer and frappe.db.exists("Customer", customer):
+		return frappe.get_doc("Customer", customer)
+
+
+def _get_forced_customer():
+	try:
+		return _handle_multi_customer()  # @dokos
+	except Exception:
+		# No request context (console, background job): nothing was selected.
+		return None
+
+
+def _is_portal_user(user, party_doctype, party):
+	return bool(frappe.db.exists("Portal User", {"parent": party, "parenttype": party_doctype, "user": user}))
 
 
 def get_debtors_account(cart_settings):

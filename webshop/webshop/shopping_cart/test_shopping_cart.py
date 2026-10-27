@@ -86,6 +86,7 @@ class TestShoppingCart(WebshopTestSuite):
 			email="test_contact_two_customer@example.com",
 			customer="_Test Customer 2",
 		)
+		add_portal_user("_Test Customer 2", "test_contact_two_customer@example.com")
 		# clear existing quotations
 		self.clear_existing_quotations()
 
@@ -314,6 +315,65 @@ class TestShoppingCart(WebshopTestSuite):
 		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
 		self.assertEqual(sales_order.recurrence_period, "Monthly")
 
+	def test_contact_link_does_not_grant_portal_access(self):
+		"""A contact linked to a customer must not make the user one of its portal users."""
+		user = "test_cart_foreign_link@example.com"
+		self.login_as_customer(user, "_Test Foreign Link")
+		create_contact_for_user(user, ["_Test Customer 1"])
+
+		party = get_party()
+
+		self.assertNotEqual(party.name, "_Test Customer 1")
+		self.assertFalse(is_portal_user("_Test Customer 1", user))
+		# The user gets their own customer instead
+		self.assertTrue(is_portal_user(party.name, user))
+
+	def test_contact_link_without_cart_gives_no_party(self):
+		user = "test_cart_foreign_link_disabled@example.com"
+		self.disable_shopping_cart()
+		self.login_as_customer(user, "_Test Foreign Link Disabled")
+		create_contact_for_user(user, ["_Test Customer 1"])
+
+		with self.assertRaises(frappe.Redirect):
+			get_party()
+
+		frappe.local.flags.redirect_location = None
+		self.assertFalse(is_portal_user("_Test Customer 1", user))
+
+	def test_portal_user_keeps_their_customer(self):
+		"""A user already in portal_users resolves to that customer, whatever the link order."""
+		user = "test_cart_portal_user@example.com"
+		self.login_as_customer(user, "_Test Portal User")
+		create_contact_for_user(user, ["_Test Customer 1", "_Test Customer 2"])
+		add_portal_user("_Test Customer 2", user)
+
+		party = get_party()
+
+		self.assertEqual(party.name, "_Test Customer 2")
+		self.assertFalse(is_portal_user("_Test Customer 1", user))
+
+	def test_new_user_gets_own_customer(self):
+		user = "test_cart_new_customer@example.com"
+		self.login_as_customer(user, "_Test New Customer")
+
+		party = get_party()
+
+		self.assertEqual(party.doctype, "Customer")
+		self.assertTrue(is_portal_user(party.name, user))
+		contact = frappe.db.get_value("Contact", {"email_id": user})
+		self.assertTrue(
+			frappe.db.exists(
+				"Dynamic Link",
+				{
+					"parent": contact,
+					"parenttype": "Contact",
+					"link_doctype": "Customer",
+					"link_name": party.name,
+				},
+			)
+		)
+		self.assertEqual(get_party().name, party.name)
+
 	def create_tax_rule(self):
 		tax_rule = frappe.get_test_records("Tax Rule")[0]
 		try:
@@ -464,6 +524,29 @@ def create_address_and_contact(**kwargs):
 		contact.add_email(kwargs.get("email") or "test_contact_customer@example.com", is_primary=True)
 		contact.add_phone(kwargs.get("phone") or "+91 0000000000", is_primary_phone=True)
 		contact.insert()
+
+
+def create_contact_for_user(email, customers):
+	contact = frappe.new_doc("Contact")
+	contact.first_name = email.split("@")[0]
+	for customer in customers:
+		contact.append("links", {"link_doctype": "Customer", "link_name": customer})
+	contact.add_email(email, is_primary=True)
+	contact.insert(ignore_permissions=True)
+	return contact
+
+
+def add_portal_user(customer, user):
+	if is_portal_user(customer, user):
+		return
+	doc = frappe.get_doc("Customer", customer)
+	doc.append("portal_users", {"user": user})
+	doc.flags.ignore_permissions = True
+	doc.save()
+
+
+def is_portal_user(customer, user):
+	return bool(frappe.db.exists("Portal User", {"parent": customer, "parenttype": "Customer", "user": user}))
 
 
 test_dependencies = [
