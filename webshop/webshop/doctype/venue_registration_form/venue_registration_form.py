@@ -30,22 +30,33 @@ class VenueRegistrationForm(Document):
 
 	def create_user(self):
 		contact = frappe.get_doc("Contact", self.contact)
+		if not contact.email_id:
+			return
 
-		frappe.flags.mute_messages = True
-		user = frappe.get_doc(
-			{
-				"doctype": "User",
-				"first_name": contact.first_name,
-				"last_name": contact.last_name,
-				"email": contact.email_id,
-				"user_type": "Website User",
-				"send_welcome_email": 1,
-			}
-		).insert(ignore_permissions=True)
-		frappe.flags.mute_messages = False
+		if existing_user := frappe.db.get_value("User", {"email": contact.email_id}):
+			# The form is open to guests: link an existing account only when its owner submits it.
+			if existing_user != frappe.session.user:
+				return
+			user_name = existing_user
+		else:
+			frappe.flags.mute_messages = True
+			try:
+				user = frappe.get_doc(
+					{
+						"doctype": "User",
+						"first_name": contact.first_name,
+						"last_name": contact.last_name,
+						"email": contact.email_id,
+						"user_type": "Website User",
+						"send_welcome_email": 1,
+					}
+				).insert(ignore_permissions=True)
+			finally:
+				frappe.flags.mute_messages = False
+			user_name = user.name
 
-		frappe.db.set_value("Contact", self.contact, "user", user.name)
-		self.add_portal_user(user.name)
+		frappe.db.set_value("Contact", self.contact, "user", user_name)
+		self.add_portal_user(user_name)
 
 	def add_portal_user(self, user):
 		# The webshop no longer infers portal access from contact links.
@@ -151,7 +162,7 @@ class VenueRegistrationForm(Document):
 
 	def create_sales_order(self):
 		if self.website_item:
-			item = frappe.get_cached_value("Website Item", self.website_item, "item_code")
+			item_code = frappe.get_cached_value("Website Item", self.website_item, "item_code")
 			if recurrence := frappe.db.get_value(
 				"Item Recurrence Periods",
 				{"parent": self.website_item, "parenttype": "Website Item"},
@@ -165,7 +176,7 @@ class VenueRegistrationForm(Document):
 				sales_order.skip_delivery_note = True
 				sales_order.append("items", {
 					"qty": 1,
-					"item_code": item.item_code,
+					"item_code": item_code,
 				})
 
 				sales_order.run_method("set_missing_values")
