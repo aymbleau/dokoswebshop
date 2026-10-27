@@ -10,7 +10,20 @@ from webshop.webshop.doctype.venue_registration_form.venue_registration_form imp
 
 
 class TestVenueRegistrationForm(WebshopTestSuite):
-	pass
+	def test_add_portal_user_on_own_customer(self):
+		"""The registrant's customer must list them as portal user explicitly."""
+		customer = frappe.new_doc("Customer")
+		customer.customer_name = "_Test Venue Registrant"
+		customer.flags.ignore_mandatory = True
+		customer.insert(ignore_permissions=True)
+
+		doc = frappe.new_doc("Venue Registration Form")
+		doc.customer = customer.name
+		doc.add_portal_user("Administrator")
+		doc.add_portal_user("Administrator")
+
+		customer.reload()
+		self.assertEqual(len(customer.get("portal_users", {"user": "Administrator"})), 1)
 
 
 class TestVenueRegistrationPaymentProtocol(WebshopTestSuite):
