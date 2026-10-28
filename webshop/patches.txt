@@ -7,3 +7,4 @@ webshop.patches.migrate_webshop_payment_gateway_to_modes_of_payments
 webshop.patches.set_no_copy_for_published_in_website
 webshop.patches.calendar_display_select
 webshop.patches.clear_cache_for_item_group_route
+webshop.patches.remove_venue_registration_form

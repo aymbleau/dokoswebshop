@@ -42,11 +42,6 @@ msgstr "6"
 msgid "<p class=\"alert alert-warning\">Redisearch is not loaded. If you want to use the advanced product search feature, refer <a class=\"alert-link\" href=\"https://docs.erpnext.com/docs/v13/user/manual/en/setting-up/articles/installing-redisearch\" target=\"_blank\">here</a>.</p>"
 msgstr "<p class=\"alert alert-warning\">Redisearch n'est pas chargé. Si vous souhaitez utiliser la fonctionnalité de recherche de produits avancée, lisez <a class=\"alert-link\" href=\"https://docs.erpnext.com/docs/v13/user/manual/en/setting-up/articles/installing-redisearch\" target=\"_blank\">ceci</a>.</p>"
 
-#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Abandonned"
-msgstr "Abandonné"
-
 #: webshop/public/js/override/item.js:33
 #: webshop/templates/pages/order.html:20
 msgid "Actions"
@@ -89,31 +84,16 @@ msgstr "Ajouter au devis"
 msgid "Add-ons"
 msgstr "Add-ons"
 
-#. Label of the address_section (Section Break) field in DocType 'Venue
-#. Registration Form'
-#. Label of the address (Link) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Address"
-msgstr "Adresse"
-
 #. Label of the custom_address_form (Table) field in DocType 'Webshop Settings'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 msgid "Address Form"
 msgstr "Formulaire d'adresse"
 
-#. Label of the address_line1 (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
 #: webshop/public/js/shopping_cart.js:360
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Address Line 1"
 msgstr "Ligne 1 d'adresse"
 
-#. Label of the address_line2 (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
 #: webshop/public/js/shopping_cart.js:366
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Address Line 2"
 msgstr "Ligne 2 d'adresse"
 
@@ -165,11 +145,6 @@ msgstr "Autoriser l'ajout au panier d'articles non disponibles en stock"
 #: webshop/webshop/doctype/website_item/website_item.py:462
 msgid "Already Published"
 msgstr "Déjà publié"
-
-#. Label of the amended_from (Link) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Amended From"
-msgstr "Document original"
 
 #: webshop/templates/pages/order.html:116
 msgid "Amount"
@@ -342,13 +317,6 @@ msgstr "Règlement"
 msgid "Checkout Settings"
 msgstr "Paramètres de caisse"
 
-#. Label of the city (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "City"
-msgstr "Ville"
-
 #: webshop/public/js/shopping_cart.js:371
 msgid "City/Town"
 msgstr "Ville"
@@ -380,11 +348,6 @@ msgstr "Commentaire"
 msgid "Company"
 msgstr "Société"
 
-#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Completed"
-msgstr "Terminé"
-
 #: webshop/templates/generators/item/item_configure.html:10
 #: webshop/templates/generators/item/item_configure.js:368
 msgid "Configure"
@@ -394,11 +357,6 @@ msgstr "Configurer"
 #, python-brace-format
 msgid "Configure {0}"
 msgstr "Configurer {0}"
-
-#. Label of the contact (Link) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Contact"
-msgstr "Contact"
 
 #: webshop/templates/generators/item/item_inquiry.html:5
 #: webshop/templates/generators/item/item_inquiry.js:3
@@ -436,11 +394,7 @@ msgstr "Copier depuis le groupe d'articles"
 msgid "Count Based On"
 msgstr "Compter par"
 
-#. Label of the country (Link) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
 #: webshop/public/js/shopping_cart.js:382
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Country"
 msgstr "Pays"
 
@@ -481,9 +435,7 @@ msgstr "Suffixe personnalisé"
 
 #. Label of the customer (Link) field in DocType 'Item Review'
 #. Name of a role
-#. Label of the customer (Link) field in DocType 'Venue Registration Form'
 #: webshop/webshop/doctype/item_review/item_review.json
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 msgid "Customer"
 msgstr "Client"
 
@@ -508,11 +460,6 @@ msgstr "Débiteurs ({0})"
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 msgid "Default Customer Group"
 msgstr "Groupe de clients par défaut"
-
-#. Description of a DocType
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Deprecated in v6. Superseded by the standard Payment Request / payments v2 flow: a registration is a mandate setup on a Payment Session Log, and the subscription bills from there. Retained so existing registrations keep working and can still settle; do not build anything new on it."
-msgstr "Obsolète depuis la v6. Remplacé par le flux standard de Demande de Paiement / paiements v2 : un enregistrement est un mandat configuré sur un Journal de Session de Paiement, et l'abonnement facture à partir de là. Conservé pour que les enregistrements existants continuent de fonctionner et puissent encore être réglés ; ne pas construire de nouvelles fonctionnalités sur cette base."
 
 #. Label of the description (Text Editor) field in DocType 'Homepage Featured
 #. Product'
@@ -586,13 +533,6 @@ msgstr "Modifier les valeurs"
 msgid "Email"
 msgstr "Email"
 
-#. Label of the email (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Email Address"
-msgstr "Adresse email"
-
 #. Label of the enable_attribute_filters (Check) field in DocType 'Webshop
 #. Settings'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
@@ -663,11 +603,6 @@ msgstr "HT"
 msgid "Explore"
 msgstr "Explorer"
 
-#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Failed"
-msgstr "Échoué"
-
 #. Label of a field in the Item Card Group web template
 #. Label of a field in the Product Card web template
 #: webshop/webshop/web_template/item_card_group/item_card_group.json
@@ -700,13 +635,6 @@ msgstr "Filtres et catégories"
 msgid "First"
 msgstr "Premier"
 
-#. Label of the first_name (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "First Name"
-msgstr "Prénom"
-
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.js:23
 msgid "Follow these steps to create a landing page for your store"
 msgstr "Suivez ces étapes pour créer une page d'accueil pour votre magasin"
@@ -719,12 +647,6 @@ msgstr "Gratuit"
 #: webshop/templates/generators/item/item_inquiry.js:7
 msgid "Full Name"
 msgstr "Nom complet"
-
-#. Label of the created_documents_tab (Tab Break) field in DocType 'Venue
-#. Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Generated Documents"
-msgstr "Documents générés"
 
 #: webshop/public/js/product_ui/grid.js:204
 #: webshop/public/js/product_ui/list.js:211
@@ -843,13 +765,6 @@ msgstr "TTC"
 #: webshop/webshop/doctype/website_item/website_item.json
 msgid "Indicate that Item is available on backorder and not usually pre-stocked"
 msgstr "Indique que l'article est disponible en réapprovisionnement et n'est généralement pas pré-stocké"
-
-#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
-#. Default value of the status (Select) field in DocType 'Venue Registration
-#. Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Initiated"
-msgstr "Initié"
 
 #: webshop/templates/generators/item/item_inquiry.js:81
 msgid "Inquiry about"
@@ -979,13 +894,6 @@ msgstr "Libellé"
 msgid "Last"
 msgstr "Dernière"
 
-#. Label of the last_name (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Last Name"
-msgstr "Nom de famille"
-
 #. Description of the 'Redirect on Action' (Data) field in DocType 'Webshop
 #. Settings'
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
@@ -1084,10 +992,7 @@ msgstr "Déplacer vers le panier"
 msgid "My Account"
 msgstr "Mon compte"
 
-#. Label of the naming_series (Select) field in DocType 'Venue Registration
-#. Form'
 #. Label of the naming_series (Select) field in DocType 'Website Item'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 #: webshop/webshop/doctype/website_item/website_item.json
 msgid "Naming Series"
 msgstr "Masque de numérotation"
@@ -1212,12 +1117,6 @@ msgstr "En réapprovisionnement"
 msgid "Only {0} in Stock for item {1}"
 msgstr "Seulement {0} en stock pour l'article {1}"
 
-#. Label of the order_tab (Tab Break) field in DocType 'Venue Registration
-#. Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Order"
-msgstr "Commande"
-
 #: webshop/templates/pages/order.html:55
 msgid "Order this quotation"
 msgstr "Commander ce devis"
@@ -1267,32 +1166,9 @@ msgstr "Payer"
 msgid "Pay Remaining"
 msgstr "Payer le solde"
 
-#. Label of the payment_tab (Tab Break) field in DocType 'Venue Registration
-#. Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Payment"
-msgstr "Paiement"
-
-#. Label of the payment_gateway (Link) field in DocType 'Venue Registration
-#. Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Payment Gateway"
-msgstr "Passerelle de paiement"
-
 #: webshop/webshop/shopping_cart/cart.py:863
 msgid "Payment Gateway Account not set"
 msgstr "Le compte de la passerelle de paiement n'est pas défini"
-
-#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Payment Method Registered"
-msgstr "Méthode de paiement enregistrée"
-
-#. Label of the payment_reference (Data) field in DocType 'Venue Registration
-#. Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Payment Reference"
-msgstr "Référence de paiement"
 
 #. Label of the payment_success_url (Select) field in DocType 'Webshop
 #. Settings'
@@ -1304,9 +1180,7 @@ msgstr "URL de réussite de paiement"
 msgid "Payment Summary"
 msgstr "Récapitulatif de paiement"
 
-#. Option for the 'Status' (Select) field in DocType 'Venue Registration Form'
 #: webshop/templates/pages/order.html:80
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 msgid "Pending"
 msgstr "En attente"
 
@@ -1339,11 +1213,7 @@ msgstr "Veuillez sélectionner un mode de livraison"
 msgid "Position"
 msgstr "Position"
 
-#. Label of the pincode (Data) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
 #: webshop/public/js/shopping_cart.js:405
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Postal Code"
 msgstr "Code postal"
 
@@ -1526,11 +1396,6 @@ msgstr "Erreur Redisearch"
 msgid "Redisearch Warning"
 msgstr "Avertissement Redisearch"
 
-#. Button label of the venue-registration-form Web Form
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Register"
-msgstr "S'inscrire"
-
 #: webshop/templates/includes/cart/place_order.html:23
 msgid "Request for Quote"
 msgstr "Demande de devis"
@@ -1565,11 +1430,6 @@ msgstr "Chemin"
 #, python-brace-format
 msgid "Row #{0}: Item {1} must have a Website Item for Shopping Cart Quotations"
 msgstr "Ligne #{0} : L'article {1} doit être associé à un article du site Web pour les devis du panier d'achat."
-
-#. Label of the sales_order (Link) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Sales Order"
-msgstr "Commande client"
 
 #: webshop/public/js/shopping_cart.js:426
 msgid "Save"
@@ -1626,11 +1486,6 @@ msgstr "Voir vos commandes passées"
 msgid "See past quotations"
 msgstr "Voir vos devis passés"
 
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:19
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:63
-msgid "Select"
-msgstr "Sélectionner"
-
 #: webshop/templates/includes/cart/cart_address.html:35
 #: webshop/templates/includes/cart/cart_address.html:82
 msgctxt "Shopping cart address"
@@ -1653,17 +1508,6 @@ msgstr "Sélectionnez un mode de livraison"
 #: webshop/webshop/product_ui/list.js:215
 msgid "Select a slot"
 msgstr "Choisir un créneau"
-
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.js:68
-msgid "Selected"
-msgstr "Sélectionné"
-
-#. Label of the website_item (Link) field in DocType 'Venue Registration Form'
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Selected Website Item"
-msgstr "Article du site web sélectionné"
 
 #: webshop/templates/generators/item/item_inquiry.js:53
 msgid "Send"
@@ -1867,11 +1711,6 @@ msgstr "Désolé, une erreur s'est produite. Veuillez rafraîchir la page."
 msgid "State"
 msgstr "État"
 
-#. Label of the status (Select) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Status"
-msgstr "Statut"
-
 #: webshop/webshop/doctype/website_item/website_item.js:15
 msgid "Stock"
 msgstr "Stock"
@@ -1915,19 +1754,6 @@ msgstr "Validé"
 msgid "Submitting Review ..."
 msgstr "Publication du commentaire..."
 
-#. Label of the subscription (Link) field in DocType 'Venue Registration Form'
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Subscription"
-msgstr "Abonnement"
-
-#. Label of the subscription_templates (Small Text) field in DocType 'Venue
-#. Registration Form'
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Subscription Templates"
-msgstr "Modèles d'abonnement"
-
 #. Label of a field in the Hero Slider web template
 #. Label of a field in the Item Card Group web template
 #. Label of a field in the Product Category Cards web template
@@ -1943,7 +1769,6 @@ msgstr "Sous-total"
 
 #. Name of a role
 #: webshop/webshop/doctype/item_review/item_review.json
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 #: webshop/webshop/doctype/webshop_settings/webshop_settings.json
 #: webshop/webshop/doctype/website_item/website_item.json
 #: webshop/webshop/doctype/wishlist/wishlist.json
@@ -2012,10 +1837,8 @@ msgid "Unpublished Item"
 msgstr "Article non publié"
 
 #. Label of the user (Link) field in DocType 'Item Review'
-#. Label of the user (Link) field in DocType 'Venue Registration Form'
 #. Label of the user (Link) field in DocType 'Wishlist'
 #: webshop/webshop/doctype/item_review/item_review.json
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
 #: webshop/webshop/doctype/wishlist/wishlist.json
 msgid "User"
 msgstr "Utilisateur"
@@ -2041,18 +1864,6 @@ msgstr "Variante de"
 #: webshop/templates/includes/cart/cart_items.html:54
 msgid "Variant of"
 msgstr "Variante de"
-
-#. Name of a role
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-msgid "Venue Manager"
-msgstr "Gestionnaire du lieu"
-
-#. Name of a DocType
-#. Title of the venue-registration-form Web Form
-#: webshop/webshop/doctype/venue_registration_form/venue_registration_form.json
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Venue Registration Form"
-msgstr "Formulaire d'inscription au lieu"
 
 #. Label of the view (Button) field in DocType 'Homepage Featured Product'
 #: webshop/webshop/doctype/homepage_featured_product/homepage_featured_product.json
@@ -2307,16 +2118,6 @@ msgstr "Votre avis"
 #: webshop/templates/pages/cart.html:110
 msgid "Your cart is Empty"
 msgstr "Votre panier est vide"
-
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Your details"
-msgstr "Vos coordonnées"
-
-#. Label of a field in the venue-registration-form Web Form
-#: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
-msgid "Your subscription"
-msgstr "Votre abonnement"
 
 #: webshop/templates/includes/macros.html:231
 #: webshop/templates/includes/macros.html:255
