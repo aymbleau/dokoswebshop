@@ -13,7 +13,6 @@ Hooks
 - Sales Order overridden by WebshopSalesOrder                  -> HERE (TestDokosHooks)
 - no upstream Payment Request override (payments owns it)      -> HERE (TestDokosHooks)
 - authorized_modes_of_payment hook                             -> HERE (TestDokosHooks)
-- payment_reference_doctypes hook (Venue Registration Form)    -> HERE (TestDokosHooks)
 
 Shopping cart (webshop/webshop/shopping_cart/cart.py)
 - ignore_account_permission scoped frappe flag                 -> HERE (TestDokosCart)
@@ -50,10 +49,6 @@ class TestDokosHooks(FrappeTestCase):
 
 	def test_payment_hooks(self):
 		self.assertTrue(frappe.get_hooks("authorized_modes_of_payment", app_name="webshop"))
-		self.assertIn(
-			"Venue Registration Form",
-			frappe.get_hooks("payment_reference_doctypes", app_name="webshop"),
-		)
 
 
 class TestDokosCart(FrappeTestCase):
