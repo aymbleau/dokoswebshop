@@ -1036,8 +1036,10 @@ def apply_coupon_code(applied_code, applied_referral_sales_partner):
 
 	from erpnext.accounts.doctype.pricing_rule.utils import validate_coupon_code
 
-	validate_coupon_code(coupon_name)
 	quotation = _get_cart_quotation()
+	# @dokos: a gift card belongs to one customer, check it against the cart's customer
+	customer = quotation.party_name if quotation.quotation_to == "Customer" else None
+	validate_coupon_code(coupon_name, customer)
 	quotation.ignore_pricing_rule = 0
 	quotation.coupon_code = coupon_name
 	quotation.flags.ignore_permissions = True
