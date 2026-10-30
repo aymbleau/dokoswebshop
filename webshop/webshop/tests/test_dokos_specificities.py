@@ -20,6 +20,7 @@ Shopping cart (webshop/webshop/shopping_cart/cart.py)
 - shipping rules delegated to ERPNext get_ecommerce_shipping_rules -> HERE (TestDokosCart)
 - validate_shipping_rule / get_estimates_for_shipping          -> HERE (TestDokosCart)
 - custom address form fields (get_custom_address_fields)       -> HERE (TestDokosCart)
+- gift card owner passed to validate_coupon_code (apply_coupon_code) -> HERE (TestDokosCart)
 - website item index check by column (Dodock postgres)         -> webshop/webshop/doctype/website_item/test_website_item.py
 - cart / order / wishlist front-end behaviour                  -> inline // @dokos in webshop/public/js, webshop/templates/pages
 """
@@ -79,3 +80,18 @@ class TestDokosCart(FrappeTestCase):
 			return_value=sentinel,
 		):
 			self.assertIs(cart.get_shipping_rules(SimpleNamespace()), sentinel)
+
+	def test_apply_coupon_code_checks_gift_card_owner(self):
+		# a gift card belongs to one customer: the cart must pass its customer to the check
+		quotation = frappe._dict(
+			quotation_to="Customer", party_name="_Test Customer", flags=frappe._dict()
+		)
+		quotation.save = lambda: None
+		with (
+			patch.object(cart, "_get_cart_quotation", return_value=quotation),
+			patch.object(frappe, "get_all", return_value=[frappe._dict(name="GIFT-1")]),
+			patch("erpnext.accounts.doctype.pricing_rule.utils.validate_coupon_code") as validate,
+		):
+			cart.apply_coupon_code("GIFT1", None)
+
+		validate.assert_called_once_with("GIFT-1", "_Test Customer")
