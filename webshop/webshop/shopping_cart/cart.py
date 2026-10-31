@@ -1050,8 +1050,16 @@ def show_terms(doc):
 	return doc.tc_name
 
 
-@frappe.whitelist(allow_guest=True)
-def apply_coupon_code(applied_code, applied_referral_sales_partner):
+# @dokos: on v5, ERPNext's validate_coupon_code does not check the gift card owner
+# (develop does, since erpnext b1860a2eeb1), so the cart checks it itself.
+def validate_gift_card_owner(coupon_name: str, customer: str | None) -> None:
+	coupon_type, owner = frappe.db.get_value("Coupon Code", coupon_name, ["coupon_type", "customer"])
+	if coupon_type == "Gift Card" and owner != customer:
+		frappe.throw(_("This Gift Card cannot be used by this customer"))
+
+
+@frappe.whitelist(allow_guest=True)  # nosemgrep
+def apply_coupon_code(applied_code: str, applied_referral_sales_partner: str | None = None):
 	quotation = True
 
 	if not applied_code:
@@ -1065,8 +1073,11 @@ def apply_coupon_code(applied_code, applied_referral_sales_partner):
 
 	from erpnext.accounts.doctype.pricing_rule.utils import validate_coupon_code
 
-	validate_coupon_code(coupon_name)
 	quotation = _get_cart_quotation()
+	# @dokos: a gift card belongs to one customer, check it against the cart's customer
+	customer = quotation.party_name if quotation.quotation_to == "Customer" else None
+	validate_gift_card_owner(coupon_name, customer)
+	validate_coupon_code(coupon_name)
 	quotation.ignore_pricing_rule = 0
 	quotation.coupon_code = coupon_name
 	quotation.flags.ignore_permissions = True
