@@ -15,12 +15,11 @@ Hooks
 - authorized_modes_of_payment hook                             -> HERE (TestDokosHooks)
 
 Shopping cart (webshop/webshop/shopping_cart/cart.py)
-- ignore_account_permission scoped frappe flag                 -> HERE (TestDokosCart)
 - multi-customer party resolution (_handle_multi_customer)     -> HERE (TestDokosCart)
 - shipping rules delegated to ERPNext get_ecommerce_shipping_rules -> HERE (TestDokosCart)
 - validate_shipping_rule / get_estimates_for_shipping          -> HERE (TestDokosCart)
 - custom address form fields (get_custom_address_fields)       -> HERE (TestDokosCart)
-- gift card owner passed to validate_coupon_code (apply_coupon_code) -> HERE (TestDokosCart)
+- gift card owner checked by the cart (validate_gift_card_owner)  -> HERE (TestDokosCart)
 - website item index check by column (Dodock postgres)         -> webshop/webshop/doctype/website_item/test_website_item.py
 - cart / order / wishlist front-end behaviour                  -> inline // @dokos in webshop/public/js, webshop/templates/pages
 """
@@ -44,9 +43,7 @@ class TestDokosHooks(FrappeTestCase):
 		)
 
 	def test_no_payment_request_override(self):
-		self.assertNotIn(
-			"Payment Request", frappe.get_hooks("override_doctype_class", app_name="webshop")
-		)
+		self.assertNotIn("Payment Request", frappe.get_hooks("override_doctype_class", app_name="webshop"))
 
 	def test_payment_hooks(self):
 		self.assertTrue(frappe.get_hooks("authorized_modes_of_payment", app_name="webshop"))
@@ -54,12 +51,6 @@ class TestDokosHooks(FrappeTestCase):
 
 class TestDokosCart(FrappeTestCase):
 	"""@dokos: shopping cart helpers the fork adds on top of upstream webshop."""
-
-	def test_ignore_account_permission_is_scoped(self):
-		previous = frappe.flags.ignore_account_permission
-		with cart.ignore_account_permission():
-			self.assertTrue(frappe.flags.ignore_account_permission)
-		self.assertEqual(frappe.flags.ignore_account_permission, previous)
 
 	def test_fork_helpers_exist(self):
 		for name in (
@@ -83,15 +74,31 @@ class TestDokosCart(FrappeTestCase):
 
 	def test_apply_coupon_code_checks_gift_card_owner(self):
 		# a gift card belongs to one customer: the cart must pass its customer to the check
-		quotation = frappe._dict(
-			quotation_to="Customer", party_name="_Test Customer", flags=frappe._dict()
-		)
+		quotation = frappe._dict(quotation_to="Customer", party_name="_Test Customer", flags=frappe._dict())
 		quotation.save = lambda: None
 		with (
 			patch.object(cart, "_get_cart_quotation", return_value=quotation),
 			patch.object(frappe, "get_all", return_value=[frappe._dict(name="GIFT-1")]),
+			patch.object(cart, "validate_gift_card_owner") as check_owner,
 			patch("erpnext.accounts.doctype.pricing_rule.utils.validate_coupon_code") as validate,
 		):
 			cart.apply_coupon_code("GIFT1", None)
 
-		validate.assert_called_once_with("GIFT-1", "_Test Customer")
+		check_owner.assert_called_once_with("GIFT-1", "_Test Customer")
+		validate.assert_called_once_with("GIFT-1")
+
+	def test_gift_card_owner(self):
+		# v5 ERPNext does not check the gift card owner, so the cart must reject another customer
+		cases = {
+			("Gift Card", "_Test Customer"): False,
+			("Gift Card", "Other Customer"): True,
+			("Gift Card", None): True,
+			("Promotional", None): False,
+		}
+		for (coupon_type, owner), should_raise in cases.items():
+			with patch.object(frappe.db, "get_value", return_value=(coupon_type, owner)):
+				if should_raise:
+					with self.assertRaises(frappe.ValidationError, msg=(coupon_type, owner)):
+						cart.validate_gift_card_owner("GIFT-1", "_Test Customer")
+				else:
+					cart.validate_gift_card_owner("GIFT-1", "_Test Customer")
