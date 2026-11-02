@@ -517,6 +517,16 @@ msgstr "Groupe de clients par défaut"
 msgid "Description"
 msgstr "Description"
 
+#: webshop/templates/includes/cart/cart_payment_summary.html
+#: webshop/templates/includes/order/order_taxes.html
+msgid "Discount excl. tax (already deducted)"
+msgstr "Remise HT (déjà déduite)"
+
+#: webshop/templates/includes/cart/cart_payment_summary.html
+#: webshop/templates/includes/order/order_taxes.html
+msgid "Discount incl. tax (already deducted)"
+msgstr "Remise TTC (déjà déduite)"
+
 #: webshop/public/js/product_ui/views.js:312
 msgid "Discounts"
 msgstr "Remises"
