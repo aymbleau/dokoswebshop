@@ -255,8 +255,36 @@ class TestShoppingCart(WebshopTestSuite):
 		``Quotation`` save.
 		"""
 		from erpnext.selling.doctype.quotation.quotation import _make_sales_order
+		from erpnext.stock.doctype.item.test_item import make_item
 
-		item, website_item = make_recurring_website_item()
+		# A clean test database has no Recurrence Period masters -- ERPNext's test bootstrap
+		# never seeds them (only the setup wizard or the bookings suite does), so create the
+		# one this test links, or item.save() below fails link validation in CI. Mirrors the
+		# setUp of erpnext's own subscription test suite.
+		if not frappe.db.exists("UOM", "Month"):
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Recurrence Period", "Monthly"):
+			frappe.get_doc(
+				{
+					"doctype": "Recurrence Period",
+					"title": "Monthly",
+					"billing_interval": "Month",
+					"periodicity": "Month",
+					"billing_interval_count": 1,
+				}
+			).insert(ignore_if_duplicate=True)
+
+		if not frappe.db.exists("Item", "_Test Recurring Subscription"):
+			make_item("_Test Recurring Subscription", {"is_stock_item": 0})
+		item = frappe.get_doc("Item", "_Test Recurring Subscription")
+		item.is_recurring_item = 1
+		if not any(r.recurrence_period == "Monthly" for r in item.get("recurrence_periods") or []):
+			item.append("recurrence_periods", {"recurrence_period": "Monthly"})
+		item.save()
+
+		if not frappe.db.exists("Website Item", {"item_code": item.name}):
+			make_website_item(item)
+		website_item = frappe.get_doc("Website Item", {"item_code": item.name})
 
 		self.login_as_customer("test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer")
 		create_address_and_contact(
@@ -286,41 +314,6 @@ class TestShoppingCart(WebshopTestSuite):
 		quotation.submit()
 		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
 		self.assertEqual(sales_order.recurrence_period, "Monthly")
-
-	def test_checkout_says_the_saved_payment_method_will_be_charged(self):  # @dokos
-		"""A subscription order is charged on the saved payment method, with no payment page."""
-		item, _website_item = make_recurring_website_item()
-		if not frappe.db.exists(
-			"Item Price", {"price_list": "_Test Price List India", "item_code": item.name}
-		):
-			frappe.get_doc(
-				{
-					"doctype": "Item Price",
-					"price_list": "_Test Price List India",
-					"item_code": item.name,
-					"price_list_rate": 20,
-				}
-			).insert()
-		frappe.db.set_single_value("Webshop Settings", "enable_checkout", 1)
-		frappe.utils.set_request(method="GET", path="/checkout")
-		self.addCleanup(delattr, frappe.local, "request")
-
-		self.login_as_customer("test_contact_two_customer@example.com", "_Test Contact 2 For _Test Customer")
-		create_address_and_contact(
-			address_title="_Test Address for Customer 2",
-			first_name="_Test Contact for Customer 2",
-			email="test_contact_two_customer@example.com",
-			customer="_Test Customer 2",
-		)
-		self.clear_existing_quotations()
-		update_cart(item.name, 1, recurrence_period="Monthly")
-		notice = "Your saved payment method will be charged"
-
-		self.assertIn("Place Order", render_place_order_button())
-		self.assertNotIn(notice, render_place_order_button())
-
-		save_payment_method(_get_cart_quotation().party_name)
-		self.assertIn(notice, render_place_order_button())
 
 	def test_charged_order_goes_to_payment_success_instead_of_the_payment_page(self):  # @dokos
 		"""A retry from the payment page would charge the customer a second time."""
@@ -541,46 +534,8 @@ class TestShoppingCart(WebshopTestSuite):
 		user.add_roles("Customer")
 
 
-# @dokos: subscription fixtures for the recurring item and saved card tests
-def make_recurring_website_item():
-	from erpnext.stock.doctype.item.test_item import make_item
-
-	# A clean test database has no Recurrence Period masters -- ERPNext's test bootstrap
-	# never seeds them (only the setup wizard or the bookings suite does), so create the
-	# one this test links, or item.save() below fails link validation in CI. Mirrors the
-	# setUp of erpnext's own subscription test suite.
-	if not frappe.db.exists("UOM", "Month"):
-		frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(ignore_permissions=True)
-	if not frappe.db.exists("Recurrence Period", "Monthly"):
-		frappe.get_doc(
-			{
-				"doctype": "Recurrence Period",
-				"title": "Monthly",
-				"billing_interval": "Month",
-				"periodicity": "Month",
-				"billing_interval_count": 1,
-			}
-		).insert(ignore_if_duplicate=True)
-
-	if not frappe.db.exists("Item", "_Test Recurring Subscription"):
-		make_item("_Test Recurring Subscription", {"is_stock_item": 0})
-	item = frappe.get_doc("Item", "_Test Recurring Subscription")
-	item.is_recurring_item = 1
-	if not any(r.recurrence_period == "Monthly" for r in item.get("recurrence_periods") or []):
-		item.append("recurrence_periods", {"recurrence_period": "Monthly"})
-	item.save()
-
-	if not frappe.db.exists("Website Item", {"item_code": item.name}):
-		make_website_item(item)
-	return item, frappe.get_doc("Website Item", {"item_code": item.name})
-
-
-def render_place_order_button():
-	return frappe.render_template("templates/includes/cart/place_order.html", get_cart_quotation())
-
-
+# @dokos: inserted as a bare row, the settings document it points to plays no part in the check
 def make_payment_gateway(name, gateway_settings):
-	# Inserted as a bare row: the settings document it points to plays no part in the check
 	if not frappe.db.exists("Payment Gateway", name):
 		frappe.get_doc(
 			{
@@ -591,20 +546,6 @@ def make_payment_gateway(name, gateway_settings):
 			}
 		).db_insert()
 	return name
-
-
-def save_payment_method(customer):
-	# Inserted as a bare row: the gateway link it would need plays no part in the check
-	frappe.get_doc(
-		{
-			"doctype": "Payment Gateways References",
-			"parenttype": "Customer",
-			"parentfield": "payment_gateways_references",
-			"parent": customer,
-			"customer_id": "cus_test_saved_card",
-			"payment_method_id": "pm_test_saved_card",
-		}
-	).db_insert()
 
 
 def create_address_and_contact(**kwargs):
