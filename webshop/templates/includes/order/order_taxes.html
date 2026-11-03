@@ -11,21 +11,40 @@
 </div>
 {% endif %}
 
+{# @dokos: tax_amount ignores a grand total discount, the booked VAT is the amount after discount #}
 {% for d in doc.taxes %}
-	{% if d.tax_amount %}
+	{% if d.tax_amount_after_discount_amount %}
 		<div class="order-taxes w-100 mt-5">
 			<div class="col-4 d-flex  border-btm pb-5">
 				<div class="item-grand-total col-8">
 					{{ d.description }}
 				</div>
 				<div class="item-grand-total col-4 text-right pr-0">
-					{{ d.get_formatted("tax_amount") }}
+					{{ d.get_formatted("tax_amount_after_discount_amount") }}
 				</div>
 			</div>
 		</div>
 	</div>
 	{% endif %}
 {% endfor %}
+
+{# @dokos: invoices otherwise show no trace of the discount taken off their totals #}
+{% if doc.doctype == 'Sales Invoice' and doc.discount_amount %}
+<div class="order-taxes w-100 mt-5">
+	<div class="col-4 d-flex border-btm pb-5">
+		<div class="item-grand-total col-8">
+			{% if doc.get("is_cash_or_non_trade_discount") %}
+				{{ _("Discount") }}
+			{% else %}
+				{{ _("Discount incl. tax (already deducted)") if doc.apply_discount_on == "Grand Total" and doc.total_taxes_and_charges else _("Discount excl. tax (already deducted)") }}
+			{% endif %}
+		</div>
+		<div class="item-grand-total col-4 text-right pr-0">
+			{{ doc.get_formatted("discount_amount") }}
+		</div>
+	</div>
+</div>
+{% endif %}
 
 {% if doc.doctype == 'Quotation' %}
 	{% if doc.coupon_code %}
@@ -41,7 +60,8 @@
 						* item.discount_percentage) / 100)) %}
 					{% endif %}
 				{% endfor %}
-				{{ frappe.utils.fmt_money((tot_quotation_discount | sum),currency=doc.currency) }} </div>
+				{# @dokos: a voucher is a transaction discount, not an item discount #}
+				{{ frappe.utils.fmt_money((tot_quotation_discount | sum) + (doc.discount_amount or 0),currency=doc.currency) }} </div>
 		</div>
 	</div>
 	{% endif %}
@@ -92,7 +112,8 @@
 					{% if tot_SO_discount.append((((item.price_list_rate * item.qty)
 					* item.discount_percentage) / 100)) %}{% endif %}
 					{% endfor %}
-					{{ frappe.utils.fmt_money((tot_SO_discount | sum),currency=doc.currency) }}
+					{# @dokos: a voucher is a transaction discount, not an item discount #}
+					{{ frappe.utils.fmt_money((tot_SO_discount | sum) + (doc.discount_amount or 0),currency=doc.currency) }}
 				</span>
 			</div>
 		</div>

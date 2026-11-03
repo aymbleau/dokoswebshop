@@ -1,5 +1,6 @@
 {% if cart_settings.show_apply_coupon_code_in_website and cart_settings.enable_checkout %}
-	{% set coupon_code = doc.coupon_code if doc.coupon_code else "" %}
+	{# @dokos: doc.coupon_code is the document name, members know the code itself #}
+	{% set coupon_code = (frappe.db.get_value("Coupon Code", doc.coupon_code, "coupon_code") or doc.coupon_code) if doc.coupon_code else "" %}
 	{% if coupon_code %}
 		{% include "templates/includes/cart/coupon_code.html" %}
 	{% else %}
