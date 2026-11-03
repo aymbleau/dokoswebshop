@@ -11,14 +11,15 @@
 	</tr>
 
 				<!-- taxes -->
+				{# @dokos: tax_amount ignores a grand total discount, the booked VAT is the amount after discount #}
 				{% for d in doc.taxes %}
-					{% if d.tax_amount %}
+					{% if d.tax_amount_after_discount_amount %}
 						<tr>
 							<td class="bill-label">
 								{{ d.description }}
 							</td>
 							<td class="bill-content text-right">
-								{{ d.get_formatted("tax_amount") }}
+								{{ d.get_formatted("tax_amount_after_discount_amount") }}
 							</td>
 						</tr>
 					{% endif %}
@@ -43,8 +44,10 @@
 		</svg>
 
 		{% if doc.coupon_code %}
+		{# @dokos: doc.coupon_code is the document name, members know the code itself #}
+		{% set coupon = frappe.db.get_value("Coupon Code", doc.coupon_code, ["coupon_code", "description"], as_dict=True) %}
 		<span class="ml-1">
-			{{ doc.coupon_code }}
+			{{ coupon.coupon_code if coupon else doc.coupon_code }}
 		</span>
 		{% endif %}
 
@@ -53,11 +56,16 @@
 		</span>
 	</div>
 
-	{% if doc.coupon_code %}
-	{% set desc = frappe.db.get_value("Coupon Code", doc.coupon_code, "description") %}
-	{% if desc %}
-	<div class="text-muted small">{{ desc }}</div>
+	{# @dokos: reuses the coupon read above, the document may no longer exist #}
+	{% if doc.coupon_code and coupon and coupon.description %}
+	<div class="text-muted small">{{ coupon.description }}</div>
 	{% endif %}
+
+	{# @dokos: net total and VAT above are already discounted, so nobody subtracts it twice #}
+	{% if doc.discount_amount %}
+	<div class="text-muted small">
+		{{ _("Discount incl. tax (already deducted)") if doc.apply_discount_on == "Grand Total" and doc.total_taxes_and_charges else _("Discount excl. tax (already deducted)") }}
+	</div>
 	{% endif %}
 </div>
 {% endif %}
