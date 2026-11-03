@@ -2340,6 +2340,10 @@ msgstr "Votre panier est vide"
 msgid "Your details"
 msgstr "Vos coordonnées"
 
+#: webshop/templates/includes/cart/place_order.html:23
+msgid "Your saved payment method will be charged when you place this order."
+msgstr "Votre moyen de paiement enregistré sera débité lorsque vous passerez cette commande."
+
 #. Label of a field in the venue-registration-form Web Form
 #: webshop/webshop/web_form/venue_registration_form/venue_registration_form.json
 msgid "Your subscription"
