@@ -13,6 +13,7 @@ Hooks
 - Sales Order overridden by WebshopSalesOrder                  -> HERE (TestDokosHooks)
 - no upstream Payment Request override (payments owns it)      -> HERE (TestDokosHooks)
 - authorized_modes_of_payment hook                             -> HERE (TestDokosHooks)
+- order redirect to the payment page without a saved mode      -> HERE (TestDokosSalesOrderRedirect)
 
 Shopping cart (webshop/webshop/shopping_cart/cart.py)
 - ignore_account_permission scoped frappe flag                 -> HERE (TestDokosCart)
@@ -30,7 +31,9 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import get_url
 
+from webshop.tests.utils import WebshopTestSuite
 from webshop.webshop.shopping_cart import cart
 
 
@@ -50,6 +53,81 @@ class TestDokosHooks(FrappeTestCase):
 
 	def test_payment_hooks(self):
 		self.assertTrue(frappe.get_hooks("authorized_modes_of_payment", app_name="webshop"))
+
+
+class TestDokosSalesOrderRedirect(WebshopTestSuite):
+	"""@dokos: a first-time buyer has no saved mode of payment, so their Payment Request has no
+	gateway. The checkout must still send them to the payment page, not back to the order."""
+
+	customer = "_Test Customer"
+	shopper = "_test_first_buyer@example.com"
+	cart_settings = frappe._dict(
+		authorized_modes_of_payment=[{"mode_of_payment": "Card"}], no_payment_gateway=0
+	)
+
+	def setUp(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		frappe.set_user("Administrator")
+		self.make_shopper()
+		frappe.db.set_value("Customer", self.customer, "mode_of_payment", None)
+		self.sales_order = make_sales_order(customer=self.customer)
+		self.sales_order.db_set("order_type", "Shopping Cart")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_shopper(self):
+		if not frappe.db.exists("User", self.shopper):
+			user = frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": self.shopper,
+					"first_name": "First Buyer",
+					"send_welcome_email": 0,
+				}
+			).insert(ignore_permissions=True)
+			user.add_roles("Customer")
+
+		customer = frappe.get_doc("Customer", self.customer)
+		if not customer.get("portal_users", {"user": self.shopper}):
+			customer.append("portal_users", {"user": self.shopper})
+			customer.save(ignore_permissions=True)
+
+	def checkout_redirect(self, online_modes=({"name": "Card"},)):
+		frappe.set_user(self.shopper)
+		with patch(
+			"webshop.controllers.sales_order.get_authorized_modes_of_payment", return_value=list(online_modes)
+		):
+			return self.sales_order.get_redirect_url(self.cart_settings)
+
+	def payment_page_url(self):
+		payment_request = frappe.get_last_doc("Payment Request", {"reference_name": self.sales_order.name})
+		return get_url(f"/payments?link={payment_request.payment_key}")
+
+	def test_first_order_goes_to_payment_page(self):
+		self.assertEqual(self.checkout_redirect(), self.payment_page_url())
+
+	def test_shop_without_online_mode_keeps_order_page(self):
+		self.assertIsNone(self.checkout_redirect(online_modes=()))
+
+	def test_saved_offline_mode_keeps_order_page(self):
+		frappe.db.set_value("Customer", self.customer, "mode_of_payment", "Cash")
+		self.assertIsNone(self.checkout_redirect())
+
+	def test_existing_request_without_link_goes_to_payment_page(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		payment_request = make_payment_request(
+			dt=self.sales_order.doctype,
+			dn=self.sales_order.name,
+			submit_doc=1,
+			order_type="Shopping Cart",
+			return_doc=1,
+		)
+		self.assertFalse(payment_request.payment_url)
+
+		self.assertEqual(self.checkout_redirect(), self.payment_page_url())
 
 
 class TestDokosCart(FrappeTestCase):
