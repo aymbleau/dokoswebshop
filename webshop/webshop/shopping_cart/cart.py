@@ -191,6 +191,7 @@ def add_context_for_custom_blocks(doc, route, context):
 
 def add_context_for_checkout(doc, context):
 	context["cart_address_fields"] = get_custom_address_fields(context["cart_settings"])
+	context["charges_saved_payment_method"] = charges_saved_payment_method(doc)
 
 	if shipping_rules := context["shipping_rules"]:
 		context["shipping_estimates"] = get_estimates_for_shipping(doc, shipping_rules)
@@ -212,6 +213,20 @@ def add_context_for_checkout(doc, context):
 				},
 			)
 		]
+
+
+# @dokos: a subscription order charges the customer's saved payment method with no payment page,
+# so the checkout has to say so before they place it
+def charges_saved_payment_method(doc) -> bool:
+	return bool(
+		doc.quotation_to == "Customer"
+		and flt(doc.grand_total) > 0
+		and doc.recurrence_period
+		and frappe.db.exists(
+			"Payment Gateways References",
+			{"parenttype": "Customer", "parent": doc.party_name, "payment_method_id": ["is", "set"]},
+		)
+	)
 
 
 def get_current_route() -> Literal["cart", "checkout"]:
@@ -319,6 +334,7 @@ def place_order(quotation_name=None):
 	if hasattr(frappe.local, "cookie_manager"):
 		frappe.local.cookie_manager.delete_cookie("cart_count")
 
+	sales_order.flags.placed_from_cart = True  # @dokos
 	return (
 		sales_order.run_method("get_redirect_url", shopping_cart_settings=cart_settings)
 		or f"/orders/{quote(sales_order.name)}"

@@ -18,6 +18,11 @@
 		{{ _('Place Order') }}
 		{% endif %}
 	</button>
+	{% if charges_saved_payment_method %}
+	<p class="small text-muted mt-2 mb-0">
+		{{ _('Your saved payment method will be charged when you place this order.') }}
+	</p>
+	{% endif %}
 {% else %}
 	<button class="btn btn-primary btn-request-for-quotation btn-md w-100" type="button">
 		{{ _('Request for Quote') }}

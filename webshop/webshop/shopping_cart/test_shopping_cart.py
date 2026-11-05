@@ -315,6 +315,46 @@ class TestShoppingCart(WebshopTestSuite):
 		sales_order = frappe.get_doc(_make_sales_order(quotation.name, ignore_permissions=True))
 		self.assertEqual(sales_order.recurrence_period, "Monthly")
 
+	def test_charged_order_goes_to_payment_success_instead_of_the_payment_page(self):  # @dokos
+		"""A retry from the payment page would charge the customer a second time."""
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = frappe.get_doc("Sales Order", make_sales_order().name)
+		payment_request = make_payment_request(
+			dt="Sales Order",
+			dn=sales_order.name,
+			submit_doc=1,
+			mute_email=1,
+			return_doc=1,
+			order_type="Shopping Cart",
+		)
+		cart_settings = frappe._dict(authorized_modes_of_payment=["Credit Card"])
+		self.assertEqual(sales_order.get_redirect_url(cart_settings), payment_request.payment_url)
+
+		# What the subscription's off-session Stripe charge records while the order is submitted
+		gateway = make_payment_gateway("_Test Stripe Off Session", "Stripe Settings")
+		payment_request.db_set({"transaction_reference": "pi_test_off_session", "payment_gateway": gateway})
+		sales_order.subscription = "_Test Subscription"
+
+		# Asked again later, as bookings does, the reference may only mean the payment page was opened
+		self.assertEqual(sales_order.get_redirect_url(cart_settings), payment_request.payment_url)
+
+		sales_order.flags.placed_from_cart = True
+		self.assertEqual(
+			sales_order.get_redirect_url(cart_settings),
+			f"/payment-success?redirect_to=%2Forders%2F{sales_order.name}",
+		)
+
+		cart_settings.payment_success_url = "Invoices"
+		self.assertEqual(
+			sales_order.get_redirect_url(cart_settings), "/payment-success?redirect_to=%2Finvoices"
+		)
+
+		# Stancer stores the reference of a refused charge too
+		frappe.db.set_value("Payment Gateway", gateway, "gateway_settings", "Stancer Settings")
+		self.assertEqual(sales_order.get_redirect_url(cart_settings), payment_request.payment_url)
+
 	def test_contact_link_does_not_grant_portal_access(self):
 		"""A contact linked to a customer must not make the user one of its portal users."""
 		user = "test_cart_foreign_link@example.com"
@@ -492,6 +532,20 @@ class TestShoppingCart(WebshopTestSuite):
 		).insert(ignore_permissions=True)
 
 		user.add_roles("Customer")
+
+
+# @dokos: inserted as a bare row, the settings document it points to plays no part in the check
+def make_payment_gateway(name, gateway_settings):
+	if not frappe.db.exists("Payment Gateway", name):
+		frappe.get_doc(
+			{
+				"doctype": "Payment Gateway",
+				"name": name,
+				"gateway": name,
+				"gateway_settings": gateway_settings,
+			}
+		).db_insert()
+	return name
 
 
 def create_address_and_contact(**kwargs):
