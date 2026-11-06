@@ -115,6 +115,8 @@ class TestDokosSalesOrderRedirect(WebshopTestSuite):
 	def test_existing_request_without_link_goes_to_payment_page(self):
 		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 
+		# As the "Pay" button of the order page does, on behalf of the shopper
+		frappe.set_user(self.shopper)
 		payment_request = make_payment_request(
 			dt=self.sales_order.doctype,
 			dn=self.sales_order.name,
