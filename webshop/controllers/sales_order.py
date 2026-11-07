@@ -4,6 +4,8 @@ import frappe
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from frappe.utils import flt
 
+from webshop.webshop.doctype.override_doctype.mode_of_payment import get_authorized_modes_of_payment
+
 
 class WebshopSalesOrder(SalesOrder):
 	def get_redirect_url(self, shopping_cart_settings):
@@ -14,15 +16,12 @@ class WebshopSalesOrder(SalesOrder):
 		):
 			from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 
-			if existing_pr := frappe.db.get_value(
-				"Payment Request",
-				dict(reference_doctype=self.doctype, reference_name=self.name, docstatus=1),
-				["payment_url", "transaction_reference", "payment_gateway"],
-				as_dict=True,
+			if existing_pr := frappe.db.exists(
+				"Payment Request", dict(reference_doctype=self.doctype, reference_name=self.name, docstatus=1)
 			):
-				if self.was_charged_while_placed(existing_pr):
+				pr = frappe.get_doc("Payment Request", existing_pr)
+				if self.was_charged_while_placed(pr):
 					return self.get_payment_success_url(shopping_cart_settings)
-				return existing_pr.payment_url
 			else:
 				pr = make_payment_request(
 					dn=self.name,
@@ -32,7 +31,10 @@ class WebshopSalesOrder(SalesOrder):
 					return_doc=1,
 				)
 
-				return pr.payment_url
+			# First-time buyers need a payment page to choose an online mode of payment.
+			if not (pr.payment_url or pr.mode_of_payment) and get_authorized_modes_of_payment(self.company):
+				pr.set_payment_url()
+			return pr.payment_url
 
 	def was_charged_while_placed(self, payment_request):
 		"""A subscription charges the saved payment method while the cart order is submitted.
