@@ -308,7 +308,7 @@ class WebsiteItem(WebsiteGenerator):
 		context.metatags.title = self.web_item_name or self.item_name or self.item_code
 
 		context.metatags["og:type"] = "product"
-		context.metatags["og:site_name"] = "ERPNext"
+		# @dokos: no og:site_name, upstream hard-codes "ERPNext" on every shop
 
 	def set_shopping_cart_data(self, context):
 		from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
