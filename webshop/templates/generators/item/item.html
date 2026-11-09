@@ -1,7 +1,8 @@
 {% extends "templates/web.html" %}
 {% from "erpnext/templates/includes/macros.html" import recommended_item_row %}
 
-{% block title %} {{ title }} {% endblock %}
+{# @dokos: meta_title is the exact search result title, so no Website Settings prefix and no effect on the breadcrumb #}
+{% block title %} {{ doc.meta_title or title }} {% endblock %}
 
 {% block breadcrumbs %}
 <div class="item-breadcrumbs small text-muted">
