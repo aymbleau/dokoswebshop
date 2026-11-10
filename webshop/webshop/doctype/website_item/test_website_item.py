@@ -4,6 +4,7 @@
 import frappe
 from erpnext.controllers.item_variant import create_variant
 from erpnext.stock.doctype.item.test_item import make_item
+from frappe.utils import get_html_for_route  # @dokos: meta_title test
 
 from webshop.tests.utils import WebshopTestSuite
 from webshop.webshop.doctype.override_doctype.item import DataValidationError
@@ -170,6 +171,30 @@ class TestWebsiteItem(WebshopTestSuite):
 		first_item.delete()
 
 	# Website Item Portal Tests Begin
+
+	# @dokos: meta_title is a Dokos-only field
+	def test_meta_title_replaces_page_title_but_not_product_name(self):
+		web_item = create_regular_web_item("Test Meta Title Item")
+		self.addCleanup(frappe.delete_doc, "Item", "Test Meta Title Item")
+		self.addCleanup(web_item.delete)
+
+		route = f"/{web_item.route}"
+		html = get_html_for_route(route)
+		self.assertRegex(html, r"<title>[^<]*Test Meta Title Item[^<]*</title>")
+
+		web_item.meta_title = "Handmade Test Knife | Acme"
+		web_item.save()
+
+		html = get_html_for_route(route)
+		self.assertRegex(html, r"<title>\s*Handmade Test Knife \| Acme\s*</title>")
+		self.assertIn('property="og:title" content="Handmade Test Knife | Acme"', html)
+		self.assertRegex(
+			html, r'class="product-title col-11" itemprop="name">\s*Test Meta Title Item\s*</div>'
+		)
+		self.assertRegex(
+			html,
+			r'aria-current="page">\s*<span itemprop="item">\s*<span itemprop="name">Test Meta Title Item</span>',
+		)
 
 	def test_website_item_breadcrumbs(self):
 		"""

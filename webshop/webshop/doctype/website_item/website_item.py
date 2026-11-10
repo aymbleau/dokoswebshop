@@ -305,7 +305,8 @@ class WebsiteItem(WebsiteGenerator):
 
 		context.metatags.description = safe_description[:300]
 
-		context.metatags.title = self.web_item_name or self.item_name or self.item_code
+		# @dokos: meta_title lets the search title differ from the product name
+		context.metatags.title = self.meta_title or self.web_item_name or self.item_name or self.item_code
 
 		context.metatags["og:type"] = "product"
 		context.metatags["og:site_name"] = "ERPNext"

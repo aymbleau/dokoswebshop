@@ -606,6 +606,11 @@ msgstr "Entrez des points de fidélité"
 msgid "Excl. Tax"
 msgstr "HT"
 
+#. Description of the meta_title (Data) field in DocType 'Website Item'
+#: webshop/webshop/doctype/website_item/website_item.json
+msgid "Exact page title shown in browser tabs and search results, without the Website Settings title prefix. Defaults to the Website Item Name."
+msgstr "Titre exact de la page affiché dans les onglets du navigateur et les résultats de recherche, sans le préfixe de titre des paramètres du site web. Par défaut, le nom de l'article du site web."
+
 #: webshop/public/js/product_ui/grid.js:176
 #: webshop/public/js/product_ui/list.js:176
 #: webshop/webshop/product_ui/grid.js:173
