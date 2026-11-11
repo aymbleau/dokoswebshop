@@ -1,0 +1,26 @@
+{
+ "app": "webshop",
+ "doctype": "Sidebar",
+ "header_icon": "website",
+ "items": [
+  {
+   "child": 0,
+   "collapsible": 1,
+   "doctype": "Sidebar Item",
+   "idx": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Webshop Settings",
+   "link_to": "Webshop Settings",
+   "link_type": "DocType",
+   "parentfield": "items",
+   "parenttype": "Sidebar",
+   "show_arrow": 0,
+   "type": "Link"
+  }
+ ],
+ "module": "Webshop",
+ "name": "Webshop",
+ "standard": 1,
+ "title": "Webshop"
+}
