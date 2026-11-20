@@ -46,6 +46,8 @@ Lint / build configuration
 - ``[tool.bench.frappe-dependencies]`` payments bound admits Dokos
   payments (3.x), not upstream's 0.x: Dokos Cloud rejects the build
   otherwise ("Incompatible app version found")                        -> HERE (TestDokosPyprojectDependencies)
+- that bound stays on the Dokos payments major and does not widen to
+  upstream's payments numbering (16.x), as upstream PR #419 does       -> HERE (TestDokosPyprojectDependencies)
 """
 
 import ast
@@ -294,4 +296,13 @@ class TestDokosPyprojectDependencies(FrappeTestCase):
 			payments.__version__,
 			SpecifierSet(spec),
 			f"payments {payments.__version__} is outside {spec}: Dokos Cloud pre-build validation will fail",
+		)
+
+	def test_payments_bound_rejects_upstream_payments_versions(self):
+		pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+		spec = pyproject["tool"]["bench"]["frappe-dependencies"]["payments"]
+		self.assertNotIn(
+			"16.0.0",
+			SpecifierSet(spec),
+			f"{spec} follows upstream's payments versioning: keep the bound on the Dokos payments major",
 		)
