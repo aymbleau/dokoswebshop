@@ -20,7 +20,7 @@ Shopping cart (webshop/webshop/shopping_cart/cart.py)
 - shipping rules delegated to ERPNext get_ecommerce_shipping_rules -> HERE (TestDokosCart)
 - validate_shipping_rule / get_estimates_for_shipping          -> HERE (TestDokosCart)
 - custom address form fields (get_custom_address_fields)       -> HERE (TestDokosCart)
-- gift card owner checked by the cart (validate_gift_card_owner)  -> HERE (TestDokosCart)
+- gift card owner passed to validate_coupon_code (apply_coupon_code) -> HERE (TestDokosCartGiftCard)
 - website item index check by column (Dodock postgres)         -> webshop/webshop/doctype/website_item/test_website_item.py
 - cart / order / wishlist front-end behaviour                  -> inline // @dokos in webshop/public/js, webshop/templates/pages
 """
@@ -152,33 +152,78 @@ class TestDokosCart(FrappeTestCase):
 		):
 			self.assertIs(cart.get_shipping_rules(SimpleNamespace()), sentinel)
 
-	def test_apply_coupon_code_checks_gift_card_owner(self):
-		# a gift card belongs to one customer: the cart must pass its customer to the check
-		quotation = frappe._dict(quotation_to="Customer", party_name="_Test Customer", flags=frappe._dict())
+
+class TestDokosCartGiftCard(FrappeTestCase):
+	"""@dokos: a gift card belongs to one customer. The cart passes its customer to ERPNext's
+	validate_coupon_code, which refuses the card to anyone else. Not mocked: a mocked
+	validate_coupon_code hid that ERPNext refused the card to its own owner."""
+
+	owner = "_Test Customer"
+	gift_card_code = "GIFT12"
+	promotional_code = "PROMO12"
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		company = "_Test Company"
+		rule = frappe.get_doc(
+			{
+				"doctype": "Pricing Rule",
+				"title": "_Test Gift Card Rule",
+				"apply_on": "Transaction",
+				"price_or_product_discount": "Price",
+				"selling": 1,
+				"coupon_code_based": 1,
+				"company": company,
+				"currency": frappe.get_cached_value("Company", company, "default_currency"),
+				"rate_or_discount": "Discount Amount",
+				"discount_amount": 12,
+			}
+		).insert(ignore_permissions=True)
+		# The document name differs from the typed code, so the tests can tell which one the cart stores
+		cls.gift_card = cls.make_coupon(
+			"_Test Gift Card", cls.gift_card_code, "Gift Card", cls.owner, rule.name
+		)
+		cls.promotional = cls.make_coupon(
+			"_Test Promotional", cls.promotional_code, "Promotional", None, rule.name
+		)
+
+	@staticmethod
+	def make_coupon(coupon_name, coupon_code, coupon_type, customer, pricing_rule):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Coupon Code",
+					"coupon_name": coupon_name,
+					"coupon_code": coupon_code,
+					"coupon_type": coupon_type,
+					"customer": customer,
+					"pricing_rule": pricing_rule,
+					"maximum_use": 1,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+
+	def apply_coupon(self, code, quotation_to, party_name):
+		quotation = frappe._dict(quotation_to=quotation_to, party_name=party_name, flags=frappe._dict())
 		quotation.save = lambda: None
-		with (
-			patch.object(cart, "_get_cart_quotation", return_value=quotation),
-			patch.object(frappe, "get_all", return_value=[frappe._dict(name="GIFT-1")]),
-			patch.object(cart, "validate_gift_card_owner") as check_owner,
-			patch("erpnext.accounts.doctype.pricing_rule.utils.validate_coupon_code") as validate,
-		):
-			cart.apply_coupon_code("GIFT1", None)
+		with patch.object(cart, "_get_cart_quotation", return_value=quotation):
+			return cart.apply_coupon_code(code)
 
-		check_owner.assert_called_once_with("GIFT-1", "_Test Customer")
-		validate.assert_called_once_with("GIFT-1")
+	def test_owner_can_use_their_gift_card(self):
+		quotation = self.apply_coupon(self.gift_card_code, "Customer", self.owner)
+		self.assertEqual(quotation.coupon_code, self.gift_card)
 
-	def test_gift_card_owner(self):
-		# v5 ERPNext does not check the gift card owner, so the cart must reject another customer
-		cases = {
-			("Gift Card", "_Test Customer"): False,
-			("Gift Card", "Other Customer"): True,
-			("Gift Card", None): True,
-			("Promotional", None): False,
-		}
-		for (coupon_type, owner), should_raise in cases.items():
-			with patch.object(frappe.db, "get_value", return_value=(coupon_type, owner)):
-				if should_raise:
-					with self.assertRaises(frappe.ValidationError, msg=(coupon_type, owner)):
-						cart.validate_gift_card_owner("GIFT-1", "_Test Customer")
-				else:
-					cart.validate_gift_card_owner("GIFT-1", "_Test Customer")
+	def test_other_customer_is_refused(self):
+		with self.assertRaisesRegex(frappe.ValidationError, "cannot be used by this customer"):
+			self.apply_coupon(self.gift_card_code, "Customer", "_Test Customer 1")
+
+	def test_lead_cart_is_refused(self):
+		with self.assertRaisesRegex(frappe.ValidationError, "cannot be used by this customer"):
+			self.apply_coupon(self.gift_card_code, "Lead", "_Test Lead")
+
+	def test_promotional_coupon_has_no_owner(self):
+		quotation = self.apply_coupon(self.promotional_code, "Lead", "_Test Lead")
+		self.assertEqual(quotation.coupon_code, self.promotional)
