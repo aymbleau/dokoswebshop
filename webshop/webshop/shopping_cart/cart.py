@@ -37,16 +37,27 @@ def system_permissions():
 	user = frappe.session.user
 	user_perms = frappe.local.user_perms
 	new_doc_templates = frappe.local.new_doc_templates
+	# @dokos: remembered for keep_shopper_as_owner; a nested call must not overwrite it with Administrator
+	cart_shopper = frappe.flags.cart_shopper
 
 	frappe.session.user = "Administrator"
 	frappe.local.user_perms = None
 	frappe.local.new_doc_templates = {}
+	frappe.flags.cart_shopper = cart_shopper or user  # @dokos: see above
 	try:
 		yield
 	finally:
 		frappe.session.user = user
 		frappe.local.user_perms = user_perms
 		frappe.local.new_doc_templates = new_doc_templates
+		frappe.flags.cart_shopper = cart_shopper  # @dokos: see above
+
+
+# @dokos: system_permissions() would otherwise make Administrator the owner of every cart
+# Quotation and Sales Order, and the bookings portal lists a member's orders by owner
+def keep_shopper_as_owner(doc, method=None):
+	if frappe.flags.cart_shopper:
+		doc.owner = frappe.flags.cart_shopper
 
 
 def set_cart_count(quotation=None):

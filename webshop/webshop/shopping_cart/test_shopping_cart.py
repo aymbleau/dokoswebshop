@@ -13,6 +13,7 @@ from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
 	get_cart_quotation,
 	get_party,
+	place_order,  # @dokos: test_placed_order_stays_owned_by_the_shopper
 	request_for_quotation,
 	update_cart,
 	update_cart_address,
@@ -413,6 +414,29 @@ class TestShoppingCart(WebshopTestSuite):
 			)
 		)
 		self.assertEqual(get_party().name, party.name)
+
+	# @dokos: system_permissions() must not take ownership of the shopper's documents
+	def test_placed_order_stays_owned_by_the_shopper(self):
+		"""Cart writes run as Administrator, yet the portal lists a member's orders by owner."""
+		user = "test_cart_order_owner@example.com"
+		frappe.db.set_single_value("Webshop Settings", "allow_items_not_in_stock", 1)
+		frappe.local.shopping_cart_settings = None
+		self.login_as_customer(user, "_Test Cart Order Owner")
+		create_address_and_contact(
+			address_title="_Test Cart Order Owner Address",
+			first_name="_Test Cart Order Owner",
+			email=user,
+			customer=get_party().name,
+		)
+
+		update_cart("_Test Item", 1)
+		address = frappe.db.get_value("Address", {"address_title": "_Test Cart Order Owner Address"})
+		update_cart_address("billing", address, no_render=True)
+		place_order()
+
+		sales_order = frappe.get_last_doc("Sales Order", filters={"contact_email": user})
+		quotation_owner = frappe.db.get_value("Quotation", sales_order.items[0].prevdoc_docname, "owner")
+		self.assertEqual((sales_order.owner, quotation_owner), (user, user))
 
 	def create_tax_rule(self):
 		tax_rule = frappe.get_test_records("Tax Rule")[0]
