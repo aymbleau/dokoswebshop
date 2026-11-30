@@ -7,4 +7,5 @@ webshop.patches.migrate_webshop_payment_gateway_to_modes_of_payments
 webshop.patches.set_no_copy_for_published_in_website
 webshop.patches.calendar_display_select
 webshop.patches.clear_cache_for_item_group_route
+# @dokos: cart documents created as Administrator since the v5 backport of upstream #405 hid members' orders
 webshop.patches.restore_cart_document_owner
