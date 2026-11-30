@@ -1,6 +1,6 @@
 import frappe
 
-# The first release whose cart ran its writes as Administrator, so no older document is touched
+# Merge date of the backport that ran cart writes as Administrator, so no older document is touched
 ADMINISTRATOR_CART_SINCE = "2026-09-15"
 
 
@@ -15,7 +15,7 @@ def execute():
 	shoppers = (
 		frappe.qb.from_(user)
 		.select(user.name)
-		.where((user.enabled == 1) & user.name.notin(["Administrator", "Guest"]))
+		.where(user.name.notin(["Administrator", "Guest"]))
 	)
 
 	for doctype in ("Quotation", "Sales Order"):
