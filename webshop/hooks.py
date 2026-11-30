@@ -66,9 +66,15 @@ doc_events = {
 		],
 	},
 	"Quotation": {
+		# @dokos: cart writes run as Administrator, see keep_shopper_as_owner
+		"before_insert": ["webshop.webshop.shopping_cart.cart.keep_shopper_as_owner"],
 		"validate": [
 			"webshop.webshop.crud_events.quotation.validate_shopping_cart_items.execute",
 		],
+	},
+	# @dokos: cart writes run as Administrator, see keep_shopper_as_owner
+	"Sales Order": {
+		"before_insert": ["webshop.webshop.shopping_cart.cart.keep_shopper_as_owner"],
 	},
 	"Price List": {
 		"validate": ["webshop.webshop.crud_events.price_list.check_impact_on_cart.execute"],
