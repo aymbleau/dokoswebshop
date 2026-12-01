@@ -15,6 +15,13 @@ Hooks
 - authorized_modes_of_payment hook                             -> HERE (TestDokosHooks)
 - order redirect to the payment page without a saved mode      -> HERE (TestDokosSalesOrderRedirect)
 
+Checkout payment settings (upstream PR #416)
+- modes of payment replace the gateway / account fields        -> HERE (TestDokosCheckoutPaymentSettings)
+- checkout validation (validate_checkout)                      -> HERE (TestDokosCheckoutPaymentSettings)
+- debtors account in the price list currency                   -> HERE (TestDokosCheckoutPaymentSettings)
+- loyalty payment link reuses the open Payment Request         -> HERE (TestDokosCheckoutPaymentSettings)
+  and inline // @dokos in webshop/templates/pages/order.js
+
 Shopping cart (webshop/webshop/shopping_cart/cart.py)
 - ignore_account_permission scoped frappe flag                 -> HERE (TestDokosCart)
 - multi-customer party resolution (_handle_multi_customer)     -> HERE (TestDokosCart)
@@ -26,6 +33,7 @@ Shopping cart (webshop/webshop/shopping_cart/cart.py)
 - cart / order / wishlist front-end behaviour                  -> inline // @dokos in webshop/public/js, webshop/templates/pages
 """
 
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -47,9 +55,7 @@ class TestDokosHooks(FrappeTestCase):
 		)
 
 	def test_no_payment_request_override(self):
-		self.assertNotIn(
-			"Payment Request", frappe.get_hooks("override_doctype_class", app_name="webshop")
-		)
+		self.assertNotIn("Payment Request", frappe.get_hooks("override_doctype_class", app_name="webshop"))
 
 	def test_payment_hooks(self):
 		self.assertTrue(frappe.get_hooks("authorized_modes_of_payment", app_name="webshop"))
@@ -132,6 +138,64 @@ class TestDokosSalesOrderRedirect(WebshopTestSuite):
 		self.assertEqual(self.checkout_redirect(), self.payment_page_url())
 
 
+class TestDokosCheckoutPaymentSettings(FrappeTestCase):
+	"""@dokos: the checkout is paid through `authorized_modes_of_payment` (or `no_payment_gateway`).
+	Upstream picks a single payment gateway and account in Webshop Settings instead."""
+
+	def make_settings(self, **values):
+		settings = frappe.new_doc("Webshop Settings")
+		settings.update({"enable_checkout": 1, "no_payment_gateway": 0, **values})
+		return settings
+
+	def test_settings_fields(self):
+		doctype = frappe.get_file_json(
+			frappe.get_app_path("webshop", "webshop", "doctype", "webshop_settings", "webshop_settings.json")
+		)
+		fieldnames = {field["fieldname"] for field in doctype["fields"]}
+		self.assertLessEqual({"authorized_modes_of_payment", "no_payment_gateway"}, fieldnames)
+		self.assertFalse(fieldnames & {"payment_gateway", "payment_account", "payment_gateway_account"})
+
+	def test_checkout_needs_a_mode_of_payment(self):
+		settings = self.make_settings()
+		settings.validate_checkout()
+		self.assertFalse(settings.enable_checkout)
+
+	def test_checkout_with_modes_of_payment(self):
+		settings = self.make_settings(authorized_modes_of_payment=[{"mode_of_payment": "Cash"}])
+		settings.validate_checkout()
+		self.assertTrue(settings.enable_checkout)
+
+	def test_checkout_without_payment_gateway(self):
+		settings = self.make_settings(no_payment_gateway=1)
+		settings.validate_checkout()
+		self.assertTrue(settings.enable_checkout)
+
+	def test_debtors_account_uses_price_list_currency(self):
+		settings = frappe._dict(no_payment_gateway=1, price_list="_Test Price List", company="_Test Company")
+		with (
+			patch.object(frappe.db, "get_value", return_value="EUR") as get_value,
+			patch.object(cart, "get_account_name", return_value="Debtors EUR") as get_account_name,
+		):
+			self.assertEqual(cart.get_debtors_account(settings), "Debtors EUR")
+
+		get_value.assert_called_once_with("Price List", "_Test Price List", "currency")
+		self.assertEqual(get_account_name.call_args.kwargs["account_currency"], "EUR")
+
+	def test_loyalty_link_reuses_payment_request(self):
+		source = Path(frappe.get_app_path("webshop", "templates", "pages", "order.js")).read_text()
+		self.assertIn("payment_request.get_or_make_payment_request?", source)
+
+	def test_fork_patches_are_registered(self):
+		patches = Path(frappe.get_app_path("webshop", "patches.txt")).read_text()
+		for name in (
+			"migrate_webshop_payment_gateway_to_modes_of_payments",
+			"set_no_copy_for_published_in_website",
+			"calendar_display_select",
+			"remove_venue_registration_form",
+		):
+			self.assertIn(f"webshop.patches.{name}", patches)
+
+
 class TestDokosCart(FrappeTestCase):
 	"""@dokos: shopping cart helpers the fork adds on top of upstream webshop."""
 
@@ -163,9 +227,7 @@ class TestDokosCart(FrappeTestCase):
 
 	def test_apply_coupon_code_checks_gift_card_owner(self):
 		# a gift card belongs to one customer: the cart must pass its customer to the check
-		quotation = frappe._dict(
-			quotation_to="Customer", party_name="_Test Customer", flags=frappe._dict()
-		)
+		quotation = frappe._dict(quotation_to="Customer", party_name="_Test Customer", flags=frappe._dict())
 		quotation.save = lambda: None
 		with (
 			patch.object(cart, "_get_cart_quotation", return_value=quotation),
